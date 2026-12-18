@@ -258,7 +258,7 @@ export function NavBar({
         className="pointer-events-auto relative mx-auto w-full max-w-[1380px] px-3 pt-3 sm:px-6 sm:pt-3.5"
       >
         <div
-          className={`flex flex-wrap items-center justify-between gap-2 rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFCF8]/94 px-3 py-2 shadow-[0_18px_46px_-22px_rgba(30,28,26,0.18)] backdrop-blur-md transition-opacity duration-300 md:flex-nowrap md:rounded-full sm:px-4 ${
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFCF8]/98 px-3 py-2 shadow-[0_18px_46px_-22px_rgba(30,28,26,0.18)] transition-opacity duration-300 md:flex-nowrap md:rounded-full sm:px-4 ${
             shouldShowExpanded ? 'opacity-100' : 'opacity-85'
           }`}
         >
@@ -350,7 +350,7 @@ export function NavBar({
           aria-expanded={shouldShowExpanded}
           aria-label={`Expand navigation bar — currently in ${peekLabel}`}
           tabIndex={shouldShowExpanded ? -1 : 0}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFCF8]/95 px-3.5 py-1.5 text-[11px] font-medium text-[#1E1C1A] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.22)] backdrop-blur-md transition-colors hover:bg-[#FAF2EE] ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFCF8]/98 px-3.5 py-1.5 text-[11px] font-medium text-[#1E1C1A] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.22)] transition-colors hover:bg-[#FAF2EE] ${
             shouldShowExpanded ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >

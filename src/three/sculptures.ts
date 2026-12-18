@@ -26,6 +26,8 @@ export interface SculptureTextureSuite {
   brushedBrass: PbrTextureSet;
   parquetFloor: PbrTextureSet;
   warmPlaster: PbrTextureSet;
+  wovenRug: PbrTextureSet;
+  archAoMap: THREE.CanvasTexture;
   contactShadowMap: THREE.CanvasTexture;
   floorShadowMap: THREE.CanvasTexture;
 }
@@ -35,9 +37,12 @@ export interface GalleryMaterials {
   parchmentWall: THREE.MeshStandardMaterial;
   warmPlaster: THREE.MeshStandardMaterial;
   moldingTrim: THREE.MeshStandardMaterial;
+  wainscotRecess: THREE.MeshStandardMaterial;
   parquetFloor: THREE.MeshPhysicalMaterial;
+  wovenRug: THREE.MeshStandardMaterial;
+  archAo: THREE.MeshBasicMaterial;
   gildedFrame: THREE.MeshPhysicalMaterial;
-  walnutFrame: THREE.MeshStandardMaterial;
+  walnutFrame: THREE.MeshPhysicalMaterial;
   floorStone: THREE.MeshStandardMaterial;
   terracotta: THREE.MeshStandardMaterial;
   oliveStone: THREE.MeshStandardMaterial;
@@ -67,59 +72,92 @@ export function createGalleryMaterials(
       roughnessMap: textures.travertineRoughnessMap,
       roughness: 0.84,
       metalness: 0.02,
-      envMapIntensity: 0.72,
+      envMapIntensity: 0.65,
     }),
     parchmentWall: new THREE.MeshStandardMaterial({
-      color: 0xf5efe6,
+      color: 0xe6dccb,
       roughness: 0.9,
       metalness: 0.0,
-      envMapIntensity: 0.42,
+      envMapIntensity: 0.3,
     }),
     warmPlaster: new THREE.MeshStandardMaterial({
-      color: 0xe3d8c6,
+      color: 0xe4d9c7,
       map: textures.warmPlaster.map,
       roughnessMap: textures.warmPlaster.roughnessMap,
       bumpMap: textures.warmPlaster.bumpMap,
-      bumpScale: 0.006,
+      bumpScale: 0.018,
       roughness: 0.9,
       metalness: 0.0,
       envMapIntensity: 0.24,
     }),
     moldingTrim: new THREE.MeshStandardMaterial({
-      color: 0xd9ccb8,
-      roughness: 0.82,
+      color: 0xd8cab4,
+      map: textures.warmPlaster.map,
+      bumpMap: textures.warmPlaster.bumpMap,
+      bumpScale: 0.008,
+      roughness: 0.76,
       metalness: 0.0,
-      envMapIntensity: 0.26,
+      envMapIntensity: 0.32,
+    }),
+    wainscotRecess: new THREE.MeshStandardMaterial({
+      color: 0xc9bba4,
+      map: textures.warmPlaster.map,
+      bumpMap: textures.warmPlaster.bumpMap,
+      bumpScale: 0.01,
+      roughness: 0.88,
+      metalness: 0.0,
+      envMapIntensity: 0.22,
     }),
     parquetFloor: new THREE.MeshPhysicalMaterial({
-      color: 0xe8d9c4,
+      color: 0xebdcca,
       map: textures.parquetFloor.map,
       roughnessMap: textures.parquetFloor.roughnessMap,
       bumpMap: textures.parquetFloor.bumpMap,
-      bumpScale: 0.008,
-      roughness: 0.5,
+      bumpScale: 0.024,
+      roughness: 0.44,
       metalness: 0.02,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.48,
-      envMapIntensity: 0.44,
+      clearcoat: 0.26,
+      clearcoatRoughness: 0.34,
+      envMapIntensity: 0.56,
+    }),
+    wovenRug: new THREE.MeshStandardMaterial({
+      color: 0xede4d7,
+      map: textures.wovenRug.map,
+      roughnessMap: textures.wovenRug.roughnessMap,
+      bumpMap: textures.wovenRug.bumpMap,
+      bumpScale: 0.018,
+      roughness: 0.96,
+      metalness: 0.0,
+      envMapIntensity: 0.16,
+    }),
+    archAo: new THREE.MeshBasicMaterial({
+      map: textures.archAoMap,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.62,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     }),
     gildedFrame: new THREE.MeshPhysicalMaterial({
-      color: 0xc59d56,
+      color: 0xb98d44,
       map: textures.brushedBrass.map,
       roughnessMap: textures.brushedBrass.roughnessMap,
       bumpMap: textures.brushedBrass.bumpMap,
-      bumpScale: 0.006,
-      roughness: 0.34,
-      metalness: 0.82,
-      clearcoat: 0.2,
-      clearcoatRoughness: 0.36,
-      envMapIntensity: 1.15,
+      bumpScale: 0.014,
+      roughness: 0.28,
+      metalness: 0.88,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 1.35,
     }),
-    walnutFrame: new THREE.MeshStandardMaterial({
-      color: 0x4b3525,
-      roughness: 0.56,
-      metalness: 0.06,
-      envMapIntensity: 0.62,
+    walnutFrame: new THREE.MeshPhysicalMaterial({
+      color: 0x3b2719,
+      roughness: 0.42,
+      metalness: 0.04,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.36,
+      envMapIntensity: 0.72,
     }),
     floorStone: new THREE.MeshStandardMaterial({
       color: 0xf8f3ec,
@@ -256,17 +294,23 @@ export function createGalleryMaterials(
       map: textures.contactShadowMap,
       transparent: true,
       depthWrite: false,
-      opacity: 0.46,
+      opacity: 0.44,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     }),
     floorShadow: new THREE.MeshBasicMaterial({
       map: textures.floorShadowMap,
       transparent: true,
       depthWrite: false,
-      opacity: 0.72,
+      opacity: 0.7,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     }),
     realShadowFloor: new THREE.ShadowMaterial({
-      opacity: 0.2,
-      color: 0x29241e,
+      opacity: 0.28,
+      color: 0x241d16,
       depthWrite: false,
     }),
   };
@@ -632,7 +676,9 @@ function createGalleryPaintingCanvasTexture(
 }
 
 /**
- * Helper: Builds a tall classical fluted pilaster with stepped plinth base & molded capital.
+ * Helper: Builds a tall, deeply sculpted classical fluted pilaster with stepped plinth base,
+ * carved recessed vertical flutes, torus necking collar, and overhanging Doric/Ionic capital.
+ * Every tier casts and receives raking shadows for genuine architectural relief.
  */
 function buildClassicalPilaster(
   height: number,
@@ -641,67 +687,118 @@ function buildClassicalPilaster(
 ): THREE.Group {
   const group = new THREE.Group();
 
-  // Tall molded pedestal base matching dado height
-  const baseBlock = new THREE.Mesh(
-    new RoundedBoxGeometry(width * 1.14, 0.94, 0.22, 2, 0.012),
+  // Heavy lower plinth block seated on floor
+  const lowerPlinth = new THREE.Mesh(
+    new RoundedBoxGeometry(width * 1.24, 0.24, 0.26, 2, 0.012),
     mats.moldingTrim,
   );
-  baseBlock.position.y = 0.47;
+  lowerPlinth.position.y = 0.12;
+  lowerPlinth.castShadow = true;
+  lowerPlinth.receiveShadow = true;
+  group.add(lowerPlinth);
+
+  // Tall molded pedestal dado block
+  const baseBlock = new THREE.Mesh(
+    new RoundedBoxGeometry(width * 1.16, 0.72, 0.22, 2, 0.012),
+    mats.moldingTrim,
+  );
+  baseBlock.position.y = 0.58;
   baseBlock.castShadow = true;
   baseBlock.receiveShadow = true;
   group.add(baseBlock);
 
+  // Recessed shadow panel on front of pilaster pedestal (cleanly proud of baseBlock front z=0.11)
+  const baseInset = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 0.74, 0.44, 0.016),
+    mats.wainscotRecess,
+  );
+  baseInset.position.set(0, 0.58, 0.118);
+  baseInset.receiveShadow = true;
+  group.add(baseInset);
+
+  // Overhanging pedestal cap / Attic torus base molding
   const baseCap = new THREE.Mesh(
-    new RoundedBoxGeometry(width * 1.24, 0.08, 0.26, 2, 0.012),
+    new RoundedBoxGeometry(width * 1.28, 0.085, 0.28, 2, 0.014),
     mats.moldingTrim,
   );
-  baseCap.position.y = 0.96;
+  baseCap.position.y = 0.97;
+  baseCap.castShadow = true;
+  baseCap.receiveShadow = true;
   group.add(baseCap);
 
-  // Main fluted shaft body
-  const shaftH = height - 1.48;
+  // Main pilaster shaft backing
+  const shaftH = height - 1.5;
+  const shaftCenterY = 1.02 + shaftH / 2;
   const shaft = new THREE.Mesh(
     new RoundedBoxGeometry(width, shaftH, 0.16, 2, 0.01),
     mats.moldingTrim,
   );
-  shaft.position.y = 1.0 + shaftH / 2;
+  shaft.position.y = shaftCenterY;
   shaft.castShadow = true;
   shaft.receiveShadow = true;
   group.add(shaft);
 
-  // Five raised vertical architectural flute ribs along the front face
-  const ribCount = 5;
-  for (let i = 0; i < ribCount; i++) {
-    const t = ribCount > 1 ? i / (ribCount - 1) - 0.5 : 0;
-    const rib = new THREE.Mesh(
-      new THREE.BoxGeometry(width * 0.085, shaftH - 0.18, 0.025),
-      mats.warmPlaster,
+  // Recessed dark-shaded flute channels + raised fillet ridges (clean Z separation from shaft z=0.08)
+  const fluteCount = 4;
+  const usableW = width * 0.78;
+  const flutePitch = usableW / fluteCount;
+  for (let i = 0; i < fluteCount; i++) {
+    const fx = -usableW / 2 + flutePitch * (i + 0.5);
+    const channel = new THREE.Mesh(
+      new THREE.BoxGeometry(flutePitch * 0.54, shaftH - 0.22, 0.014),
+      mats.wainscotRecess,
     );
-    rib.position.set(t * width * 0.72, 1.0 + shaftH / 2, 0.085);
-    group.add(rib);
+    channel.position.set(fx, shaftCenterY, 0.087);
+    channel.receiveShadow = true;
+    group.add(channel);
+  }
+  for (let i = 0; i <= fluteCount; i++) {
+    const rx = -usableW / 2 + flutePitch * i;
+    const ridge = new THREE.Mesh(
+      new RoundedBoxGeometry(flutePitch * 0.26, shaftH - 0.18, 0.036, 2, 0.006),
+      mats.moldingTrim,
+    );
+    ridge.position.set(rx, shaftCenterY, 0.098);
+    ridge.castShadow = true;
+    ridge.receiveShadow = true;
+    group.add(ridge);
   }
 
-  // Stepped Classical Doric/Ionic capital meeting the crown cornice
-  const capLower = new THREE.Mesh(
-    new RoundedBoxGeometry(width * 1.16, 0.1, 0.22, 2, 0.012),
+  // Carved astragal necking band beneath capital
+  const neckBand = new THREE.Mesh(
+    new RoundedBoxGeometry(width * 1.12, 0.055, 0.22, 2, 0.01),
     mats.moldingTrim,
   );
-  capLower.position.y = height - 0.44;
+  neckBand.position.y = height - 0.52;
+  neckBand.castShadow = true;
+  neckBand.receiveShadow = true;
+  group.add(neckBand);
+
+  // Stepped overhanging Classical capital meeting the crown cornice
+  const capLower = new THREE.Mesh(
+    new RoundedBoxGeometry(width * 1.2, 0.11, 0.26, 2, 0.012),
+    mats.moldingTrim,
+  );
+  capLower.position.y = height - 0.43;
+  capLower.castShadow = true;
+  capLower.receiveShadow = true;
   group.add(capLower);
 
   const capUpper = new THREE.Mesh(
-    new RoundedBoxGeometry(width * 1.32, 0.14, 0.28, 2, 0.014),
+    new RoundedBoxGeometry(width * 1.38, 0.15, 0.32, 2, 0.014),
     mats.moldingTrim,
   );
-  capUpper.position.y = height - 0.32;
+  capUpper.position.y = height - 0.3;
+  capUpper.castShadow = true;
+  capUpper.receiveShadow = true;
   group.add(capUpper);
 
   return group;
 }
 
 /**
- * Helper: Builds continuous classical baseboard, wainscot trim, dado chair rail,
- * and multi-stepped crown cornice molding along a wall segment (centered at x=0, facing +Z).
+ * Helper: Builds continuous classical baseboard, recessed wainscot paneling, projecting dado rail,
+ * multi-stepped crown cornice, and soft architectural ambient occlusion strips along a wall.
  */
 function buildWallMoldingRun(
   length: number,
@@ -713,81 +810,133 @@ function buildWallMoldingRun(
   const g = new THREE.Group();
   const zFront = wallHalfDepth;
 
-  // Tall classical baseboard
+  // Floor-to-wall contact ambient occlusion strip (cleanly above parquet y=0, outside rug footprint)
+  const floorAo = new THREE.Mesh(new THREE.PlaneGeometry(length, 0.46), mats.archAo);
+  floorAo.rotation.x = -Math.PI / 2;
+  floorAo.position.set(0, 0.012, zFront + 0.27);
+  floorAo.renderOrder = 1;
+  g.add(floorAo);
+
+  // Tall stepped classical baseboard
   const baseboard = new THREE.Mesh(
-    new THREE.BoxGeometry(length, 0.18, 0.06),
+    new THREE.BoxGeometry(length, 0.2, 0.075),
     mats.moldingTrim,
   );
-  baseboard.position.set(0, 0.09, zFront + 0.03);
+  baseboard.position.set(0, 0.1, zFront + 0.038);
+  baseboard.castShadow = true;
   baseboard.receiveShadow = true;
   g.add(baseboard);
 
-  // Projecting dado / chair rail at y = 0.98
-  const chairRail = new THREE.Mesh(
-    new THREE.BoxGeometry(length, 0.065, 0.075),
+  const baseCapLip = new THREE.Mesh(
+    new THREE.BoxGeometry(length, 0.032, 0.095),
     mats.moldingTrim,
   );
-  chairRail.position.set(0, 0.98, zFront + 0.036);
+  baseCapLip.position.set(0, 0.216, zFront + 0.048);
+  baseCapLip.castShadow = true;
+  baseCapLip.receiveShadow = true;
+  g.add(baseCapLip);
+
+  // Projecting dado / chair rail at y = 0.98 with underside shadow AO strip
+  const chairRail = new THREE.Mesh(
+    new THREE.BoxGeometry(length, 0.072, 0.095),
+    mats.moldingTrim,
+  );
+  chairRail.position.set(0, 0.98, zFront + 0.048);
   chairRail.castShadow = true;
   chairRail.receiveShadow = true;
   g.add(chairRail);
 
-  // Subtle wainscot panel trim rectangles between baseboard and dado rail
+  const dadoAo = new THREE.Mesh(new THREE.PlaneGeometry(length, 0.16), mats.archAo);
+  dadoAo.rotation.z = Math.PI; // Dark edge hugs underside of dado rail
+  dadoAo.position.set(0, 0.865, zFront + 0.016);
+  dadoAo.renderOrder = 1;
+  g.add(dadoAo);
+
+  // Recessed wainscot panels with protruding beveled border frames
   const bayW = length / Math.max(1, wainscotBays);
   for (let b = 0; b < wainscotBays; b++) {
     const cx = -length / 2 + bayW * (b + 0.5);
     const pw = Math.max(0.4, bayW - 0.34);
     const ph = 0.52;
-    const py = 0.56;
-    const trimDepth = 0.022;
-    const trimT = 0.026;
+    const py = 0.57;
+    const trimDepth = 0.036;
+    const trimT = 0.034;
+
+    // Shaded inner wainscot panel slab cleanly proud of wall (zero Z-fight with wall or dadoAo)
+    const innerPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(pw - trimT * 1.4, ph - trimT * 1.4, 0.012),
+      mats.wainscotRecess,
+    );
+    innerPanel.position.set(cx, py, zFront + 0.006);
+    innerPanel.receiveShadow = true;
+    g.add(innerPanel);
 
     const topBar = new THREE.Mesh(new THREE.BoxGeometry(pw, trimT, trimDepth), mats.moldingTrim);
-    topBar.position.set(cx, py + ph / 2, zFront + 0.012);
+    topBar.position.set(cx, py + ph / 2, zFront + trimDepth / 2);
+    topBar.castShadow = true;
+    topBar.receiveShadow = true;
     g.add(topBar);
 
     const botBar = new THREE.Mesh(new THREE.BoxGeometry(pw, trimT, trimDepth), mats.moldingTrim);
-    botBar.position.set(cx, py - ph / 2, zFront + 0.012);
+    botBar.position.set(cx, py - ph / 2, zFront + trimDepth / 2);
+    botBar.castShadow = true;
+    botBar.receiveShadow = true;
     g.add(botBar);
 
     const leftBar = new THREE.Mesh(new THREE.BoxGeometry(trimT, ph, trimDepth), mats.moldingTrim);
-    leftBar.position.set(cx - pw / 2, py, zFront + 0.012);
+    leftBar.position.set(cx - pw / 2, py, zFront + trimDepth / 2);
+    leftBar.castShadow = true;
+    leftBar.receiveShadow = true;
     g.add(leftBar);
 
     const rightBar = new THREE.Mesh(new THREE.BoxGeometry(trimT, ph, trimDepth), mats.moldingTrim);
-    rightBar.position.set(cx + pw / 2, py, zFront + 0.012);
+    rightBar.position.set(cx + pw / 2, py, zFront + trimDepth / 2);
+    rightBar.castShadow = true;
+    rightBar.receiveShadow = true;
     g.add(rightBar);
   }
 
-  // Stepped classical crown cornice & frieze at top of wall
+  // Deep overhanging classical crown cornice & frieze with underside architectural AO gradient
+  const corniceAo = new THREE.Mesh(new THREE.PlaneGeometry(length, 0.62), mats.archAo);
+  corniceAo.rotation.z = Math.PI; // Dark shadow band tucked right beneath crown cornice
+  corniceAo.position.set(0, wallHeight - 0.66, zFront + 0.016);
+  corniceAo.renderOrder = 1;
+  g.add(corniceAo);
+
   const friezeRail = new THREE.Mesh(
-    new THREE.BoxGeometry(length, 0.06, 0.08),
+    new THREE.BoxGeometry(length, 0.068, 0.11),
     mats.moldingTrim,
   );
-  friezeRail.position.set(0, wallHeight - 0.56, zFront + 0.04);
+  friezeRail.position.set(0, wallHeight - 0.56, zFront + 0.055);
+  friezeRail.castShadow = true;
+  friezeRail.receiveShadow = true;
   g.add(friezeRail);
 
   const corniceMid = new THREE.Mesh(
-    new THREE.BoxGeometry(length, 0.14, 0.16),
+    new THREE.BoxGeometry(length, 0.15, 0.22),
     mats.moldingTrim,
   );
-  corniceMid.position.set(0, wallHeight - 0.24, zFront + 0.08);
+  corniceMid.position.set(0, wallHeight - 0.25, zFront + 0.11);
+  corniceMid.castShadow = true;
+  corniceMid.receiveShadow = true;
   g.add(corniceMid);
 
   const corniceTop = new THREE.Mesh(
-    new THREE.BoxGeometry(length, 0.16, 0.26),
+    new THREE.BoxGeometry(length, 0.17, 0.34),
     mats.moldingTrim,
   );
-  corniceTop.position.set(0, wallHeight - 0.08, zFront + 0.13);
+  corniceTop.position.set(0, wallHeight - 0.085, zFront + 0.17);
+  corniceTop.castShadow = true;
+  corniceTop.receiveShadow = true;
   g.add(corniceTop);
 
   return g;
 }
 
 /**
- * Builds a realistic museum picture frame (ornate gilded, walnut-with-gold-fillet,
- * champagne-matted, or antique bronze) with recessed artwork plane that loads a custom
- * photo URL if provided or displays a curated classical canvas painting fallback.
+ * Builds a deeply sculpted museum picture frame (multi-tier ornate gilded, waxed walnut
+ * with gilded inner slip, champagne-matted, or antique bronze) with recessed artwork rabbet,
+ * subtle museum glazing reflection, and angled wall contact shadow.
  */
 function buildSalonPictureFrame(
   frame: GalleryWallFrame,
@@ -805,8 +954,8 @@ function buildSalonPictureFrame(
   const isWalnut = frame.frameStyle === 'walnut-gold';
   const isBronze = frame.frameStyle === 'antique-bronze';
 
-  const borderW = isGilded ? 0.082 : isWalnut ? 0.068 : 0.044;
-  const frameD = isGilded ? 0.072 : isWalnut ? 0.062 : 0.044;
+  const borderW = isGilded ? 0.092 : isWalnut ? 0.074 : 0.048;
+  const frameD = isGilded ? 0.096 : isWalnut ? 0.082 : 0.054;
   const outerW = frame.width + borderW * 2;
   const outerH = frame.height + borderW * 2;
 
@@ -818,17 +967,18 @@ function buildSalonPictureFrame(
         ? mats.charcoalBronze
         : mats.gildedFrame;
 
-  // Soft wall contact shadow behind frame
+  // Crisp angled wall contact drop-shadow offset down-right to match left-front raking sunlight
   const dropShadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(outerW + 0.12, outerH + 0.12),
+    new THREE.PlaneGeometry(outerW + 0.16, outerH + 0.16),
     mats.contactShadow,
   );
-  dropShadow.position.set(0.015, -0.025, 0.004);
+  dropShadow.position.set(0.036, -0.044, 0.008);
+  dropShadow.renderOrder = 1;
   group.add(dropShadow);
 
-  // Outer carved frame molding (4 stepped rails forming a genuine recessed rabbet!)
+  // Outer carved stepped molding rails (deep 3D shadow-casting perimeter)
   const topRail = new THREE.Mesh(
-    new RoundedBoxGeometry(outerW, borderW, frameD, 2, 0.009),
+    new RoundedBoxGeometry(outerW, borderW, frameD, 2, 0.012),
     outerMat,
   );
   topRail.position.set(0, frame.height / 2 + borderW / 2, frameD / 2);
@@ -837,7 +987,7 @@ function buildSalonPictureFrame(
   group.add(topRail);
 
   const botRail = new THREE.Mesh(
-    new RoundedBoxGeometry(outerW, borderW, frameD, 2, 0.009),
+    new RoundedBoxGeometry(outerW, borderW, frameD, 2, 0.012),
     outerMat,
   );
   botRail.position.set(0, -(frame.height / 2 + borderW / 2), frameD / 2);
@@ -846,7 +996,7 @@ function buildSalonPictureFrame(
   group.add(botRail);
 
   const leftRail = new THREE.Mesh(
-    new RoundedBoxGeometry(borderW, frame.height, frameD, 2, 0.009),
+    new RoundedBoxGeometry(borderW, frame.height, frameD, 2, 0.012),
     outerMat,
   );
   leftRail.position.set(-(frame.width / 2 + borderW / 2), 0, frameD / 2);
@@ -855,7 +1005,7 @@ function buildSalonPictureFrame(
   group.add(leftRail);
 
   const rightRail = new THREE.Mesh(
-    new RoundedBoxGeometry(borderW, frame.height, frameD, 2, 0.009),
+    new RoundedBoxGeometry(borderW, frame.height, frameD, 2, 0.012),
     outerMat,
   );
   rightRail.position.set(frame.width / 2 + borderW / 2, 0, frameD / 2);
@@ -863,14 +1013,52 @@ function buildSalonPictureFrame(
   rightRail.receiveShadow = true;
   group.add(rightRail);
 
-  // Inner gilded bevel lip / slip liner for authentic museum gallery framing
+  // Secondary projecting ogee crest fillet along outer edge of ornate gilded frames
+  if (isGilded) {
+    const crestT = 0.024;
+    const crestZ = frameD + 0.008;
+    const crestTop = new THREE.Mesh(
+      new RoundedBoxGeometry(outerW - 0.016, crestT, 0.022, 2, 0.006),
+      mats.brushedBrass,
+    );
+    crestTop.position.set(0, frame.height / 2 + borderW * 0.72, crestZ);
+    crestTop.castShadow = true;
+    group.add(crestTop);
+
+    const crestBot = new THREE.Mesh(
+      new RoundedBoxGeometry(outerW - 0.016, crestT, 0.022, 2, 0.006),
+      mats.brushedBrass,
+    );
+    crestBot.position.set(0, -(frame.height / 2 + borderW * 0.72), crestZ);
+    crestBot.castShadow = true;
+    group.add(crestBot);
+
+    const crestLeft = new THREE.Mesh(
+      new RoundedBoxGeometry(crestT, outerH - 0.016, 0.022, 2, 0.006),
+      mats.brushedBrass,
+    );
+    crestLeft.position.set(-(frame.width / 2 + borderW * 0.72), 0, crestZ);
+    crestLeft.castShadow = true;
+    group.add(crestLeft);
+
+    const crestRight = new THREE.Mesh(
+      new RoundedBoxGeometry(crestT, outerH - 0.016, 0.022, 2, 0.006),
+      mats.brushedBrass,
+    );
+    crestRight.position.set(frame.width / 2 + borderW * 0.72, 0, crestZ);
+    crestRight.castShadow = true;
+    group.add(crestRight);
+  }
+
+  // Inner gilded sight-edge slip liner creating authentic recessed canvas rabbet
   if (isGilded || isWalnut) {
-    const lipT = 0.022;
-    const lipD = frameD * 0.65;
-    const lipMat = isWalnut ? mats.gildedFrame : mats.moldingTrim;
+    const lipT = 0.026;
+    const lipD = frameD * 0.62;
+    const lipMat = isWalnut ? mats.gildedFrame : mats.brushedBrass;
 
     const topLip = new THREE.Mesh(new THREE.BoxGeometry(frame.width, lipT, lipD), lipMat);
     topLip.position.set(0, frame.height / 2 - lipT / 2, lipD / 2);
+    topLip.castShadow = true;
     group.add(topLip);
 
     const botLip = new THREE.Mesh(new THREE.BoxGeometry(frame.width, lipT, lipD), lipMat);
@@ -879,6 +1067,7 @@ function buildSalonPictureFrame(
 
     const leftLip = new THREE.Mesh(new THREE.BoxGeometry(lipT, frame.height, lipD), lipMat);
     leftLip.position.set(-(frame.width / 2 - lipT / 2), 0, lipD / 2);
+    leftLip.castShadow = true;
     group.add(leftLip);
 
     const rightLip = new THREE.Mesh(new THREE.BoxGeometry(lipT, frame.height, lipD), lipMat);
@@ -886,21 +1075,36 @@ function buildSalonPictureFrame(
     group.add(rightLip);
   }
 
-  // Archival backing / optional wide museum cream mat board
+  // Archival backing / optional wide museum cotton mat board (cleanly spaced depth layers)
   const backing = new THREE.Mesh(
     new THREE.PlaneGeometry(frame.width + 0.01, frame.height + 0.01),
     new THREE.MeshStandardMaterial({
-      color: 0xf6f0e6,
-      roughness: 0.9,
+      color: 0xece3d5,
+      roughness: 0.92,
       metalness: 0.0,
     }),
   );
-  backing.position.z = 0.018;
+  backing.position.z = 0.022;
+  backing.receiveShadow = true;
   group.add(backing);
 
   const matMargin = frame.hasMat ? Math.min(frame.width, frame.height) * 0.16 : 0.024;
   const artW = Math.max(0.2, frame.width - matMargin * 2);
   const artH = Math.max(0.2, frame.height - matMargin * 2);
+
+  // Recessed mat window bevel border cleanly separated from backing (6mm) and art (7mm)
+  if (frame.hasMat) {
+    const bevelRim = new THREE.Mesh(
+      new THREE.PlaneGeometry(artW + 0.018, artH + 0.018),
+      new THREE.MeshStandardMaterial({
+        color: 0xc8bba8,
+        roughness: 0.9,
+        metalness: 0.0,
+      }),
+    );
+    bevelRim.position.z = 0.028;
+    group.add(bevelRim);
+  }
 
   // Artwork canvas material: starts with curated procedural oil painting/etching,
   // and cleanly loads custom `imageUrl` (or Faye's portrait for the hero frame) when available.
@@ -912,9 +1116,9 @@ function buildSalonPictureFrame(
   const artMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: fallbackTex,
-    roughness: frame.hasMat ? 0.82 : 0.62,
+    roughness: frame.hasMat ? 0.78 : 0.56,
     metalness: 0.02,
-    envMapIntensity: 0.45,
+    envMapIntensity: frame.hasMat ? 0.35 : 0.52,
   });
 
   const resolvedUrl =
@@ -953,8 +1157,30 @@ function buildSalonPictureFrame(
   }
 
   const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
-  artPlane.position.z = 0.024;
+  artPlane.position.z = 0.035;
+  artPlane.receiveShadow = true;
   group.add(artPlane);
+
+  // Subtle museum conservation glazing reflection plane cleanly proud of artwork
+  if (frame.hasMat) {
+    const glazing = new THREE.Mesh(
+      new THREE.PlaneGeometry(frame.width - 0.02, frame.height - 0.02),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.08,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.065,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        depthWrite: false,
+        envMapIntensity: 1.0,
+      }),
+    );
+    glazing.position.z = 0.048;
+    glazing.renderOrder = 2;
+    group.add(glazing);
+  }
 
   return group;
 }
@@ -976,19 +1202,12 @@ export function createGalleryRoom(
   const wallH = 5.35;
   const loader = new THREE.TextureLoader();
 
-  // 1. Wide sunlit honey-oak French chevron parquet wood floor
+  // 1. Wide sunlit honey-oak French chevron parquet wood floor (receives real shadows directly; no overlapping shadowCatcher)
   const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 72), mats.parquetFloor);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0;
   floor.receiveShadow = true;
   room.add(floor);
-
-  // Real shadow receiver overlay (extra soft depth, clear of floor to prevent Z-fighting)
-  const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(24, 22), mats.realShadowFloor);
-  shadowCatcher.rotation.x = -Math.PI / 2;
-  shadowCatcher.position.y = 0.004;
-  shadowCatcher.receiveShadow = true;
-  room.add(shadowCatcher);
 
   // 2. Soft cream woven rounded rug centered under the 5-exhibit crescent with star cutouts
   const rugGroup = new THREE.Group();
@@ -1019,7 +1238,7 @@ export function createGalleryRoom(
   });
 
   const rugGeo = new THREE.ExtrudeGeometry(rugShape, {
-    depth: 0.011,
+    depth: 0.014,
     bevelEnabled: true,
     bevelThickness: 0.004,
     bevelSize: 0.014,
@@ -1029,20 +1248,13 @@ export function createGalleryRoom(
   rugGeo.rotateX(-Math.PI / 2);
   rugGeo.computeVertexNormals();
 
-  const rugMat = new THREE.MeshStandardMaterial({
-    color: 0xe9e0d3,
-    roughness: 0.95,
-    metalness: 0.0,
-    envMapIntensity: 0.18,
-  });
-
-  const rugMesh = new THREE.Mesh(rugGeo, rugMat);
-  // Bottom sits at y = 0.006, top surface sits cleanly at y = 0.021
-  rugMesh.position.y = 0.01;
+  const rugMesh = new THREE.Mesh(rugGeo, mats.wovenRug);
+  // Bottom sits cleanly above parquet floor (y=0.016), top sits at y=0.034; never self-casts shadow acne
+  rugMesh.position.y = 0.02;
   rugMesh.receiveShadow = true;
   rugGroup.add(rugMesh);
 
-  // Delicate woven cream border line tracing the rounded rug perimeter
+  // Delicate woven cream border line tracing the rounded rug perimeter (cleanly 6mm above rug top)
   const borderOuter = buildRoundedRectShape(rugW - 0.26, rugD - 0.26, 1.78);
   const borderInner = buildRoundedRectShape(rugW - 0.33, rugD - 0.33, 1.74);
   borderOuter.holes.push(borderInner);
@@ -1055,15 +1267,15 @@ export function createGalleryRoom(
       roughness: 0.92,
       metalness: 0.0,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     }),
   );
-  rugBorder.position.y = 0.022;
+  rugBorder.position.y = 0.04;
   rugBorder.receiveShadow = true;
   rugGroup.add(rugBorder);
 
-  // Recessed pastel star inlays peeking cleanly through the rug cutouts
+  // Recessed pastel star inlays peeking cleanly through the rug cutouts (y=0.014, well above parquet y=0)
   rugStarCutouts.forEach((star) => {
     const inlayShape = buildStarShape(star.outerR * 1.06, star.innerR * 1.06);
     const inlayGeo = new THREE.ShapeGeometry(inlayShape);
@@ -1076,11 +1288,11 @@ export function createGalleryRoom(
         metalness: 0.0,
         envMapIntensity: 0.35,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
       }),
     );
-    inlayMesh.position.set(star.x, 0.008, -star.y);
+    inlayMesh.position.set(star.x, 0.014, -star.y);
     inlayMesh.rotation.y = star.rot;
     inlayMesh.receiveShadow = true;
     rugGroup.add(inlayMesh);
@@ -1132,53 +1344,88 @@ export function createGalleryRoom(
   portalLintel.receiveShadow = true;
   room.add(portalLintel);
 
-  // Crown cornice bridging continuously across the top of the doorway
+  // Crown cornice bridging seamlessly across the doorway lintel (exact portalW — zero overlap with adjacent bay cornices!)
   const portalCornice = new THREE.Mesh(
-    new THREE.BoxGeometry(portalW + 0.1, 0.16, 0.26),
+    new THREE.BoxGeometry(portalW, 0.17, 0.34),
     mats.moldingTrim,
   );
-  portalCornice.position.set(portalCenterX, wallH - 0.08, backFrontZ + 0.13);
+  portalCornice.position.set(portalCenterX, wallH - 0.085, backFrontZ + 0.17);
+  portalCornice.castShadow = true;
+  portalCornice.receiveShadow = true;
   room.add(portalCornice);
 
   const portalCorniceMid = new THREE.Mesh(
-    new THREE.BoxGeometry(portalW + 0.1, 0.14, 0.16),
+    new THREE.BoxGeometry(portalW, 0.15, 0.22),
     mats.moldingTrim,
   );
-  portalCorniceMid.position.set(portalCenterX, wallH - 0.24, backFrontZ + 0.08);
+  portalCorniceMid.position.set(portalCenterX, wallH - 0.25, backFrontZ + 0.11);
+  portalCorniceMid.castShadow = true;
+  portalCorniceMid.receiveShadow = true;
   room.add(portalCorniceMid);
 
-  // Classical molded doorway jambs & stepped pediment header framing the open rear portal
+  const portalFriezeRail = new THREE.Mesh(
+    new THREE.BoxGeometry(portalW, 0.068, 0.11),
+    mats.moldingTrim,
+  );
+  portalFriezeRail.position.set(portalCenterX, wallH - 0.56, backFrontZ + 0.055);
+  portalFriezeRail.castShadow = true;
+  portalFriezeRail.receiveShadow = true;
+  room.add(portalFriezeRail);
+
+  // Classical deeply-recessed doorway casing & stepped pediment header framing the open rear portal
+  const portalDepth = wallDepth + 0.24;
   [-portalW / 2, portalW / 2].forEach((dx) => {
     const jamb = new THREE.Mesh(
-      new RoundedBoxGeometry(0.16, portalH, wallDepth + 0.08, 2, 0.012),
+      new RoundedBoxGeometry(0.18, portalH, portalDepth, 2, 0.014),
       mats.moldingTrim,
     );
-    jamb.position.set(portalCenterX + dx, portalH / 2, backWallZ);
+    jamb.position.set(portalCenterX + dx, portalH / 2, backWallZ - 0.04);
     jamb.castShadow = true;
     jamb.receiveShadow = true;
     room.add(jamb);
   });
 
+  const portalSoffit = new THREE.Mesh(
+    new THREE.BoxGeometry(portalW - 0.18, 0.08, portalDepth),
+    mats.wainscotRecess,
+  );
+  portalSoffit.position.set(portalCenterX, portalH - 0.04, backWallZ - 0.04);
+  portalSoffit.receiveShadow = true;
+  room.add(portalSoffit);
+
   const portalHeader = new THREE.Mesh(
-    new RoundedBoxGeometry(portalW + 0.44, 0.16, wallDepth + 0.14, 2, 0.014),
+    new RoundedBoxGeometry(portalW + 0.48, 0.18, portalDepth + 0.08, 2, 0.014),
     mats.moldingTrim,
   );
-  portalHeader.position.set(portalCenterX, portalH + 0.08, backWallZ + 0.02);
+  portalHeader.position.set(portalCenterX, portalH + 0.09, backWallZ - 0.02);
   portalHeader.castShadow = true;
+  portalHeader.receiveShadow = true;
   room.add(portalHeader);
 
   const portalPedimentCap = new THREE.Mesh(
-    new RoundedBoxGeometry(portalW + 0.62, 0.09, wallDepth + 0.22, 2, 0.012),
+    new RoundedBoxGeometry(portalW + 0.68, 0.1, portalDepth + 0.18, 2, 0.014),
     mats.moldingTrim,
   );
-  portalPedimentCap.position.set(portalCenterX, portalH + 0.2, backWallZ + 0.05);
+  portalPedimentCap.position.set(portalCenterX, portalH + 0.22, backWallZ + 0.02);
+  portalPedimentCap.castShadow = true;
+  portalPedimentCap.receiveShadow = true;
   room.add(portalPedimentCap);
 
   // Tall fluted classical pilasters dividing the back gallery bays
   [-5.95, -2.18, 0.58, 2.92, 5.95].forEach((px) => {
     const pilaster = buildClassicalPilaster(wallH - 0.14, 0.36, mats);
-    pilaster.position.set(px, 0, backFrontZ + 0.07);
+    pilaster.position.set(px, 0, backFrontZ + 0.08);
     room.add(pilaster);
+  });
+
+  // Soft vertical corner AO strips cleanly bounded between dado rail and cornice (zero AO plane overlap)
+  const cornerAoH = wallH - 2.02;
+  [-5.76, 5.76].forEach((cx) => {
+    const cornerAo = new THREE.Mesh(new THREE.PlaneGeometry(cornerAoH, 0.56), mats.archAo);
+    cornerAo.rotation.z = cx < 0 ? -Math.PI / 2 : Math.PI / 2;
+    cornerAo.position.set(cx, 1.02 + cornerAoH / 2, backFrontZ + 0.016);
+    cornerAo.renderOrder = 1;
+    room.add(cornerAo);
   });
 
   // 4. SUNLIT SECONDARY REAR GALLERY CHAMBER (visible through the open portal at x = +1.75)
@@ -1188,11 +1435,14 @@ export function createGalleryRoom(
   const alcoveW = 4.6;
   const alcoveD = 4.2;
   const alcoveWallMat = new THREE.MeshStandardMaterial({
-    color: 0xe9decb,
+    color: 0xe6dac5,
+    map: mats.warmPlaster.map,
+    bumpMap: mats.warmPlaster.bumpMap,
+    bumpScale: 0.014,
     roughness: 0.9,
     metalness: 0.0,
-    envMapIntensity: 0.22,
-    emissive: new THREE.Color(0xf2dfbe),
+    envMapIntensity: 0.24,
+    emissive: new THREE.Color(0xf0d8b2),
     emissiveIntensity: 0.04,
   });
 
@@ -1208,13 +1458,44 @@ export function createGalleryRoom(
   [-alcoveW / 2, alcoveW / 2].forEach((sx) => {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.24, wallH, alcoveD), alcoveWallMat);
     side.position.set(sx, wallH / 2, -alcoveD / 2);
+    side.receiveShadow = true;
     alcoveGroup.add(side);
   });
+
+  // Distant carved gallery viewing bench inside rear chamber for unmistakable multi-room 3D parallax
+  const rearBenchGroup = new THREE.Group();
+  rearBenchGroup.position.set(0, 0, -2.55);
+  const benchSeat = new THREE.Mesh(
+    new RoundedBoxGeometry(1.48, 0.09, 0.46, 2, 0.014),
+    mats.carvedCreamStone,
+  );
+  benchSeat.position.y = 0.46;
+  benchSeat.castShadow = true;
+  benchSeat.receiveShadow = true;
+  rearBenchGroup.add(benchSeat);
+  [-0.54, 0.54].forEach((lx) => {
+    const leg = new THREE.Mesh(
+      new RoundedBoxGeometry(0.14, 0.42, 0.36, 2, 0.012),
+      mats.moldingTrim,
+    );
+    leg.position.set(lx, 0.21, 0);
+    leg.castShadow = true;
+    leg.receiveShadow = true;
+    rearBenchGroup.add(leg);
+  });
+  const benchShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 0.85),
+    mats.contactShadow,
+  );
+  benchShadow.rotation.x = -Math.PI / 2;
+  benchShadow.position.y = 0.01;
+  rearBenchGroup.add(benchShadow);
+  alcoveGroup.add(rearBenchGroup);
 
   // Soft warm skylight panel overhead inside rear chamber
   const alcoveSkylight = new THREE.Mesh(
     new THREE.PlaneGeometry(alcoveW - 0.4, alcoveD - 0.4),
-    new THREE.MeshBasicMaterial({ color: 0xf3e4cc }),
+    new THREE.MeshBasicMaterial({ color: 0xefe0c8 }),
   );
   alcoveSkylight.rotation.x = Math.PI / 2;
   alcoveSkylight.position.set(0, wallH - 0.06, -alcoveD / 2);
@@ -1333,13 +1614,13 @@ function buildPlinthBase(
 } {
   const baseGroup = new THREE.Group();
 
-  // Crisp grounded floor shadow sitting cleanly above the rug top surface (y = 0.021)
+  // Crisp grounded floor shadow sitting cleanly above the rug top surface (y = 0.034)
   const floorShadow = new THREE.Mesh(
     new THREE.PlaneGeometry(width * 2.05, depth * 2.05),
     mats.floorShadow,
   );
   floorShadow.rotation.x = -Math.PI / 2;
-  floorShadow.position.y = 0.025;
+  floorShadow.position.y = 0.044;
   floorShadow.renderOrder = 1;
   baseGroup.add(floorShadow);
 
@@ -1348,21 +1629,23 @@ function buildPlinthBase(
     createRoundedPlinthGeometry(width * 0.84, 0.075, depth * 0.84, 0.1, 0.01),
     mats.charcoalBronze,
   );
-  reveal.position.y = 0.055;
+  reveal.position.y = 0.072;
   reveal.castShadow = true;
   baseGroup.add(reveal);
 
-  // Main matte-pastel lacquer pedestal block with softly rounded corners
-  const pastelLacquerMat = new THREE.MeshStandardMaterial({
+  // Main satin-pastel architectural lacquer pedestal block with soft clearcoat bevel roll-off
+  const pastelLacquerMat = new THREE.MeshPhysicalMaterial({
     color: plinthColorHex,
-    roughness: 0.54,
+    roughness: 0.44,
     metalness: 0.02,
-    envMapIntensity: 0.58,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.32,
+    envMapIntensity: 0.62,
   });
 
   const bodyHeight = Math.max(0.2, height - 0.05);
   const column = new THREE.Mesh(
-    createRoundedPlinthGeometry(width, bodyHeight, depth, 0.14, 0.026),
+    createRoundedPlinthGeometry(width, bodyHeight, depth, 0.12, 0.022),
     pastelLacquerMat,
   );
   column.position.y = 0.085 + bodyHeight / 2;
@@ -1370,16 +1653,18 @@ function buildPlinthBase(
   column.receiveShadow = true;
   baseGroup.add(column);
 
-  // Crisp ivory (#FFFCF8) lacquer top cap slab
-  const ivoryCapMat = new THREE.MeshStandardMaterial({
-    color: 0xfffcf8,
-    roughness: 0.36,
+  // Crisp satin ivory (#FFFCF8) lacquer top cap slab with subtle bevel overhang
+  const ivoryCapMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfcf7ef,
+    roughness: 0.32,
     metalness: 0.01,
-    envMapIntensity: 0.72,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.68,
   });
   const capHeight = 0.052;
   const ivoryCap = new THREE.Mesh(
-    createRoundedPlinthGeometry(width * 1.02, capHeight, depth * 1.02, 0.145, 0.014),
+    createRoundedPlinthGeometry(width * 1.025, capHeight, depth * 1.025, 0.125, 0.014),
     ivoryCapMat,
   );
   ivoryCap.position.y = 0.085 + bodyHeight + capHeight / 2 - 0.004;

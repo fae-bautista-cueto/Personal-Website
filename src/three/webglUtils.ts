@@ -482,13 +482,13 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#D5C0A5';
+  ctx.fillStyle = '#C7A984';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#7A7A7A'; // ~0.48 warm satin oak finish
+  rCtx.fillStyle = '#707070'; // Warm hand-waxed satin oak finish
   rCtx.fillRect(0, 0, size, size);
 
-  bCtx.fillStyle = '#848484';
+  bCtx.fillStyle = '#8C8C8C';
   bCtx.fillRect(0, 0, size, size);
 
   let seed = 3191;
@@ -501,16 +501,19 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
   const cols = 4;
   const colW = size / cols;
   const plankH = 64; // 16 planks vertically per tile
-  const slope = colW * 0.5; // 128px vertical rise -> exact multiple of plankH for seamless vertical wrap!
+  const slope = colW * 0.5; // 128px vertical rise -> exact multiple of plankH for seamless vertical wrap
   const rows = size / plankH;
 
+  // Authentic European aged honey-to-amber oak plank variation
   const oakPalette = [
-    [217, 198, 173],
-    [208, 188, 161],
-    [224, 206, 182],
-    [198, 177, 150],
-    [213, 193, 167],
-    [220, 201, 176],
+    [214, 187, 152],
+    [194, 164, 128],
+    [224, 199, 166],
+    [181, 149, 114],
+    [206, 178, 142],
+    [188, 158, 122],
+    [219, 193, 158],
+    [175, 144, 109],
   ];
 
   for (let c = 0; c < cols; c++) {
@@ -523,12 +526,12 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
       const yLeft = dir === 1 ? yBase : yBase + slope;
       const yRight = dir === 1 ? yBase + slope : yBase;
 
-      const paletteIdx = Math.abs((c * 7 + r * 13) % oakPalette.length);
+      const paletteIdx = Math.abs((c * 7 + r * 13 + c * r * 3) % oakPalette.length);
       const base = oakPalette[paletteIdx];
-      const jitter = (rand() - 0.5) * 10;
-      const cr = Math.min(242, Math.max(168, Math.round(base[0] + jitter)));
-      const cg = Math.min(228, Math.max(148, Math.round(base[1] + jitter * 0.9)));
-      const cb = Math.min(208, Math.max(122, Math.round(base[2] + jitter * 0.8)));
+      const jitter = (rand() - 0.5) * 18;
+      const cr = Math.min(238, Math.max(146, Math.round(base[0] + jitter)));
+      const cg = Math.min(218, Math.max(122, Math.round(base[1] + jitter * 0.88)));
+      const cb = Math.min(190, Math.max(94, Math.round(base[2] + jitter * 0.78)));
 
       const drawPlankPath = (target: CanvasRenderingContext2D) => {
         target.beginPath();
@@ -539,52 +542,86 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
         target.closePath();
       };
 
-      // Base oak plank tone
+      const angle = Math.atan2(yRight - yLeft, colW);
+      const plankLen = Math.hypot(colW, yRight - yLeft);
+
+      // Base oak plank with subtle end-to-end natural wood sheen gradient
       ctx.save();
       drawPlankPath(ctx);
-      ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+      const plankGrad = ctx.createLinearGradient(x0, yLeft, x1, yRight + plankH);
+      plankGrad.addColorStop(0, `rgb(${Math.min(242, cr + 7)},${Math.min(224, cg + 6)},${Math.min(198, cb + 5)})`);
+      plankGrad.addColorStop(0.55, `rgb(${cr},${cg},${cb})`);
+      plankGrad.addColorStop(1, `rgb(${Math.max(128, cr - 11)},${Math.max(104, cg - 10)},${Math.max(78, cb - 9)})`);
+      ctx.fillStyle = plankGrad;
       ctx.fill();
       ctx.clip();
 
-      // Subtle directional oak wood grain fibers along plank slope
-      const angle = Math.atan2(yRight - yLeft, colW);
+      // Rich directional oak grain fibers + cathedral growth rings
       ctx.translate(x0, yLeft);
       ctx.rotate(angle);
-      const plankLen = Math.hypot(colW, yRight - yLeft);
-      for (let g = 0; g < 16; g++) {
-        const gy = (g / 16) * plankH;
-        ctx.fillStyle =
-          g % 2 === 0 ? 'rgba(138, 108, 76, 0.055)' : 'rgba(255, 246, 232, 0.065)';
-        ctx.fillRect(-8, gy, plankLen + 16, 1.5 + rand() * 2);
+      const grainFreq = 0.025 + rand() * 0.03;
+      const grainPhase = rand() * Math.PI * 2;
+      for (let g = 0; g < 22; g++) {
+        const gy = (g / 22) * plankH;
+        const dark = g % 2 === 0;
+        ctx.strokeStyle = dark
+          ? `rgba(104, 76, 46, ${0.08 + rand() * 0.09})`
+          : `rgba(255, 244, 224, ${0.06 + rand() * 0.06})`;
+        ctx.lineWidth = 1.1 + rand() * 1.9;
+        ctx.beginPath();
+        for (let sx = -8; sx <= plankLen + 12; sx += 24) {
+          const wy = gy + Math.sin(sx * grainFreq + grainPhase + g * 0.35) * 3.2;
+          if (sx === -8) ctx.moveTo(sx, wy);
+          else ctx.lineTo(sx, wy);
+        }
+        ctx.stroke();
+      }
+
+      // Occasional subtle oak medullary flecks / tiny pin knot
+      if (rand() > 0.72) {
+        const kx = 32 + rand() * (plankLen - 64);
+        const ky = 14 + rand() * (plankH - 28);
+        ctx.fillStyle = 'rgba(92, 65, 38, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(kx, ky, 5 + rand() * 5, 2.2 + rand() * 1.8, 0.06, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
 
-      // Slight plank-to-plank satin sheen variation
-      const rv = Math.round(108 + (paletteIdx % 4) * 12 + rand() * 14);
+      // Pronounced plank-to-plank satin vs waxed-matte roughness variation
+      const rv = Math.round(76 + (paletteIdx % 5) * 16 + rand() * 20);
       drawPlankPath(rCtx);
       rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
       rCtx.fill();
 
-      // Crisp micro-bevel plank seams
+      // Matte dark V-groove bevel seams between chevron planks
+      drawPlankPath(rCtx);
+      rCtx.strokeStyle = '#E0E0E0'; // Rough matte inside plank bevels
+      rCtx.lineWidth = 3.2;
+      rCtx.stroke();
+
       drawPlankPath(ctx);
-      ctx.strokeStyle = 'rgba(128, 104, 78, 0.24)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(84, 60, 36, 0.44)';
+      ctx.lineWidth = 2.0;
       ctx.stroke();
 
+      // Deep V-groove bump seam + subtle plank-height variation
+      const bh = Math.round(132 + (paletteIdx % 4) * 6);
       drawPlankPath(bCtx);
-      bCtx.fillStyle = '#868686';
+      bCtx.fillStyle = `rgb(${bh},${bh},${bh})`;
       bCtx.fill();
-      bCtx.strokeStyle = '#525252';
-      bCtx.lineWidth = 2.4;
+      bCtx.strokeStyle = '#2A2A2A';
+      bCtx.lineWidth = 3.4;
       bCtx.stroke();
     }
   }
 
-  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 5.5, 5.5);
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 5.2, 5.2);
 }
 
 /**
- * Procedural warm cream-limestone museum wall plaster with delicate brush/trowel warmth.
+ * Procedural warm cream-limestone museum wall plaster with tactile limewash clouding,
+ * subtle mineral trowel marks, and matte plaster bump relief.
  */
 export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet {
   const size = 512;
@@ -603,10 +640,10 @@ export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet 
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#EFE7DA';
+  ctx.fillStyle = '#E6DCCB';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#DFDFDF'; // ~0.87 matte lime plaster
+  rCtx.fillStyle = '#DCDCDC'; // ~0.86 matte museum lime plaster
   rCtx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#808080';
@@ -618,31 +655,137 @@ export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet 
     return (seed - 1) / 2147483646;
   };
 
-  // Soft sunlit limewash clouds
-  for (let i = 0; i < 42; i++) {
+  // Multi-scale Venetian limewash plaster clouding & trowel sheen variation
+  for (let i = 0; i < 64; i++) {
     const cx = rand() * size;
     const cy = rand() * size;
-    const rad = 55 + rand() * 140;
-    const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, rad);
+    const rad = 45 + rand() * 145;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
     const warm = i % 2 === 0;
-    grad.addColorStop(0, warm ? 'rgba(255, 250, 240, 0.16)' : 'rgba(208, 194, 174, 0.12)');
-    grad.addColorStop(1, 'rgba(239, 231, 218, 0)');
+    grad.addColorStop(0, warm ? 'rgba(252, 245, 232, 0.2)' : 'rgba(182, 165, 140, 0.16)');
+    grad.addColorStop(1, 'rgba(230, 220, 203, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
+
+    const rGrad = rCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    rGrad.addColorStop(0, warm ? 'rgba(195, 195, 195, 0.24)' : 'rgba(240, 240, 240, 0.24)');
+    rGrad.addColorStop(1, 'rgba(220, 220, 220, 0)');
+    rCtx.fillStyle = rGrad;
+    rCtx.fillRect(0, 0, size, size);
   }
 
-  // Fine mineral lime plaster grain
-  for (let i = 0; i < 2400; i++) {
+  // Broad subtle plaster trowel sweep arcs in bump map
+  for (let i = 0; i < 36; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    bCtx.strokeStyle = i % 2 === 0 ? 'rgba(154, 154, 154, 0.22)' : 'rgba(104, 104, 104, 0.22)';
+    bCtx.lineWidth = 8 + rand() * 14;
+    bCtx.beginPath();
+    bCtx.arc(x, y, 28 + rand() * 54, rand() * Math.PI, rand() * Math.PI + 1.2);
+    bCtx.stroke();
+  }
+
+  // Fine mineral sand-plaster grain
+  for (let i = 0; i < 3600; i++) {
     const px = rand() * size;
     const py = rand() * size;
     const bright = rand() > 0.5;
-    ctx.fillStyle = bright ? 'rgba(255, 252, 246, 0.14)' : 'rgba(168, 152, 134, 0.06)';
+    ctx.fillStyle = bright ? 'rgba(255, 250, 240, 0.16)' : 'rgba(146, 130, 110, 0.095)';
     ctx.fillRect(px, py, 2, 2);
-    bCtx.fillStyle = bright ? 'rgba(136, 136, 136, 0.24)' : 'rgba(120, 120, 120, 0.24)';
+    bCtx.fillStyle = bright ? 'rgba(152, 152, 152, 0.34)' : 'rgba(106, 106, 106, 0.34)';
     bCtx.fillRect(px, py, 2, 2);
   }
 
-  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 2, 2);
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 2.2, 1.8);
+}
+
+/**
+ * Procedural woven cream wool boucle rug texture with tactile yarn pile & warp-weft relief.
+ */
+export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#E6DDD0';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#EFEFEF';
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 5527;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Woven boucle wool warp & weft threads
+  const step = 4;
+  for (let y = 0; y < size; y += step) {
+    for (let x = 0; x < size; x += step) {
+      const alt = ((x / step) + (y / step)) % 2 === 0;
+      const jitter = (rand() - 0.5) * 14;
+      const v = Math.round((alt ? 232 : 220) + jitter);
+      ctx.fillStyle = `rgb(${v},${Math.round(v * 0.965)},${Math.round(v * 0.915)})`;
+      ctx.fillRect(x, y, step - 0.5, step - 0.5);
+
+      const bv = Math.round((alt ? 156 : 104) + (rand() - 0.5) * 28);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.fillRect(x, y, step - 0.5, step - 0.5);
+    }
+  }
+
+  // Subtle organic wool slub variations
+  for (let i = 0; i < 650; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 252, 246, 0.14)' : 'rgba(154, 140, 122, 0.1)';
+    ctx.fillRect(x, y, 6 + rand() * 14, 2);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 10, 6);
+}
+
+/**
+ * Reusable directional alpha-gradient shadow texture for realistic architectural
+ * ambient occlusion along wall-floor baseboards, ceiling cornices, and room corners.
+ * Fades smoothly from opaque shadow at V=0 (bottom edge) to transparent at V=1 (top edge).
+ */
+export function createLinearShadowGradientTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 256, 0, 0);
+  grad.addColorStop(0, 'rgba(34, 26, 18, 0.52)');
+  grad.addColorStop(0.24, 'rgba(34, 26, 18, 0.24)');
+  grad.addColorStop(0.62, 'rgba(34, 26, 18, 0.07)');
+  grad.addColorStop(1, 'rgba(34, 26, 18, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 256);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function createTravertineTextures(maxAnisotropy: number): {
