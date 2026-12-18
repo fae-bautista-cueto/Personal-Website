@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let cachedSoftwareGl: boolean | null = null;
 let cachedWebGlAvailable: boolean | null = null;
@@ -45,69 +46,603 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Generates a warm contemporary museum studio PMREM environment map
- * with skylight softboxes, limestone bounce walls, and terracotta warmth.
+ * Generates a physically balanced museum studio PMREM environment map using
+ * Three.js RoomEnvironment for realistic marble, alabaster, glass, and metal reflections.
  */
 export function createGalleryEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0xefe7da);
-
-  const wallMat = new THREE.MeshBasicMaterial({ color: 0xe6dccb, side: THREE.BackSide });
-  const roomBox = new THREE.Mesh(new THREE.BoxGeometry(20, 14, 20), wallMat);
-  roomBox.position.y = 3;
-  envScene.add(roomBox);
-
-  // Overhead warm museum skylight panel
-  const skyPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(9, 7),
-    new THREE.MeshBasicMaterial({ color: 0xfff8ed }),
-  );
-  skyPanel.position.set(0, 9.6, 0);
-  skyPanel.rotation.x = Math.PI / 2;
-  envScene.add(skyPanel);
-
-  // Left cool-daylight gallery clerestory window
-  const leftSoftbox = new THREE.Mesh(
-    new THREE.PlaneGeometry(7, 5),
-    new THREE.MeshBasicMaterial({ color: 0xf4f6fa }),
-  );
-  leftSoftbox.position.set(-9.5, 4.2, 2.2);
-  leftSoftbox.rotation.y = Math.PI / 2;
-  envScene.add(leftSoftbox);
-
-  // Right warm golden bounce panel for metallic brass highlights
-  const rightWarmBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.5, 4.5),
-    new THREE.MeshBasicMaterial({ color: 0xffdfbf }),
-  );
-  rightWarmBounce.position.set(9.5, 3.8, 3.5);
-  rightWarmBounce.rotation.y = -Math.PI / 2;
-  envScene.add(rightWarmBounce);
-
-  // Subtle terracotta floor bounce card
-  const terracottaBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 10),
-    new THREE.MeshBasicMaterial({ color: 0xc9967a }),
-  );
-  terracottaBounce.position.set(0, -3.6, 0);
-  terracottaBounce.rotation.x = -Math.PI / 2;
-  envScene.add(terracottaBounce);
-
-  // Dark bronze accent strip behind viewer for crisp metallic contrast
-  const contrastBar = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 2.6),
-    new THREE.MeshBasicMaterial({ color: 0x3b3832 }),
-  );
-  contrastBar.position.set(0, 2.5, -9.5);
-  envScene.add(contrastBar);
-
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   pmremGenerator.compileEquirectangularShader();
-  const target = pmremGenerator.fromScene(envScene, 0.035);
+  const roomEnv = new RoomEnvironment();
+  const target = pmremGenerator.fromScene(roomEnv, 0.04);
+  roomEnv.dispose();
   pmremGenerator.dispose();
-  disposeObject3D(envScene);
-
   return target;
+}
+
+export interface PbrTextureSet {
+  map: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+}
+
+function finalizePbrSet(
+  colorCanvas: HTMLCanvasElement,
+  roughCanvas: HTMLCanvasElement,
+  bumpCanvas: HTMLCanvasElement,
+  maxAnisotropy: number,
+  repeatX = 1,
+  repeatY = 1,
+): PbrTextureSet {
+  const aniso = Math.min(maxAnisotropy, 8);
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.anisotropy = aniso;
+  map.needsUpdate = true;
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(repeatX, repeatY);
+  roughnessMap.anisotropy = aniso;
+  roughnessMap.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.colorSpace = THREE.NoColorSpace;
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(repeatX, repeatY);
+  bumpMap.anisotropy = aniso;
+  bumpMap.needsUpdate = true;
+
+  return { map, roughnessMap, bumpMap };
+}
+
+/**
+ * Procedural matte-white Italian Carrara marble with multi-layered slate-taupe
+ * veining, micro-crystalline sheen variation, and subtle vein relief.
+ */
+export function createCarraraMarbleTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  // Matte-white Carrara ground
+  ctx.fillStyle = '#F7F6F3';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#8C8C8C'; // ~0.55 base roughness
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 4119;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Soft smoky mineral cloud washes
+  for (let i = 0; i < 28; i++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rad = 55 + rand() * 140;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    grad.addColorStop(0, 'rgba(202, 200, 198, 0.2)');
+    grad.addColorStop(0.55, 'rgba(218, 216, 214, 0.09)');
+    grad.addColorStop(1, 'rgba(247, 246, 243, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Organic branching Carrara marble veins
+  const drawVein = (
+    startX: number,
+    startY: number,
+    angle: number,
+    steps: number,
+    width: number,
+    alpha: number,
+    warmTint: boolean,
+  ) => {
+    let x = startX;
+    let y = startY;
+    let a = angle;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    rCtx.beginPath();
+    rCtx.moveTo(x, y);
+    bCtx.beginPath();
+    bCtx.moveTo(x, y);
+
+    for (let s = 0; s < steps; s++) {
+      const len = 7 + rand() * 10;
+      a += (rand() - 0.5) * 0.58 + Math.sin(s * 0.26) * 0.14;
+      x += Math.cos(a) * len;
+      y += Math.sin(a) * len;
+      ctx.lineTo(x, y);
+      rCtx.lineTo(x, y);
+      bCtx.lineTo(x, y);
+    }
+
+    ctx.strokeStyle = warmTint
+      ? `rgba(148, 140, 134, ${alpha})`
+      : `rgba(116, 120, 128, ${alpha})`;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Veins polish slightly smoother than surrounding honed calcite
+    rCtx.strokeStyle = `rgba(98, 98, 98, ${Math.min(0.65, alpha * 1.9)})`;
+    rCtx.lineWidth = width * 1.1;
+    rCtx.stroke();
+
+    bCtx.strokeStyle = `rgba(104, 104, 104, ${Math.min(0.5, alpha * 1.4)})`;
+    bCtx.lineWidth = Math.max(0.8, width * 0.7);
+    bCtx.stroke();
+  };
+
+  // Broad feathered primary mineral seams
+  for (let i = 0; i < 14; i++) {
+    const sx = rand() * size;
+    const sy = rand() * size;
+    const ang = -0.75 + rand() * 0.9;
+    drawVein(sx, sy, ang, 42, 4.5 + rand() * 6, 0.08 + rand() * 0.07, i % 3 === 0);
+    drawVein(sx + 2, sy + 2, ang + 0.05, 40, 1.1 + rand() * 1.6, 0.22 + rand() * 0.15, false);
+  }
+
+  // Delicate secondary crystalline hairline veins
+  for (let i = 0; i < 24; i++) {
+    drawVein(
+      rand() * size,
+      rand() * size,
+      -1.1 + rand() * 1.8,
+      26,
+      0.6 + rand() * 1.0,
+      0.16 + rand() * 0.14,
+      i % 4 === 0,
+    );
+  }
+
+  // Fine calcite crystal micro-sparkle & matte stone grain
+  for (let i = 0; i < 2200; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const bright = rand() > 0.45;
+    ctx.fillStyle = bright ? 'rgba(255, 255, 255, 0.25)' : 'rgba(150, 148, 146, 0.055)';
+    ctx.fillRect(px, py, 1.5, 1.5);
+
+    rCtx.fillStyle = bright ? 'rgba(116, 116, 116, 0.18)' : 'rgba(164, 164, 164, 0.18)';
+    rCtx.fillRect(px, py, 2, 2);
+
+    bCtx.fillStyle = bright ? 'rgba(140, 140, 140, 0.2)' : 'rgba(116, 116, 116, 0.2)';
+    bCtx.fillRect(px, py, 1.5, 1.5);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 1.2, 1.2);
+}
+
+/**
+ * Procedural carved cream museum limestone / honed sandstone with sedimentary
+ * bedding, subtle mineral flecking, and tactile carved-stone relief.
+ */
+export function createCarvedCreamStoneTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#EFE6D6';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#C4C4C4'; // ~0.77 honed stone roughness
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 8821;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Sedimentary horizontal limestone beds
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin(y * 0.032) * 0.5 + Math.cos(y * 0.085) * 0.25 + 0.5;
+    ctx.fillStyle =
+      wave > 0.55
+        ? `rgba(255, 251, 242, ${(wave - 0.5) * 0.16})`
+        : `rgba(182, 164, 138, ${(0.6 - wave) * 0.15})`;
+    ctx.fillRect(0, y, size, 2);
+
+    const rv = Math.round(186 + wave * 34);
+    rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rCtx.fillRect(0, y, size, 2);
+
+    const bv = Math.round(122 + wave * 16);
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.fillRect(0, y, size, 2);
+  }
+
+  // Fine mineral grain, oolitic specks & honed pores
+  for (let i = 0; i < 3200; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const w = 1 + rand() * 5.5;
+    const h = 0.8 + rand() * 1.8;
+    const dark = rand() > 0.42;
+
+    ctx.fillStyle = dark ? 'rgba(136, 120, 98, 0.14)' : 'rgba(255, 252, 245, 0.2)';
+    ctx.fillRect(x, y, w, h);
+
+    rCtx.fillStyle = dark ? 'rgba(232, 232, 232, 0.26)' : 'rgba(162, 162, 162, 0.22)';
+    rCtx.fillRect(x, y, w, h);
+
+    bCtx.fillStyle = dark ? 'rgba(92, 92, 92, 0.34)' : 'rgba(154, 154, 154, 0.24)';
+    bCtx.fillRect(x, y, w, h);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 1.35, 1.35);
+}
+
+/**
+ * Procedural translucent warm ivory alabaster with creamy mineral bands
+ * for carved sculptural vessels and curved reliefs.
+ */
+export function createAlabasterTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#FAF5EE';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#525252'; // ~0.32 satin-honed alabaster
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 6397;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Milky organic alabaster clouds & rose-ivory banding
+  for (let i = 0; i < 36; i++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rx = 50 + rand() * 140;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+    const warm = i % 2 === 0;
+    grad.addColorStop(0, warm ? 'rgba(235, 218, 204, 0.26)' : 'rgba(255, 253, 250, 0.38)');
+    grad.addColorStop(0.6, warm ? 'rgba(241, 228, 218, 0.12)' : 'rgba(250, 245, 238, 0.14)');
+    grad.addColorStop(1, 'rgba(250, 245, 238, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Soft swirling mineral ribbon bands
+  for (let b = 0; b < 12; b++) {
+    const baseY = (b / 12) * size;
+    ctx.beginPath();
+    for (let x = 0; x <= size; x += 16) {
+      const y = baseY + Math.sin(x * 0.025 + b * 1.4) * 18 + Math.cos(x * 0.05 - b) * 7;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = b % 2 === 0 ? 'rgba(220, 204, 190, 0.22)' : 'rgba(255, 255, 255, 0.32)';
+    ctx.lineWidth = 6 + (b % 3) * 4;
+    ctx.stroke();
+  }
+
+  // Ultra-fine sanded stone polish variation
+  for (let i = 0; i < 1400; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    rCtx.fillStyle = i % 2 === 0 ? 'rgba(68, 68, 68, 0.25)' : 'rgba(96, 96, 96, 0.22)';
+    rCtx.fillRect(px, py, 2, 2);
+    bCtx.fillStyle = i % 2 === 0 ? 'rgba(134, 134, 134, 0.16)' : 'rgba(122, 122, 122, 0.16)';
+    bCtx.fillRect(px, py, 2, 2);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 1, 1);
+}
+
+/**
+ * Procedural warm brushed brass / museum bronze with fine directional lathe
+ * brush striations and subtle patina variation.
+ */
+export function createBrushedBrassTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#CFA566';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#484848'; // ~0.28 satin brushed metal
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 9103;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Warm museum bronze tonal patina
+  for (let i = 0; i < 16; i++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rad = 60 + rand() * 140;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    grad.addColorStop(0, i % 2 === 0 ? 'rgba(166, 122, 66, 0.18)' : 'rgba(232, 198, 134, 0.16)');
+    grad.addColorStop(1, 'rgba(207, 165, 102, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Fine directional brushed-metal striations
+  for (let i = 0; i < 1600; i++) {
+    const y = rand() * size;
+    const x = rand() * size;
+    const len = 32 + rand() * 160;
+    const bright = rand() > 0.48;
+
+    ctx.fillStyle = bright ? 'rgba(244, 216, 162, 0.16)' : 'rgba(138, 98, 48, 0.14)';
+    ctx.fillRect(x, y, len, 1);
+
+    rCtx.fillStyle = bright ? 'rgba(54, 54, 54, 0.34)' : 'rgba(104, 104, 104, 0.32)';
+    rCtx.fillRect(x, y, len, 1);
+
+    bCtx.fillStyle = bright ? 'rgba(148, 148, 148, 0.24)' : 'rgba(108, 108, 108, 0.24)';
+    bCtx.fillRect(x, y, len, 1);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 1.5, 1.5);
+}
+
+/**
+ * Procedural sunlit honey-oak French chevron parquet wood flooring (albedo,
+ * satin roughness, and plank-seam bump maps) inspired by European museum salons.
+ */
+export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 1024;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#D5C0A5';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#7A7A7A'; // ~0.48 warm satin oak finish
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#848484';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 3191;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Seamless French chevron columns (4 columns across 1024px = 256px per half-chevron)
+  const cols = 4;
+  const colW = size / cols;
+  const plankH = 64; // 16 planks vertically per tile
+  const slope = colW * 0.5; // 128px vertical rise -> exact multiple of plankH for seamless vertical wrap!
+  const rows = size / plankH;
+
+  const oakPalette = [
+    [217, 198, 173],
+    [208, 188, 161],
+    [224, 206, 182],
+    [198, 177, 150],
+    [213, 193, 167],
+    [220, 201, 176],
+  ];
+
+  for (let c = 0; c < cols; c++) {
+    const dir = c % 2 === 0 ? 1 : -1;
+    const x0 = c * colW;
+    const x1 = x0 + colW;
+
+    for (let r = -3; r < rows + 3; r++) {
+      const yBase = r * plankH;
+      const yLeft = dir === 1 ? yBase : yBase + slope;
+      const yRight = dir === 1 ? yBase + slope : yBase;
+
+      const paletteIdx = Math.abs((c * 7 + r * 13) % oakPalette.length);
+      const base = oakPalette[paletteIdx];
+      const jitter = (rand() - 0.5) * 10;
+      const cr = Math.min(242, Math.max(168, Math.round(base[0] + jitter)));
+      const cg = Math.min(228, Math.max(148, Math.round(base[1] + jitter * 0.9)));
+      const cb = Math.min(208, Math.max(122, Math.round(base[2] + jitter * 0.8)));
+
+      const drawPlankPath = (target: CanvasRenderingContext2D) => {
+        target.beginPath();
+        target.moveTo(x0, yLeft);
+        target.lineTo(x1, yRight);
+        target.lineTo(x1, yRight + plankH);
+        target.lineTo(x0, yLeft + plankH);
+        target.closePath();
+      };
+
+      // Base oak plank tone
+      ctx.save();
+      drawPlankPath(ctx);
+      ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+      ctx.fill();
+      ctx.clip();
+
+      // Subtle directional oak wood grain fibers along plank slope
+      const angle = Math.atan2(yRight - yLeft, colW);
+      ctx.translate(x0, yLeft);
+      ctx.rotate(angle);
+      const plankLen = Math.hypot(colW, yRight - yLeft);
+      for (let g = 0; g < 16; g++) {
+        const gy = (g / 16) * plankH;
+        ctx.fillStyle =
+          g % 2 === 0 ? 'rgba(138, 108, 76, 0.055)' : 'rgba(255, 246, 232, 0.065)';
+        ctx.fillRect(-8, gy, plankLen + 16, 1.5 + rand() * 2);
+      }
+      ctx.restore();
+
+      // Slight plank-to-plank satin sheen variation
+      const rv = Math.round(108 + (paletteIdx % 4) * 12 + rand() * 14);
+      drawPlankPath(rCtx);
+      rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      rCtx.fill();
+
+      // Crisp micro-bevel plank seams
+      drawPlankPath(ctx);
+      ctx.strokeStyle = 'rgba(128, 104, 78, 0.24)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      drawPlankPath(bCtx);
+      bCtx.fillStyle = '#868686';
+      bCtx.fill();
+      bCtx.strokeStyle = '#525252';
+      bCtx.lineWidth = 2.4;
+      bCtx.stroke();
+    }
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 5.5, 5.5);
+}
+
+/**
+ * Procedural warm cream-limestone museum wall plaster with delicate brush/trowel warmth.
+ */
+export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#EFE7DA';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#DFDFDF'; // ~0.87 matte lime plaster
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 7411;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Soft sunlit limewash clouds
+  for (let i = 0; i < 42; i++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rad = 55 + rand() * 140;
+    const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, rad);
+    const warm = i % 2 === 0;
+    grad.addColorStop(0, warm ? 'rgba(255, 250, 240, 0.16)' : 'rgba(208, 194, 174, 0.12)');
+    grad.addColorStop(1, 'rgba(239, 231, 218, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Fine mineral lime plaster grain
+  for (let i = 0; i < 2400; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const bright = rand() > 0.5;
+    ctx.fillStyle = bright ? 'rgba(255, 252, 246, 0.14)' : 'rgba(168, 152, 134, 0.06)';
+    ctx.fillRect(px, py, 2, 2);
+    bCtx.fillStyle = bright ? 'rgba(136, 136, 136, 0.24)' : 'rgba(120, 120, 120, 0.24)';
+    bCtx.fillRect(px, py, 2, 2);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 2, 2);
 }
 
 export function createTravertineTextures(maxAnisotropy: number): {
@@ -276,19 +811,28 @@ export function disposeObject3D(root: THREE.Object3D): void {
   const textures = new Set<THREE.Texture>();
 
   root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (mesh.geometry) {
-      geometries.add(mesh.geometry);
+    const renderable = obj as THREE.Mesh | THREE.Line;
+    if (renderable.geometry) {
+      geometries.add(renderable.geometry);
     }
-    if (mesh.material) {
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    if (renderable.material) {
+      const mats = Array.isArray(renderable.material)
+        ? renderable.material
+        : [renderable.material];
       for (const m of mats) {
         materials.add(m);
-        const std = m as THREE.MeshStandardMaterial;
-        if (std.map) textures.add(std.map);
-        if (std.normalMap) textures.add(std.normalMap);
-        if (std.roughnessMap) textures.add(std.roughnessMap);
-        if (std.metalnessMap) textures.add(std.metalnessMap);
+        const phys = m as THREE.MeshPhysicalMaterial;
+        if (phys.map) textures.add(phys.map);
+        if (phys.normalMap) textures.add(phys.normalMap);
+        if (phys.bumpMap) textures.add(phys.bumpMap);
+        if (phys.roughnessMap) textures.add(phys.roughnessMap);
+        if (phys.metalnessMap) textures.add(phys.metalnessMap);
+        if (phys.aoMap) textures.add(phys.aoMap);
+        if (phys.emissiveMap) textures.add(phys.emissiveMap);
+        if (phys.alphaMap) textures.add(phys.alphaMap);
+        if (phys.clearcoatRoughnessMap) textures.add(phys.clearcoatRoughnessMap);
+        if (phys.clearcoatNormalMap) textures.add(phys.clearcoatNormalMap);
+        if (phys.sheenColorMap) textures.add(phys.sheenColorMap);
       }
     }
   });

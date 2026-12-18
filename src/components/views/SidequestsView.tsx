@@ -2,15 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Disc3,
-  Film,
+  ExternalLink,
+  Feather,
   Layers,
   LayoutGrid,
 } from 'lucide-react';
 import {
   SIDEQUEST_CATEGORIES,
   SIDEQUEST_ENTRIES,
+  WRITINGS_ARCHIVE_URL,
   type SectionId,
   type SidequestCategory,
   type SidequestEntry,
@@ -32,37 +34,12 @@ type GalleryMode = 'grid' | 'fan' | 'reader';
 const CUTOUT_PASTEL_CYCLE: CutoutPastel[] = ['sky', 'pink', 'butter', 'lavender', 'peach'];
 const CUTOUT_PATTERNS: ('a' | 'b' | 'c')[] = ['a', 'b', 'c'];
 
-const PIXEL_EPHEMERA_SLIPS = [
-  {
-    index: '001',
-    code: 'CD-R // TRACK 04',
-    quote: '“good taste is just caring slightly too much about the small weird details.”',
-    tag: '[ field note ]',
-    surface: 'bg-[#F9D8E4]/75',
-    tagInk: 'text-[#7B2547]',
-  },
-  {
-    index: '002',
-    code: 'TAB_47 // 01:14 AM',
-    quote: '“currently automating a 2-minute task for 3 hours out of pure principle.”',
-    tag: '[ ops brain ]',
-    surface: 'bg-[#F7F6B8]/80',
-    tagInk: 'text-[#5E5806]',
-  },
-  {
-    index: '003',
-    code: 'IMG_0209.JPG',
-    quote: '“42 open tabs, 3 iced coffees, 1 suspiciously clean Notion database.”',
-    tag: '[ digicam ]',
-    surface: 'bg-[#CDE8F5]/80',
-    tagInk: 'text-[#174E6B]',
-  },
+const COLLECTION_BADGE_STYLES = [
+  'bg-[#F9D8E4] text-[#7B2547]',
+  'bg-[#CDE8F5] text-[#174E6B]',
+  'bg-[#E5DCF7] text-[#4A337D]',
+  'bg-[#F7F6B8] text-[#5E5806]',
 ] as const;
-
-function getPoemOpeningLines(entry: SidequestEntry): string {
-  const firstStanza = entry.body[0] ?? entry.excerpt;
-  return firstStanza.split('\n').slice(0, 3).join('\n');
-}
 
 export function SidequestsView({
   onBackToRoom,
@@ -81,6 +58,16 @@ export function SidequestsView({
         ? SIDEQUEST_ENTRIES
         : SIDEQUEST_ENTRIES.filter((entry) => entry.category === category),
     [category],
+  );
+
+  const projectEntries = useMemo(
+    () => filtered.filter((entry) => entry.category === 'Projects'),
+    [filtered],
+  );
+
+  const writingCollections = useMemo(
+    () => filtered.filter((entry) => entry.category === 'Writings'),
+    [filtered],
   );
 
   const activeIdx = Math.max(
@@ -162,68 +149,115 @@ export function SidequestsView({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [mode, lastBrowseMode, stepActive]);
 
-  const renderNonProjectCard = (entry: SidequestEntry) => {
-    if (entry.category === 'Poetry') {
-      return (
-        <button
-          type="button"
-          onClick={() => openInReader(entry.id)}
-          className="group flex h-full w-full cursor-pointer flex-col items-center justify-between rounded-[28px] border border-[#1E1C1A]/10 bg-gradient-to-b from-[#FFFFFF] via-[#FFFCF8] to-[#F9D8E4]/45 px-6 py-8 text-center shadow-[0_18px_44px_-28px_rgba(30,28,26,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-26px_rgba(30,28,26,0.22)]"
-        >
-          <span className="font-mono-index rounded-full bg-[#E5DCF7] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#4A337D] uppercase">
-            [ verse · {entry.year} ]
-          </span>
-
-          <div className="my-7 max-w-[26ch]">
-            <h2 className="font-serif text-3xl leading-[1.08] text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
-              {entry.title}
-            </h2>
-            <span
-              aria-hidden="true"
-              className="mx-auto my-4 block h-[1.5px] w-10 rounded-full bg-[#D94E3B]"
-            />
-            <p className="whitespace-pre-line font-serif text-[17px] leading-[1.9] italic text-[#1E1C1A]/88">
-              {getPoemOpeningLines(entry)}
-            </p>
+  const renderProjectCard = (
+    entry: SidequestEntry,
+    idx: number,
+    compact = false,
+    isCenter = true,
+  ) => {
+    return (
+      <div className="flex h-full w-full flex-col">
+        <CutoutCard
+          image={entry.image}
+          alt={entry.imageAlt || entry.title}
+          pastel={CUTOUT_PASTEL_CYCLE[idx % CUTOUT_PASTEL_CYCLE.length]}
+          pattern={CUTOUT_PATTERNS[idx % CUTOUT_PATTERNS.length]}
+          indexCode={`0${idx + 1} · ${entry.tag}`}
+          title={entry.title}
+          caption={entry.excerpt}
+          meta={entry.tag}
+          compact={compact}
+          onOpen={isCenter ? () => openInReader(entry.id) : () => setActiveId(entry.id)}
+          className="h-full w-full"
+        />
+        {entry.url && !compact && (
+          <div className="mt-2.5 flex justify-end px-1">
+            <a
+              href={entry.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-1.5 text-[11px] font-medium text-[#FFFCF8] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+            >
+              <span>Open Live Build</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
           </div>
+        )}
+      </div>
+    );
+  };
 
-          <span className="font-mono-index text-[11px] font-medium text-[#7B2547] uppercase transition-colors group-hover:text-[#1E1C1A]">
-            open in reader ↗
-          </span>
-        </button>
-      );
-    }
+  const renderWritingCollectionCard = (
+    entry: SidequestEntry,
+    colIdx: number,
+    compact = false,
+  ) => {
+    const titles = entry.titles ?? [];
+    const badgeStyle = COLLECTION_BADGE_STYLES[colIdx % COLLECTION_BADGE_STYLES.length];
+    const displayedTitles = compact ? titles.slice(0, 10) : titles;
+    const remainingCount = compact ? Math.max(0, titles.length - displayedTitles.length) : 0;
 
     return (
-      <button
-        type="button"
-        onClick={() => openInReader(entry.id)}
-        className="group flex h-full w-full cursor-pointer flex-col justify-between rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-6 text-left shadow-[0_18px_44px_-28px_rgba(30,28,26,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-26px_rgba(30,28,26,0.22)]"
-      >
+      <article className="flex h-full w-full flex-col justify-between rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-6 shadow-[0_18px_44px_-28px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.18)] sm:p-7">
         <div>
-          <div className="mb-4 flex items-center justify-between border-b border-dashed border-[#1E1C1A]/15 pb-3">
-            <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#CDE8F5] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#174E6B] uppercase">
-              <Film className="h-3 w-3" aria-hidden="true" />
-              <span>Prose</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`font-mono-index inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase ${badgeStyle}`}
+            >
+              <Feather className="h-3 w-3" aria-hidden="true" />
+              <span>0{colIdx + 1} · Collection</span>
             </span>
-            <span className="font-mono-index text-[10px] text-[#524B47]">{entry.readTime}</span>
+            <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#524B47]">
+              {titles.length} titles
+            </span>
           </div>
 
-          <h2 className="mt-4 font-serif text-[1.9rem] leading-[1.1] text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
+          <h3 className="mt-4 font-serif text-3xl leading-[1.12] text-[#1E1C1A]">
             {entry.title}
-          </h2>
-          <p className="mt-4 line-clamp-3 text-sm leading-[1.8] text-[#524B47]">{entry.excerpt}</p>
+          </h3>
+
+          <ul
+            aria-label={`Titles in ${entry.title}`}
+            className="mt-5 flex flex-wrap gap-2"
+          >
+            {displayedTitles.map((pieceTitle) => (
+              <li
+                key={pieceTitle}
+                className="rounded-full bg-[#FAF2EE] px-3.5 py-1.5 text-xs font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/6"
+              >
+                {pieceTitle}
+              </li>
+            ))}
+            {remainingCount > 0 && (
+              <li className="font-mono-index rounded-full bg-[#FFFCF8] px-3 py-1.5 text-[11px] text-[#524B47] ring-1 ring-[#1E1C1A]/10">
+                +{remainingCount} more
+              </li>
+            )}
+          </ul>
         </div>
 
-        <div className="mt-8 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-4 text-[11px] text-[#524B47]">
-          <span className="font-mono-index text-[10px] uppercase">
-            {entry.medium} · <span className="tabular-nums">{entry.year}</span>
-          </span>
-          <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A] uppercase transition-colors group-hover:text-[#D94E3B]">
-            Read ↗
-          </span>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1C1A]/8 pt-4">
+          <span className="text-xs text-[#524B47]">Full text lives in Notion.</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openInReader(entry.id)}
+              className="font-mono-index cursor-pointer rounded-full px-3 py-1 text-[10px] font-medium text-[#524B47] uppercase transition-colors hover:bg-[#FAF2EE] hover:text-[#1E1C1A]"
+            >
+              Index
+            </button>
+            <a
+              href={WRITINGS_ARCHIVE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-[#1E1C1A] px-3.5 py-1.5 text-[11px] font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
+            >
+              <span>Notion</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
-      </button>
+      </article>
     );
   };
 
@@ -235,64 +269,32 @@ export function SidequestsView({
       onSwitchSection={onSwitchSection}
       scrollContainerRef={scrollRef}
     >
-      <div className="mx-auto max-w-[1260px] overflow-x-clip px-5 pt-28 pb-28 sm:px-8 sm:pt-32">
-        {/* Mobjournal + Pixxel + Tearoom Scrapbook Header */}
+      <div className="mx-auto max-w-[1260px] overflow-x-clip px-5 pt-22 pb-28 sm:px-8 sm:pt-26">
+        {/* Calm Editorial Header */}
         <header className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono-index rounded-full bg-[#F9D8E4] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#7B2547] uppercase">
-              [ 04 · sidequests &amp; scrapbook ]
+              [ 04 · sidequests ]
             </span>
             <span className="font-mono-index rounded-full bg-[#F7F6B8] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#5E5806] uppercase">
-              [ cut out ] interactive
+              personal archive
             </span>
           </div>
 
           <div className="relative mt-3.5 inline-block">
-            <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl lg:text-[4.2rem]">
+            <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl lg:text-[4rem]">
               Sidequests &amp; <em className="italic text-[#A63324]">Loose Notes</em>
             </h1>
             <SquiggleAccent variant="loop" className="-mt-1.5 -ml-1 h-8 w-36 sm:w-44" />
           </div>
 
           <p className="mt-2.5 text-base leading-relaxed text-[#524B47]">
-            Personal builds, digicam ephemera, star cut-out pairings, prose, and poetry.
+            Personal builds, loose experiments, and writings (prose &amp; poetry).
           </p>
         </header>
 
-        {/* Pixxel-Style Digicam Ephemera Slips (hidden in Clean Reader so reading stays focused) */}
-        {mode !== 'reader' && (
-          <div
-            aria-label="Digicam ephemera slips"
-            className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3"
-          >
-            {PIXEL_EPHEMERA_SLIPS.map((slip) => (
-              <div
-                key={slip.code}
-                className={`relative overflow-hidden rounded-[24px] border border-[#1E1C1A]/10 p-4.5 shadow-[0_14px_34px_-24px_rgba(30,28,26,0.16)] ${slip.surface}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`font-mono-index text-[10px] font-medium tracking-[0.08em] uppercase ${slip.tagInk}`}
-                  >
-                    {slip.index} · {slip.code}
-                  </span>
-                  <span className="cd-disc-sheen inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#1E1C1A]/15">
-                    <Disc3 className="h-3 w-3 text-[#1E1C1A]/55" aria-hidden="true" />
-                  </span>
-                </div>
-                <p className="mt-2.5 font-serif text-[18px] leading-snug text-[#1E1C1A]">
-                  {slip.quote}
-                </p>
-                <span className={`font-mono-index mt-2 block text-[10px] ${slip.tagInk}`}>
-                  {slip.tag}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Single-Row Category Pills + Clean Reader Toggle */}
-        <div className="mt-9 mb-11 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1C1A]/10 pb-6">
+        {/* Single-Row Unified Filter Tabs + Presentation Toggle */}
+        <div className="mt-7 mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1C1A]/10 pb-5">
           <div
             className="flex flex-wrap items-center gap-2"
             role="tablist"
@@ -319,83 +321,125 @@ export function SidequestsView({
             })}
           </div>
 
-          <div
-            className="inline-flex items-center gap-1 rounded-full border border-[#1E1C1A]/10 bg-[#FFFFFF] p-1 shadow-[0_10px_24px_-16px_rgba(30,28,26,0.16)]"
-            role="radiogroup"
-            aria-label="Gallery presentation mode"
-          >
-            {(
-              [
-                { id: 'grid', label: 'Scrapbook', icon: LayoutGrid },
-                { id: 'fan', label: 'Stack', icon: Layers },
-                { id: 'reader', label: 'Clean Reader', icon: BookOpen },
-              ] as const
-            ).map((item) => {
-              const Icon = item.icon;
-              const selected = mode === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => handleModeChange(item.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                    selected
-                      ? 'bg-[#D94E3B] text-[#FFFCF8]'
-                      : 'text-[#524B47] hover:text-[#1E1C1A]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {category === 'Writings' && (
+              <a
+                href={WRITINGS_ARCHIVE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFCF8] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+              >
+                <span>Read full archive on Notion</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+
+            <div
+              className="inline-flex items-center gap-1 rounded-full border border-[#1E1C1A]/10 bg-[#FFFFFF] p-1 shadow-[0_10px_24px_-16px_rgba(30,28,26,0.16)]"
+              role="radiogroup"
+              aria-label="Gallery presentation mode"
+            >
+              {(
+                [
+                  { id: 'grid', label: 'Grid', icon: LayoutGrid },
+                  { id: 'fan', label: 'Stack', icon: Layers },
+                  { id: 'reader', label: 'Reader', icon: BookOpen },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                const selected = mode === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => handleModeChange(item.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                      selected
+                        ? 'bg-[#D94E3B] text-[#FFFCF8]'
+                        : 'text-[#524B47] hover:text-[#1E1C1A]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* ================================================================ */}
-        {/* MODE 1: SCRAPBOOK GRID WITH TEAROOM STAR CUTOUTCARD PAIRINGS     */}
+        {/* MODE 1: AIRY EDITORIAL GRID (ZERO OVERLAP)                       */}
         {/* ================================================================ */}
         {mode === 'grid' && (
-          <div
-            key={`grid-${category}`}
-            className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 lg:grid-cols-3"
-          >
-            {filtered.map((entry, idx) => {
-              if (entry.category === 'Projects') {
-                return (
-                  <div
-                    key={entry.id}
-                    style={{ animationDelay: `${idx * 50}ms` }}
-                    className="animate-card-settle flex"
-                  >
-                    <CutoutCard
-                      image={entry.image}
-                      alt={entry.imageAlt || entry.title}
-                      pastel={CUTOUT_PASTEL_CYCLE[idx % CUTOUT_PASTEL_CYCLE.length]}
-                      pattern={CUTOUT_PATTERNS[idx % CUTOUT_PATTERNS.length]}
-                      indexCode={`0${idx + 1} · ${entry.year}`}
-                      title={entry.title}
-                      caption={entry.excerpt}
-                      meta={entry.medium}
-                      onOpen={() => openInReader(entry.id)}
-                      className="w-full"
-                    />
+          <div key={`grid-${category}`} className="space-y-12">
+            {/* Personal Projects Grid (4 Live Builds) */}
+            {projectEntries.length > 0 && (
+              <section aria-label="Personal Projects">
+                {category === 'All' && (
+                  <div className="mb-5 flex items-center justify-between px-1">
+                    <span className="museum-caption text-[#524B47]">Personal Projects</span>
+                    <span className="font-mono-index text-[10px] text-[#524B47] uppercase">
+                      {projectEntries.length} live builds
+                    </span>
                   </div>
-                );
-              }
-
-              return (
-                <div
-                  key={entry.id}
-                  style={{ animationDelay: `${idx * 50}ms` }}
-                  className="animate-card-settle flex"
-                >
-                  {renderNonProjectCard(entry)}
+                )}
+                <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+                  {projectEntries.map((entry, idx) => (
+                    <div
+                      key={entry.id}
+                      style={{ animationDelay: `${idx * 50}ms` }}
+                      className="animate-card-settle flex"
+                    >
+                      {renderProjectCard(entry, idx)}
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
+              </section>
+            )}
+
+            {/* Unified Writings Section (Prose & Poetry Collections — Titles Only) */}
+            {writingCollections.length > 0 && (
+              <section aria-label="Writings Archive">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-[28px] border border-[#1E1C1A]/8 bg-[#FFFFFF] px-6 py-5 shadow-[0_14px_38px_-26px_rgba(30,28,26,0.12)] sm:px-8">
+                  <div>
+                    <p className="museum-caption text-[#7B2547]">
+                      [ Writings · Prose &amp; Poetry Index ]
+                    </p>
+                    <h2 className="mt-1.5 font-serif text-3xl leading-tight text-[#1E1C1A]">
+                      Four Collections
+                    </h2>
+                    <p className="mt-1 text-sm text-[#524B47]">
+                      Titles indexed below — full text lives in Notion.
+                    </p>
+                  </div>
+
+                  <a
+                    href={WRITINGS_ARCHIVE_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFCF8] shadow-[0_12px_28px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                  >
+                    <span>Read full archive on Notion</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 items-stretch gap-7 md:grid-cols-2">
+                  {writingCollections.map((entry, colIdx) => (
+                    <div
+                      key={entry.id}
+                      style={{ animationDelay: `${colIdx * 55}ms` }}
+                      className="animate-card-settle flex"
+                    >
+                      {renderWritingCollectionCard(entry, colIdx)}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 
@@ -405,7 +449,7 @@ export function SidequestsView({
         {mode === 'fan' && (
           <section
             key={`fan-${category}`}
-            aria-label="Stack Scrapbook Gallery"
+            aria-label="Stack Gallery"
             className="animate-card-settle flex flex-col items-center"
           >
             <div className="relative flex h-[545px] w-full items-center justify-center sm:h-[580px]">
@@ -427,6 +471,8 @@ export function SidequestsView({
                 const scale = isCenter ? 1 : absOffset === 1 ? 0.9 : 0.81;
                 const opacity = !visible ? 0 : isCenter ? 1 : absOffset === 1 ? 0.88 : 0.5;
 
+                const writingIdx = writingCollections.findIndex((c) => c.id === entry.id);
+
                 return (
                   <div
                     key={entry.id}
@@ -435,7 +481,7 @@ export function SidequestsView({
                         setActiveId(entry.id);
                       }
                     }}
-                    className="absolute w-[310px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[365px]"
+                    className="absolute w-[310px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[375px]"
                     style={{
                       zIndex: 30 - absOffset * 6,
                       opacity,
@@ -444,20 +490,11 @@ export function SidequestsView({
                     }}
                   >
                     {entry.category === 'Projects' ? (
-                      <CutoutCard
-                        image={entry.image}
-                        alt={entry.imageAlt || entry.title}
-                        pastel={CUTOUT_PASTEL_CYCLE[idx % CUTOUT_PASTEL_CYCLE.length]}
-                        pattern={CUTOUT_PATTERNS[idx % CUTOUT_PATTERNS.length]}
-                        indexCode={`0${idx + 1} · ${entry.year}`}
-                        title={entry.title}
-                        caption={entry.excerpt}
-                        meta={entry.medium}
-                        compact
-                        onOpen={isCenter ? () => openInReader(entry.id) : () => setActiveId(entry.id)}
-                      />
+                      renderProjectCard(entry, idx, true, isCenter)
                     ) : (
-                      <div className="h-[465px]">{renderNonProjectCard(entry)}</div>
+                      <div className="min-h-[450px]">
+                        {renderWritingCollectionCard(entry, Math.max(0, writingIdx), true)}
+                      </div>
                     )}
                   </div>
                 );
@@ -476,14 +513,36 @@ export function SidequestsView({
                 <span>Previous</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => openInReader(activeEntry.id)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-2.5 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
-              >
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Open Clean Reader</span>
-              </button>
+              {activeEntry.category === 'Writings' ? (
+                <a
+                  href={WRITINGS_ARCHIVE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-2.5 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
+                >
+                  <span>Read full archive on Notion</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : activeEntry.url ? (
+                <a
+                  href={activeEntry.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-2.5 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
+                >
+                  <span>Open Live Build</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openInReader(activeEntry.id)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-2.5 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Open Details</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -509,9 +568,7 @@ export function SidequestsView({
           <article
             key={`reader-${activeEntry.id}`}
             aria-label={activeEntry.title}
-            className={`animate-card-settle mx-auto overflow-hidden rounded-[36px] border border-[#1E1C1A]/10 bg-[#FFFFFF] shadow-[0_28px_72px_-32px_rgba(30,28,26,0.18)] ${
-              activeEntry.category === 'Projects' ? 'max-w-4xl' : 'max-w-2xl'
-            }`}
+            className="animate-card-settle mx-auto max-w-3xl overflow-hidden rounded-[36px] border border-[#1E1C1A]/10 bg-[#FFFFFF] shadow-[0_28px_72px_-32px_rgba(30,28,26,0.18)]"
           >
             {/* Reader Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1C1A]/8 bg-[#FFFCF8] px-6 py-4 sm:px-9">
@@ -521,7 +578,7 @@ export function SidequestsView({
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-1.5 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to Scrapbook</span>
+                <span>Back to Sidequests</span>
               </button>
 
               <span className="font-mono-index text-[11px] tabular-nums text-[#524B47]">
@@ -529,80 +586,101 @@ export function SidequestsView({
               </span>
             </div>
 
-            {/* Reader Typography & Un-tinted Visual Plate */}
+            {/* Reader Content */}
             <div className="px-6 py-9 sm:px-12 sm:py-12">
-              {activeEntry.category === 'Poetry' ? (
-                <div className="mx-auto max-w-lg text-center">
-                  <span className="font-mono-index rounded-full bg-[#E5DCF7] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#4A337D] uppercase">
-                    {activeEntry.medium} · {activeEntry.year}
-                  </span>
-                  <h2 className="mt-5 font-serif text-4xl leading-tight text-[#1E1C1A] sm:text-5xl">
+              {activeEntry.category === 'Writings' ? (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#F9D8E4] px-3.5 py-1 text-[10px] font-medium tracking-[0.08em] text-[#7B2547] uppercase">
+                        <Feather className="h-3 w-3" aria-hidden="true" />
+                        <span>Writings Collection</span>
+                      </span>
+                      <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#524B47]">
+                        {(activeEntry.titles ?? []).length} titles
+                      </span>
+                    </div>
+
+                    <a
+                      href={WRITINGS_ARCHIVE_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2 text-xs font-medium text-[#FFFCF8] shadow-[0_12px_26px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                    >
+                      <span>Read full archive on Notion</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  <h2 className="mt-5 font-serif text-4xl leading-[1.08] text-[#1E1C1A] sm:text-5xl">
                     {activeEntry.title}
                   </h2>
-                  <p className="mt-3 text-sm italic text-[#524B47]">{activeEntry.excerpt}</p>
+                  <p className="mt-2.5 text-sm text-[#524B47]">
+                    Prose &amp; poetry titles indexed below. Full text lives in Notion.
+                  </p>
 
-                  <div
-                    className="mx-auto my-8 h-[1.5px] w-14 rounded-full bg-[#D94E3B]"
-                    aria-hidden="true"
-                  />
-
-                  <div className="space-y-8">
-                    {activeEntry.body.map((stanza, idx) => (
-                      <p
-                        key={idx}
-                        className="whitespace-pre-line font-serif text-[1.3rem] leading-[1.95] italic text-[#1E1C1A]"
+                  <ul
+                    aria-label={`All titles in ${activeEntry.title}`}
+                    className="mt-8 flex flex-wrap gap-2.5 border-t border-[#1E1C1A]/8 pt-7"
+                  >
+                    {(activeEntry.titles ?? []).map((pieceTitle) => (
+                      <li
+                        key={pieceTitle}
+                        className="rounded-full bg-[#FAF2EE] px-4 py-2 text-sm font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/6"
                       >
-                        {stanza}
-                      </p>
+                        {pieceTitle}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               ) : (
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#524B47]">
-                    <span className="font-mono-index rounded-full bg-[#CDE8F5] px-3 py-1 text-[10px] font-medium text-[#174E6B] uppercase">
-                      {activeEntry.category}
-                    </span>
-                    <span className="font-mono-index text-[11px]">{activeEntry.medium}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeEntry.readTime}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono-index tabular-nums">{activeEntry.year}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#524B47]">
+                      <span className="font-mono-index rounded-full bg-[#CDE8F5] px-3 py-1 text-[10px] font-medium text-[#174E6B] uppercase">
+                        {activeEntry.category}
+                      </span>
+                      <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium text-[#524B47]">
+                        {activeEntry.tag}
+                      </span>
+                    </div>
+
+                    {activeEntry.url && (
+                      <a
+                        href={activeEntry.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2 text-xs font-medium text-[#FFFCF8] shadow-[0_12px_26px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                      >
+                        <span>Visit Live Build</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
 
                   <h2 className="mt-4 font-serif text-4xl leading-[1.06] text-[#1E1C1A] sm:text-5xl">
                     {activeEntry.title}
                   </h2>
-                  <p className="mt-3 text-base leading-relaxed text-[#524B47]">
-                    {activeEntry.excerpt}
-                  </p>
 
-                  {activeEntry.category === 'Projects' && (
-                    <div className="mt-8 rounded-[28px] bg-[#FAF2EE] p-3">
-                      <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
-                        <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
-                          <ExhibitImage
-                            src={activeEntry.image}
-                            alt={activeEntry.imageAlt || activeEntry.title}
-                            title={activeEntry.title}
-                            caption={activeEntry.medium}
-                            subtitle={activeEntry.readTime}
-                            badge={activeEntry.year}
-                            variant="artifact"
-                          />
-                        </div>
+                  <div className="mt-7 rounded-[28px] bg-[#FAF2EE] p-3">
+                    <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
+                      <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
+                        <ExhibitImage
+                          src={activeEntry.image}
+                          alt={activeEntry.imageAlt || activeEntry.title}
+                          title={activeEntry.title}
+                          caption={activeEntry.tag}
+                          subtitle="Personal Build"
+                          badge={activeEntry.category}
+                          variant="artifact"
+                        />
                       </div>
                     </div>
-                  )}
+                  </div>
 
-                  <div className="mt-8 space-y-5 border-t border-[#1E1C1A]/8 pt-7">
+                  <div className="mt-7 space-y-5 border-t border-[#1E1C1A]/8 pt-6">
                     {activeEntry.body.map((paragraph, idx) => (
-                      <p
-                        key={idx}
-                        className={`text-[16px] leading-[1.9] text-[#1E1C1A]/90 ${
-                          idx === 0 ? 'editorial-dropcap' : ''
-                        }`}
-                      >
+                      <p key={idx} className="text-[16px] leading-[1.9] text-[#1E1C1A]/90">
                         {paragraph}
                       </p>
                     ))}
@@ -611,9 +689,9 @@ export function SidequestsView({
               )}
 
               {activeEntry.footnote && (
-                <p className="mt-10 rounded-[20px] bg-[#FAF2EE] px-5 py-3.5 text-xs italic text-[#524B47]">
+                <p className="mt-9 rounded-[20px] bg-[#FAF2EE] px-5 py-3.5 text-xs italic text-[#524B47]">
                   <span className="font-mono-index mr-2 text-[10px] font-medium not-italic text-[#A63324] uppercase">
-                    [ p.s. ]
+                    [ note ]
                   </span>
                   {activeEntry.footnote}
                 </p>
@@ -627,7 +705,7 @@ export function SidequestsView({
                   <button
                     key={item.id}
                     type="button"
-                    aria-label={`Read ${item.title}`}
+                    aria-label={`View ${item.title}`}
                     onClick={() => {
                       setActiveId(item.id);
                       scrollTop();

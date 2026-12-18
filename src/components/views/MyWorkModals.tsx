@@ -1,40 +1,48 @@
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Columns3,
+  Eye,
   Layers,
   Sparkles,
   Wrench,
   X,
   ZoomIn,
 } from 'lucide-react';
-import type { WorkArtifactItem, WorkCaseStudy } from '../../data/exhibitionData';
+import {
+  WORK_LENSES,
+  type WorkArtifactItem,
+  type WorkCaseStudy,
+  type WorkViewLens,
+} from '../../data/exhibitionData';
 import { ExhibitImage } from '../ExhibitImage';
 
 interface CaseStudyFullPageStageProps {
   study: WorkCaseStudy;
   index: number;
   total: number;
-  isCompared: boolean;
-  canAddCompare: boolean;
-  onToggleCompare: (id: string) => void;
   onStep: (delta: -1 | 1) => void;
   onInspectArtifact: (artifact: WorkArtifactItem) => void;
   onBackToContactSheet: () => void;
 }
 
+type ReaderLens = 'All' | WorkViewLens;
+
 export function CaseStudyFullPageStage({
   study,
   index,
   total,
-  isCompared,
-  canAddCompare,
-  onToggleCompare,
   onStep,
   onInspectArtifact,
   onBackToContactSheet,
 }: CaseStudyFullPageStageProps) {
+  const [readerLens, setReaderLens] = useState<ReaderLens>('All');
+
+  const showSystems = readerLens === 'All' || readerLens === 'Systems';
+  const showImpact = readerLens === 'All' || readerLens === 'Impact';
+  const showProof = readerLens === 'All' || readerLens === 'Proof';
+
   return (
     <article
       key={study.id}
@@ -61,20 +69,6 @@ export function CaseStudyFullPageStage({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onToggleCompare(study.id)}
-            disabled={!isCompared && !canAddCompare}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              isCompared
-                ? 'bg-[#DF6B4A] text-[#FFFDFB]'
-                : 'bg-[#FAF2EE] text-[#1E1C1A] hover:bg-[#F7DDD0]'
-            }`}
-          >
-            <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{isCompared ? 'Compared' : 'Compare'}</span>
-          </button>
-
           <button
             type="button"
             onClick={() => onStep(-1)}
@@ -140,135 +134,204 @@ export function CaseStudyFullPageStage({
         </div>
       </section>
 
-      {/* Context + System & Execution */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <section className="rounded-[34px] border-2 border-white bg-[#FFFDFB] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9">
-          <p className="museum-caption text-[#1C5A85]">01 // Context &amp; Tension</p>
-          <p className="mt-4 text-[15px] leading-[1.85] text-[#1E1C1A]/88">{study.context}</p>
-        </section>
-
-        <section className="rounded-[34px] border-2 border-white bg-gradient-to-br from-[#FFFDFB] to-[#FAF2EE] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9">
-          <p className="museum-caption text-[#9A3B20]">02 // System &amp; Execution</p>
-          <p className="mt-4 text-[15px] leading-[1.85] text-[#1E1C1A]/90">
-            {study.systemExecution}
-          </p>
-        </section>
+      {/* Proof / Systems / Impact Breakdown Switcher (Inside Case Study Reader) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div
+          className="inline-flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label="Filter case study breakdown"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={readerLens === 'All'}
+            onClick={() => setReaderLens('All')}
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+              readerLens === 'All'
+                ? 'bg-[#1E1C1A] text-[#FFFDFB]'
+                : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+            }`}
+          >
+            Full Dossier
+          </button>
+          {WORK_LENSES.map((lens) => {
+            const active = readerLens === lens.id;
+            return (
+              <button
+                key={lens.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                title={lens.hint}
+                onClick={() => setReaderLens(lens.id)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                  active
+                    ? 'bg-[#DF6B4A] text-[#FFFDFB]'
+                    : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+                }`}
+              >
+                {lens.id === 'Proof' && <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                {lens.id === 'Systems' && <Layers className="h-3.5 w-3.5" aria-hidden="true" />}
+                {lens.id === 'Impact' && <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{lens.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono-index text-[10px] tracking-wider text-[#524B47] uppercase">
+          {readerLens === 'All'
+            ? 'Context · Systems · Impact · Proof'
+            : WORK_LENSES.find((l) => l.id === readerLens)?.hint}
+        </span>
       </div>
+
+      {/* Context + System & Execution */}
+      {showSystems && (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <section className="rounded-[34px] border-2 border-white bg-[#FFFDFB] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9">
+            <p className="museum-caption text-[#1C5A85]">01 // Context &amp; Tension</p>
+            <p className="mt-4 text-[15px] leading-[1.85] text-[#1E1C1A]/88">{study.context}</p>
+          </section>
+
+          <section className="rounded-[34px] border-2 border-white bg-gradient-to-br from-[#FFFDFB] to-[#FAF2EE] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9">
+            <p className="museum-caption text-[#9A3B20]">02 // System &amp; Execution</p>
+            <p className="mt-4 text-[15px] leading-[1.85] text-[#1E1C1A]/90">
+              {study.systemExecution}
+            </p>
+          </section>
+        </div>
+      )}
 
       {/* Workflows + Impact */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-[34px] border-2 border-white bg-[#FFFDFB] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9 lg:col-span-6">
-          <div className="flex items-center gap-2 text-[#543E8E]">
-            <Layers className="h-4 w-4 text-[#DF6B4A]" aria-hidden="true" />
-            <span className="museum-caption">Core Workflows &amp; SOPs</span>
-          </div>
-          <ul className="mt-5 space-y-3">
-            {study.workflows.map((wf, idx) => (
-              <li
-                key={wf}
-                className="flex items-center gap-3.5 rounded-[22px] bg-[#FAF2EE] px-4 py-3.5 text-sm font-medium text-[#1E1C1A]"
-              >
-                <span className="font-mono-index inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFFDFB] text-[10px] font-bold tabular-nums text-[#9A3B20]">
-                  0{idx + 1}
+      {(showSystems || showImpact) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {showSystems && (
+            <section
+              className={`rounded-[34px] border-2 border-white bg-[#FFFDFB] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-9 ${
+                showImpact ? 'lg:col-span-6' : 'lg:col-span-12'
+              }`}
+            >
+              <div className="flex items-center gap-2 text-[#543E8E]">
+                <Layers className="h-4 w-4 text-[#DF6B4A]" aria-hidden="true" />
+                <span className="museum-caption">Core Workflows &amp; SOPs</span>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {study.workflows.map((wf, idx) => (
+                  <li
+                    key={wf}
+                    className="flex items-center gap-3.5 rounded-[22px] bg-[#FAF2EE] px-4 py-3.5 text-sm font-medium text-[#1E1C1A]"
+                  >
+                    <span className="font-mono-index inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFFDFB] text-[10px] font-bold tabular-nums text-[#9A3B20]">
+                      0{idx + 1}
+                    </span>
+                    <span>{wf}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#1E1C1A]/8 pt-5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#524B47]">
+                  <Wrench className="h-3.5 w-3.5 text-[#DF6B4A]" aria-hidden="true" />
+                  <span>Stack:</span>
                 </span>
-                <span>{wf}</span>
-              </li>
-            ))}
-          </ul>
+                {study.tools.map((tool) => (
+                  <span
+                    key={tool}
+                    className="font-mono-index rounded-full bg-[#F0EAFC] px-3 py-1 text-[10px] font-bold text-[#543E8E]"
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
 
-          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#1E1C1A]/8 pt-5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#524B47]">
-              <Wrench className="h-3.5 w-3.5 text-[#DF6B4A]" aria-hidden="true" />
-              <span>Stack:</span>
-            </span>
-            {study.tools.map((tool) => (
-              <span
-                key={tool}
-                className="font-mono-index rounded-full bg-[#F0EAFC] px-3 py-1 text-[10px] font-bold text-[#543E8E]"
-              >
-                {tool}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <section className="flex flex-col justify-between rounded-[34px] bg-[#1E1C1A] p-7 text-[#FFFDFB] shadow-[0_28px_64px_-28px_rgba(30,28,26,0.42)] sm:p-9 lg:col-span-6">
-          <div>
-            <div className="flex items-center gap-2 text-[#F2B441]">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span className="museum-caption">03 // Measured Impact</span>
-            </div>
-            <p className="mt-4 font-serif text-2xl leading-snug text-[#FFFDFB]">
-              {study.impactSummary}
-            </p>
-            <ul className="mt-6 space-y-3 text-sm leading-relaxed text-[#FFFDFB]/88">
-              {study.impactHighlights.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#F3CBB8]"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+          {showImpact && (
+            <section
+              className={`flex flex-col justify-between rounded-[34px] bg-[#1E1C1A] p-7 text-[#FFFDFB] shadow-[0_28px_64px_-28px_rgba(30,28,26,0.42)] sm:p-9 ${
+                showSystems ? 'lg:col-span-6' : 'lg:col-span-12'
+              }`}
+            >
+              <div>
+                <div className="flex items-center gap-2 text-[#F2B441]">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span className="museum-caption">03 // Measured Impact</span>
+                </div>
+                <p className="mt-4 font-serif text-2xl leading-snug text-[#FFFDFB]">
+                  {study.impactSummary}
+                </p>
+                <ul className="mt-6 space-y-3 text-sm leading-relaxed text-[#FFFDFB]/88">
+                  {study.impactHighlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#F3CBB8]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Large Artifact Frames Gallery (Un-tinted Crisp White Mats + Click-to-Zoom Lightbox) */}
-      <section className="rounded-[38px] border-2 border-white bg-[#FFFDFB] p-6 shadow-[0_24px_60px_-30px_rgba(30,28,26,0.16)] sm:p-9">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="museum-caption text-[#9A3B20]">04 // Proof &amp; Artifacts</p>
-            <h2 className="mt-1.5 font-serif text-3xl text-[#1E1C1A]">Print &amp; Proof Frames</h2>
+      {showProof && (
+        <section className="rounded-[38px] border-2 border-white bg-[#FFFDFB] p-6 shadow-[0_24px_60px_-30px_rgba(30,28,26,0.16)] sm:p-9">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="museum-caption text-[#9A3B20]">04 // Proof &amp; Artifacts</p>
+              <h2 className="mt-1.5 font-serif text-3xl text-[#1E1C1A]">Print &amp; Proof Frames</h2>
+            </div>
+            <span className="font-mono-index text-[11px] text-[#524B47]">
+              Click any frame to zoom ↗
+            </span>
           </div>
-          <span className="font-mono-index text-[11px] text-[#524B47]">
-            Click any frame to zoom ↗
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {study.artifactsGallery.map((artifact) => (
-            <button
-              key={artifact.id}
-              type="button"
-              onClick={() => onInspectArtifact(artifact)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-[30px] bg-[#FAF2EE] p-3.5 text-left transition-all duration-300 hover:-translate-y-1 hover:bg-[#F7DDD0]/60 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.2)]"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
-                <div className="h-full w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
-                  <ExhibitImage
-                    src={artifact.image}
-                    alt={artifact.imageAlt}
-                    title={artifact.title}
-                    caption={artifact.type}
-                    subtitle={study.client}
-                    badge={study.accession}
-                    variant="artifact"
-                    className="transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {study.artifactsGallery.map((artifact) => (
+              <button
+                key={artifact.id}
+                type="button"
+                onClick={() => onInspectArtifact(artifact)}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-[30px] bg-[#FAF2EE] p-3.5 text-left transition-all duration-300 hover:-translate-y-1 hover:bg-[#F7DDD0]/60 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.2)]"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
+                  <div className="h-full w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
+                    <ExhibitImage
+                      src={artifact.image}
+                      alt={artifact.imageAlt}
+                      title={artifact.title}
+                      caption={artifact.type}
+                      subtitle={study.client}
+                      badge={study.accession}
+                      variant="artifact"
+                      className="transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-3.5 bottom-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1E1C1A]/90 text-[#FFFDFB] transition-colors group-hover:bg-[#DF6B4A]"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </span>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="absolute right-3.5 bottom-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1E1C1A]/90 text-[#FFFDFB] transition-colors group-hover:bg-[#DF6B4A]"
-                >
-                  <ZoomIn className="h-4 w-4" />
-                </span>
-              </div>
-              <div className="px-2.5 pt-4 pb-1">
-                <p className="font-mono-index text-[10px] font-bold tracking-wider text-[#9A3B20] uppercase">
-                  {artifact.type}
-                </p>
-                <p className="mt-1 font-serif text-xl text-[#1E1C1A]">{artifact.title}</p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">
-                  {artifact.caption}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
+                <div className="px-2.5 pt-4 pb-1">
+                  <p className="font-mono-index text-[10px] font-bold tracking-wider text-[#9A3B20] uppercase">
+                    {artifact.type}
+                  </p>
+                  <p className="mt-1 font-serif text-xl text-[#1E1C1A]">{artifact.title}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">
+                    {artifact.caption}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Bottom Prev / Next Stepping Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[32px] border-2 border-white bg-[#FFFDFB] px-6 py-5 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.16)] sm:px-8">

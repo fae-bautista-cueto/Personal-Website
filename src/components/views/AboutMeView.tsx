@@ -3,11 +3,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   Check,
-  ChevronDown,
-  ChevronUp,
+  Clock,
   Copy,
   Download,
+  Globe,
   GraduationCap,
   MapPin,
   Sparkles,
@@ -36,16 +37,20 @@ interface AboutMeViewProps {
 const CV_ANCHORS = [
   { id: 'cv-overview', label: 'Overview' },
   { id: 'cv-experience', label: 'Experience' },
+  { id: 'cv-projects', label: 'Projects' },
+  { id: 'cv-education', label: 'Education' },
   { id: 'cv-certifications', label: 'Certifications' },
-  { id: 'cv-education', label: 'Education & Craft' },
+  { id: 'cv-skills', label: 'Skills & Stack' },
 ] as const;
 
 type CvAnchorId = (typeof CV_ANCHORS)[number]['id'];
 
-const PILLAR_TINTS = [
-  { bg: 'bg-[#F9D8E4]/65', ink: 'text-[#7B2547]' },
-  { bg: 'bg-[#CDE8F5]/70', ink: 'text-[#174E6B]' },
-  { bg: 'bg-[#F7F6B8]/70', ink: 'text-[#5E5806]' },
+const PASTEL_PILLS = [
+  'bg-[#F9D8E4]/75 text-[#7B2547]',
+  'bg-[#CDE8F5]/80 text-[#174E6B]',
+  'bg-[#F7F6B8]/80 text-[#5E5806]',
+  'bg-[#E5DCF7]/80 text-[#4A337D]',
+  'bg-[#F7DDD0]/85 text-[#8C3820]',
 ] as const;
 
 export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutMeViewProps) {
@@ -56,29 +61,17 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
   const [timelineProgress, setTimelineProgress] = useState<number>(() =>
     prefersReducedMotion() ? 1 : 0.14,
   );
-  const [expandedRoles, setExpandedRoles] = useState<Record<string, boolean>>({});
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const portraitSrc = useMemo(() => getActivePortraitImage(), []);
 
-  // Certifications filters + Lightbox
-  const [issuerFilter, setIssuerFilter] = useState<CertIssuerGroupFilter>('All');
-  const [yearFilter, setYearFilter] = useState<string>('All');
+  // Certifications filter + Zoom Lightbox
+  const [groupFilter, setGroupFilter] = useState<CertIssuerGroupFilter>('All');
   const [lightboxCert, setLightboxCert] = useState<CertificationItem | null>(null);
 
-  const certYears = useMemo(() => {
-    const years = Array.from(new Set(ABOUT_ME_DATA.certifications.map((c) => c.year))).sort(
-      (a, b) => Number(b) - Number(a),
-    );
-    return ['All', ...years];
-  }, []);
-
   const filteredCerts = useMemo(() => {
-    return ABOUT_ME_DATA.certifications.filter((cert) => {
-      const matchIssuer = issuerFilter === 'All' || cert.issuerGroup === issuerFilter;
-      const matchYear = yearFilter === 'All' || cert.year === yearFilter;
-      return matchIssuer && matchYear;
-    });
-  }, [issuerFilter, yearFilter]);
+    if (groupFilter === 'All') return ABOUT_ME_DATA.certifications;
+    return ABOUT_ME_DATA.certifications.filter((cert) => cert.issuerGroup === groupFilter);
+  }, [groupFilter]);
 
   // Scroll-driven curved SVG timeline spine + sticky anchor scroll-spy
   useEffect(() => {
@@ -136,7 +129,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
     };
   }, []);
 
-  // Capture Escape when certificate lightbox is open so it closes the lightbox first
+  // Capture Escape and Arrow keys when certificate lightbox is open
   useEffect(() => {
     if (!lightboxCert) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -167,13 +160,15 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
     });
   };
 
-  const handleCopyEmail = async () => {
+  const handleCopy = async (key: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(ABOUT_ME_DATA.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 2200);
     } catch {
-      setCopiedEmail(false);
+      setCopiedKey(null);
     }
   };
 
@@ -186,10 +181,6 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
       return;
     }
     window.print();
-  };
-
-  const toggleRoleExpanded = (id: string) => {
-    setExpandedRoles((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const stepLightbox = (delta: -1 | 1) => {
@@ -220,7 +211,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                   key={anchor.id}
                   type="button"
                   onClick={() => scrollToAnchor(anchor.id)}
-                  className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#1E1C1A] text-[#FFFCF8]'
                       : 'text-[#524B47] hover:bg-[#F9D8E4]/60 hover:text-[#1E1C1A]'
@@ -231,7 +222,10 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
               );
             })}
 
-            <span className="mx-1 hidden h-4 w-[1px] bg-[#1E1C1A]/12 sm:inline-block" aria-hidden="true" />
+            <span
+              className="mx-1 hidden h-4 w-[1px] bg-[#1E1C1A]/12 sm:inline-block"
+              aria-hidden="true"
+            />
 
             <button
               type="button"
@@ -245,7 +239,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
         </div>
 
         {/* ================================================================ */}
-        {/* 1. MOBJOURNAL-STYLE EDITORIAL MONOGRAPH HERO BAND                */}
+        {/* 1. HEADER & BIO (VERIFIED)                                       */}
         {/* ================================================================ */}
         <section
           id="cv-overview"
@@ -269,18 +263,19 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                   </div>
                 </div>
 
-                {/* Crisp Tearoom-Style Micro Index Tag */}
-                <span className="no-print font-mono-index absolute -bottom-3 -right-2 rounded-full border border-[#1E1C1A]/12 bg-[#F7F6B8] px-3.5 py-1 text-[10px] font-medium tracking-[0.08em] text-[#5E5806] shadow-sm">
-                  [ portrait · 01 ]
+                {/* Tearoom-style 5-point Star Cutout Micro Tag */}
+                <span className="no-print font-mono-index absolute -bottom-3 -right-2 inline-flex items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#F7F6B8] px-3.5 py-1 text-[10px] font-medium tracking-[0.08em] text-[#5E5806] shadow-sm">
+                  <span aria-hidden="true">★</span>
+                  <span>[ portrait · 01 ]</span>
                 </span>
               </div>
             </div>
 
-            {/* Mobjournal Tall Editorial Serif Header, Squiggle Accent & Actions */}
+            {/* Mobjournal Serif Header, Verified Contact Links & Bio */}
             <div className="lg:col-span-8">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#F9D8E4] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#7B2547] uppercase">
-                  [ 01 · editorial cv ]
+                  [ 01 · about me / cv ]
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CDE8F5]/80 px-3.5 py-1 text-xs font-medium text-[#174E6B]">
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -289,10 +284,12 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
               </div>
 
               <div className="relative mt-4 inline-block">
-                <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl lg:text-[4.5rem]">
-                  {ABOUT_ME_DATA.fullName}
+                <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl lg:text-[4.4rem]">
+                  {ABOUT_ME_DATA.fullName}{' '}
+                  <span className="block text-2xl text-[#524B47] sm:inline sm:text-3xl">
+                    ({ABOUT_ME_DATA.legalName})
+                  </span>
                 </h1>
-                {/* Single hand-drawn terracotta/red squiggle stroke (#D94E3B) */}
                 <SquiggleAccent
                   variant="loop"
                   className="no-print -mt-1.5 -ml-2 h-8 w-36 sm:h-9 sm:w-44"
@@ -303,16 +300,16 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                 {ABOUT_ME_DATA.positioning}
               </p>
 
-              <p className="editorial-dropcap mt-5 max-w-2xl text-[15px] leading-[1.85] text-[#1E1C1A]/88">
-                {ABOUT_ME_DATA.summary}
+              <p className="editorial-dropcap mt-5 max-w-2xl text-[15px] leading-[1.85] text-[#1E1C1A]/90">
+                {ABOUT_ME_DATA.bio}
               </p>
 
-              {/* Action Row: Download CV + Copy Email + Inquire */}
-              <div className="no-print mt-7 flex flex-wrap items-center gap-3">
+              {/* Verified Contact & Actions Row */}
+              <div className="no-print mt-7 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleDownloadCv}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-3 text-xs font-medium tracking-wide text-[#FFFCF8] shadow-[0_14px_30px_-16px_rgba(30,28,26,0.48)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B] whitespace-nowrap shrink-0"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium tracking-wide text-[#FFFCF8] shadow-[0_14px_30px_-16px_rgba(30,28,26,0.48)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B] whitespace-nowrap shrink-0"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Download CV</span>
@@ -320,63 +317,117 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
 
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/15 bg-[#FFFCF8] px-5 py-3 text-xs font-medium text-[#1E1C1A] transition-all hover:border-[#D94E3B] hover:text-[#A63324] whitespace-nowrap shrink-0"
+                  onClick={() => handleCopy('primary-email', ABOUT_ME_DATA.email)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/15 bg-[#FFFCF8] px-4 py-2.5 text-xs font-medium text-[#1E1C1A] transition-all hover:border-[#D94E3B] hover:text-[#A63324] whitespace-nowrap shrink-0"
                 >
-                  {copiedEmail ? (
+                  {copiedKey === 'primary-email' ? (
                     <Check className="h-3.5 w-3.5 text-[#174E6B]" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5 text-[#D94E3B]" aria-hidden="true" />
                   )}
-                  <span>{copiedEmail ? 'Email Copied' : ABOUT_ME_DATA.email}</span>
+                  <span>
+                    {copiedKey === 'primary-email' ? 'Copied' : ABOUT_ME_DATA.email}
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => onSwitchSection('contact')}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#E5DCF7] px-4 py-3 text-xs font-medium text-[#4A337D] transition-colors hover:bg-[#D94E3B] hover:text-[#FFFCF8] whitespace-nowrap shrink-0"
+                  onClick={() => handleCopy('secondary-email', ABOUT_ME_DATA.secondaryEmail)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FAF2EE] px-4 py-2.5 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#F7DDD0] whitespace-nowrap shrink-0"
                 >
-                  <span>Say Hi</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  {copiedKey === 'secondary-email' ? (
+                    <Check className="h-3.5 w-3.5 text-[#174E6B]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-[#524B47]" aria-hidden="true" />
+                  )}
+                  <span>
+                    {copiedKey === 'secondary-email' ? 'Copied' : ABOUT_ME_DATA.secondaryEmail}
+                  </span>
                 </button>
+
+                <a
+                  href={ABOUT_ME_DATA.portfolioUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#CDE8F5]/80 px-4 py-2.5 text-xs font-medium text-[#174E6B] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8] whitespace-nowrap shrink-0"
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{ABOUT_ME_DATA.portfolioLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={ABOUT_ME_DATA.calendlyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#E5DCF7] px-4 py-2.5 text-xs font-medium text-[#4A337D] transition-colors hover:bg-[#D94E3B] hover:text-[#FFFCF8] whitespace-nowrap shrink-0"
+                >
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>30-min Call</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
+
+              {/* Print-only plain contact line for clean PDF output */}
+              <p className="mt-4 hidden text-xs text-[#524B47] print:block">
+                {ABOUT_ME_DATA.email} | {ABOUT_ME_DATA.secondaryEmail} |{' '}
+                {ABOUT_ME_DATA.portfolioLabel} | {ABOUT_ME_DATA.calendlyUrl}
+              </p>
             </div>
           </div>
 
-          {/* 3 Expressive Monograph Pillars: Think / Create / Build */}
+          {/* 3 Verified Framing Cards: Positioning Note, Availability, Timezone Experience */}
           <div className="relative z-10 mt-10 grid grid-cols-1 gap-4 border-t border-[#1E1C1A]/8 pt-8 md:grid-cols-3">
-            {ABOUT_ME_DATA.pillars.map((pillar, pIdx) => {
-              const tint = PILLAR_TINTS[pIdx % PILLAR_TINTS.length];
-              return (
-                <div
-                  key={pillar.label}
-                  className={`rounded-[28px] p-5 ${tint.bg}`}
-                >
-                  <span className={`museum-caption ${tint.ink}`}>
-                    0{pIdx + 1} // {pillar.label}
-                  </span>
-                  <p className="mt-2 font-serif text-xl text-[#1E1C1A]">{pillar.title}</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">{pillar.detail}</p>
-                </div>
-              );
-            })}
+            <div className="rounded-[26px] bg-[#F9D8E4]/60 p-5">
+              <span className="museum-caption text-[#7B2547]">Positioning Note</span>
+              <p className="mt-2 font-serif text-2xl leading-tight text-[#1E1C1A]">
+                “{ABOUT_ME_DATA.positioningNoteTitle}”
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[#1E1C1A]/82">
+                {ABOUT_ME_DATA.positioningNoteDetail}
+              </p>
+            </div>
+
+            <div className="rounded-[26px] bg-[#CDE8F5]/65 p-5">
+              <span className="museum-caption text-[#174E6B]">Availability</span>
+              <p className="mt-2 font-serif text-2xl leading-tight text-[#1E1C1A]">
+                Flexible Engagements
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[#1E1C1A]/82">
+                {ABOUT_ME_DATA.availabilitySummary}
+              </p>
+            </div>
+
+            <div className="rounded-[26px] bg-[#F7F6B8]/70 p-5">
+              <div className="flex items-center gap-1.5 text-[#5E5806]">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="museum-caption">Timezones Experienced</span>
+              </div>
+              <ul className="mt-3 space-y-1.5 text-xs font-medium text-[#1E1C1A]">
+                {ABOUT_ME_DATA.timezoneExperience.map((tz) => (
+                  <li key={tz} className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#5E5806]" aria-hidden="true" />
+                    <span>{tz}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
         {/* ================================================================ */}
-        {/* 2. EXPERIENCE TIMELINE WITH SCROLL-DRAWN CURVED PROGRESS SPINE   */}
+        {/* 2. WORK EXPERIENCE (EXACT VERIFIED TIMELINE & BULLETS)           */}
         {/* ================================================================ */}
         <section id="cv-experience" className="mt-16 sm:mt-20">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4 px-1">
             <div>
-              <p className="museum-caption text-[#9A3B20]">01.1 // Career Trajectory</p>
-              <h2 className="mt-2 font-serif text-3xl text-[#1E1C1A] sm:text-4xl">
-                Experience &amp; Operating Timeline
+              <p className="museum-caption text-[#A63324]">[ 01.1 · Work Experience ]</p>
+              <h2 className="mt-2 font-serif text-4xl text-[#1E1C1A] sm:text-5xl">
+                Work Experience
               </h2>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-[#524B47]">
-              Scroll to trace the timeline spine. Each role pairs impact notes with an un-tinted
-              artifact frame and expandable stack context.
+            <p className="font-mono-index text-[11px] text-[#524B47]">
+              {totalRoles} ROLES · 2022 – 2026
             </p>
           </div>
 
@@ -391,7 +442,6 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                 preserveAspectRatio="none"
                 className="h-full w-full overflow-visible"
               >
-                {/* Soft peach curved track */}
                 <path
                   d="M 24 0 C 40 90, 8 190, 24 285 C 40 380, 8 480, 24 575 C 40 670, 8 770, 24 865 C 36 930, 20 970, 24 1000"
                   fill="none"
@@ -399,7 +449,6 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
-                {/* Scroll-driven terracotta-red progress stroke */}
                 <path
                   d="M 24 0 C 40 90, 8 190, 24 285 C 40 380, 8 480, 24 575 C 40 670, 8 770, 24 865 C 36 930, 20 970, 24 1000"
                   fill="none"
@@ -414,12 +463,11 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
               </svg>
             </div>
 
-            {/* Timeline Cards */}
+            {/* Verified Role Cards */}
             <div className="space-y-6 sm:space-y-7">
               {ABOUT_ME_DATA.experience.map((role, idx) => {
                 const threshold = idx / Math.max(1, totalRoles - 1);
                 const reached = timelineProgress >= threshold * 0.92;
-                const isExpanded = !!expandedRoles[role.id];
 
                 return (
                   <article
@@ -443,82 +491,48 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                     </span>
 
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-                      {/* Left / Main Role Details */}
+                      {/* Main Verified Role Details */}
                       <div className="lg:col-span-8">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-bold tabular-nums text-[#1E1C1A]">
+                          <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#1E1C1A]">
                             {role.period}
-                          </span>
-                          <span className="font-mono-index rounded-full bg-[#F0EAFC] px-3 py-1 text-[10px] font-bold text-[#543E8E]">
-                            {role.focusTag}
                           </span>
                           <span className="text-xs text-[#524B47]">{role.location}</span>
                         </div>
 
-                        <h3 className="mt-3 font-serif text-2xl leading-snug text-[#1E1C1A] sm:text-[1.7rem]">
+                        <h3 className="mt-3 font-serif text-3xl leading-[1.08] text-[#1E1C1A]">
                           {role.organization}
                         </h3>
-                        <p className="mt-0.5 text-sm font-medium text-[#9A3B20]">{role.role}</p>
+                        <p className="mt-1 text-sm font-medium text-[#A63324]">{role.role}</p>
 
-                        <p className="mt-3.5 text-sm leading-relaxed text-[#1E1C1A]/86">
-                          {role.summary}
-                        </p>
-
-                        {/* Scannable Impact Bullets */}
-                        <ul className="mt-4 space-y-2.5 text-sm leading-[1.72] text-[#1E1C1A]/88">
+                        {/* Exact Verbatim Bullets */}
+                        <ul className="mt-4 space-y-2.5 text-sm leading-[1.75] text-[#1E1C1A]/90">
                           {role.highlights.map((bullet) => (
                             <li key={bullet} className="flex gap-3">
                               <span
                                 aria-hidden="true"
-                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#DF6B4A]"
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D94E3B]"
                               />
                               <span>{bullet}</span>
                             </li>
                           ))}
                         </ul>
 
-                        {/* Expandable Additional Context & Tools */}
-                        {isExpanded && (
-                          <div className="mt-4 space-y-3 rounded-[24px] bg-[#FAF2EE] p-4 text-sm text-[#1E1C1A]/88">
-                            {role.expandedDetails?.map((detail) => (
-                              <p key={detail} className="leading-relaxed">
-                                {detail}
-                              </p>
+                        {role.tools && role.tools.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {role.tools.map((tool) => (
+                              <span
+                                key={tool}
+                                className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium text-[#524B47]"
+                              >
+                                {tool}
+                              </span>
                             ))}
-                            {role.tools && role.tools.length > 0 && (
-                              <div className="flex flex-wrap gap-1.5 pt-1">
-                                {role.tools.map((tool) => (
-                                  <span
-                                    key={tool}
-                                    className="font-mono-index rounded-full bg-[#FFFDFB] px-3 py-1 text-[10px] font-bold text-[#524B47]"
-                                  >
-                                    {tool}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
                           </div>
-                        )}
-
-                        {((role.expandedDetails && role.expandedDetails.length > 0) ||
-                          (role.tools && role.tools.length > 0)) && (
-                          <button
-                            type="button"
-                            onClick={() => toggleRoleExpanded(role.id)}
-                            aria-expanded={isExpanded}
-                            className="no-print mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FAF2EE] px-3.5 py-1.5 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFDFB]"
-                          >
-                            <span>{isExpanded ? 'Hide Context & Tools' : 'Expand Context & Tools'}</span>
-                            {isExpanded ? (
-                              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                          </button>
                         )}
                       </div>
 
-                      {/* Right: Crisp White Un-tinted Artifact Slot */}
+                      {/* Crisp White Un-tinted Artifact Slot */}
                       <div className="lg:col-span-4">
                         <figure className="flex h-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#FAF2EE] p-2.5">
                           <div className="aspect-[16/11] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
@@ -526,8 +540,8 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                               <ExhibitImage
                                 src={role.image}
                                 alt={role.imageAlt}
-                                title={role.artifactCaption}
-                                caption={role.organization}
+                                title={role.organization}
+                                caption={role.period}
                                 subtitle={role.role}
                                 badge={role.period}
                                 variant="artifact"
@@ -548,272 +562,302 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
         </section>
 
         {/* ================================================================ */}
-        {/* 3. CERTIFICATIONS GALLERY (UN-TINTED FRAMES + ZOOM LIGHTBOX)     */}
+        {/* 3. PREVIOUS PROJECTS & CLIENTS (VERIFIED)                        */}
+        {/* ================================================================ */}
+        <section id="cv-projects" className="mt-20">
+          <div className="mb-7 px-1">
+            <p className="museum-caption text-[#7B2547]">[ 01.2 · Previous Projects &amp; Clients ]</p>
+            <h2 className="mt-2 font-serif text-4xl text-[#1E1C1A] sm:text-5xl">
+              Previous Projects &amp; Clients
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {ABOUT_ME_DATA.previousProjects.map((project, idx) => (
+              <article
+                key={project.id}
+                className="print-card-flat flex flex-col justify-between rounded-[34px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.12)] sm:p-8"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`font-mono-index rounded-full px-3 py-1 text-[10px] font-medium uppercase ${
+                        idx % 2 === 0
+                          ? 'bg-[#F7F6B8] text-[#5E5806]'
+                          : 'bg-[#F9D8E4] text-[#7B2547]'
+                      }`}
+                    >
+                      0{idx + 1} · Client Project
+                    </span>
+                    {project.category && (
+                      <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] text-[#524B47]">
+                        {project.category}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-4 font-serif text-3xl leading-tight text-[#1E1C1A]">
+                    {project.client}
+                  </h3>
+                  <p className="mt-3 text-sm leading-[1.8] text-[#1E1C1A]/88">{project.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ================================================================ */}
+        {/* 4. EDUCATION (COMPACT 3-COLUMN GRID)                             */}
+        {/* ================================================================ */}
+        <section id="cv-education" className="mt-16 scroll-mt-28 sm:mt-20">
+          <div className="mb-5 px-1">
+            <p className="museum-caption text-[#174E6B]">[ 01.3 · Education ]</p>
+            <h2 className="mt-1.5 font-serif text-3xl text-[#1E1C1A] sm:text-4xl">Education</h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* Card 1: Current — MMDC */}
+            <article className="print-card-flat flex flex-col justify-between rounded-[28px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_16px_40px_-26px_rgba(30,28,26,0.12)]">
+              <div>
+                <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#CDE8F5] px-3 py-1 text-[10px] font-medium text-[#174E6B]">
+                  <GraduationCap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>June 2026 – present (self-paced)</span>
+                </span>
+                <h3 className="mt-3 font-serif text-xl leading-snug text-[#1E1C1A]">
+                  MMDC (Mapúa Malayan Digital College)
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">
+                  BSBA — AI for Business Strategy &amp; Operations
+                </p>
+              </div>
+
+              <div className="no-print mt-4 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onSwitchSection('school')}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FAF2EE] px-3.5 py-1.5 text-[11px] font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+                >
+                  <span>Open School</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+
+            {/* Card 2: UP Diliman */}
+            <article className="print-card-flat flex flex-col justify-between rounded-[28px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_16px_40px_-26px_rgba(30,28,26,0.12)]">
+              <div>
+                <span className="font-mono-index inline-flex items-center rounded-full bg-[#F9D8E4]/75 px-3 py-1 text-[10px] font-medium tabular-nums text-[#7B2547]">
+                  2019 – 2021
+                </span>
+                <h3 className="mt-3 font-serif text-xl leading-snug text-[#1E1C1A]">
+                  University of the Philippines Diliman
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">
+                  BA Speech Comm (2021, opted out) · BS MBB (2019, shifted)
+                </p>
+              </div>
+            </article>
+
+            {/* Card 3: UP Rural High School */}
+            <article className="print-card-flat flex flex-col justify-between rounded-[28px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_16px_40px_-26px_rgba(30,28,26,0.12)]">
+              <div>
+                <span className="font-mono-index inline-flex items-center rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#524B47]">
+                  2017 – 2019
+                </span>
+                <h3 className="mt-3 font-serif text-xl leading-snug text-[#1E1C1A]">
+                  UP Rural High School
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#524B47]">
+                  SHS Diploma (2019) · JHS Diploma (2017)
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ================================================================ */}
+        {/* 5. CERTIFICATIONS & UPSKILLING (UN-TINTED SCAN SLOTS + LIGHTBOX) */}
         {/* ================================================================ */}
         <section id="cv-certifications" className="mt-20">
           <div className="flex flex-col justify-between gap-5 px-1 md:flex-row md:items-end">
             <div>
-              <p className="museum-caption text-[#543E8E]">
-                01.2 // Credentials &amp; Accreditations
+              <p className="museum-caption text-[#4A337D]">
+                [ 01.4 · Certifications &amp; Upskilling ]
               </p>
-              <h2 className="mt-2 font-serif text-3xl text-[#1E1C1A] sm:text-4xl">
-                Certifications Gallery
+              <h2 className="mt-2 font-serif text-4xl text-[#1E1C1A] sm:text-5xl">
+                Certifications &amp; Upskilling
               </h2>
               <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#524B47]">
-                Click any credential plate to zoom in full-screen. Filter by issuer domain or year
-                below.
+                Click any certificate card to inspect full-screen. Each plate includes a clean
+                un-tinted frame ready for certificate scans.
               </p>
             </div>
 
-            {/* Year Filter Pills */}
+            {/* Category Filter Pills */}
             <div
-              className="no-print flex flex-wrap items-center gap-1.5"
-              role="group"
-              aria-label="Filter certificates by year"
+              className="no-print flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter certificates by category"
             >
-              {certYears.map((yr) => {
-                const active = yr === yearFilter;
+              {CERT_ISSUER_GROUPS.map((group) => {
+                const active = group === groupFilter;
                 return (
                   <button
-                    key={yr}
+                    key={group}
                     type="button"
-                    onClick={() => setYearFilter(yr)}
-                    className={`font-mono-index cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold tabular-nums transition-all ${
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setGroupFilter(group)}
+                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-all ${
                       active
-                        ? 'bg-[#DF6B4A] text-[#FFFDFB]'
-                        : 'zine-sticker bg-[#FFFDFB] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+                        ? 'bg-[#1E1C1A] text-[#FFFCF8] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.45)]'
+                        : 'border border-[#1E1C1A]/10 bg-[#FFFFFF] text-[#524B47] hover:bg-[#E5DCF7]/70 hover:text-[#4A337D]'
                     }`}
                   >
-                    {yr === 'All' ? 'All Years' : yr}
+                    {group}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Issuer Group Filter Pills */}
-          <div
-            className="no-print mt-5 flex flex-wrap items-center gap-2"
-            role="tablist"
-            aria-label="Filter certificates by issuer domain"
-          >
-            {CERT_ISSUER_GROUPS.map((group) => {
-              const active = group === issuerFilter;
-              return (
-                <button
-                  key={group}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setIssuerFilter(group)}
-                  className={`cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-all ${
-                    active
-                      ? 'bg-[#1E1C1A] text-[#FFFDFB] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.5)]'
-                      : 'zine-sticker bg-[#FFFDFB] text-[#524B47] hover:bg-[#F0EAFC] hover:text-[#543E8E]'
-                  }`}
-                >
-                  {group}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Interactive Crisp White Un-tinted Certificate Cards Grid */}
-          {filteredCerts.length === 0 ? (
-            <div className="mt-7 rounded-[32px] border-2 border-white bg-[#FFFDFB] p-10 text-center">
-              <p className="font-serif text-xl text-[#1E1C1A]">No credentials match that filter.</p>
+          {/* Interactive Un-tinted White Certificate Cards Grid */}
+          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCerts.map((cert) => (
               <button
+                key={cert.id}
                 type="button"
-                onClick={() => {
-                  setIssuerFilter('All');
-                  setYearFilter('All');
-                }}
-                className="mt-4 cursor-pointer rounded-full bg-[#1E1C1A] px-5 py-2 text-xs font-medium text-[#FFFDFB] hover:bg-[#DF6B4A]"
+                onClick={() => setLightboxCert(cert)}
+                className="print-card-flat group flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-3 text-left shadow-[0_16px_40px_-26px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-24px_rgba(30,28,26,0.2)]"
               >
-                Show All Credentials
-              </button>
-            </div>
-          ) : (
-            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredCerts.map((cert) => (
-                <button
-                  key={cert.id}
-                  type="button"
-                  onClick={() => setLightboxCert(cert)}
-                  className="print-card-flat zine-sticker group flex cursor-pointer flex-col overflow-hidden rounded-[30px] bg-[#FFFDFB] p-3 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_60px_-24px_rgba(30,28,26,0.22)]"
-                >
-                  {/* Un-tinted Crisp White Certificate Frame */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] ring-1 ring-[#1E1C1A]/10">
-                    <ExhibitImage
-                      src={cert.image}
-                      alt={cert.imageAlt}
-                      title={cert.title}
-                      caption={cert.issuer}
-                      subtitle={cert.issuerGroup}
-                      badge={cert.year}
-                      variant="certificate"
-                      className="transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="no-print absolute right-3 bottom-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1E1C1A]/88 text-[#FFFDFB] opacity-85 transition-all group-hover:scale-105 group-hover:bg-[#DF6B4A] group-hover:opacity-100"
-                    >
-                      <ZoomIn className="h-3.5 w-3.5" />
+                {/* Un-tinted Crisp White Certificate Frame */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] ring-1 ring-[#1E1C1A]/10">
+                  <ExhibitImage
+                    src={cert.image}
+                    alt={cert.imageAlt}
+                    title={cert.title}
+                    caption={cert.issuer}
+                    subtitle={cert.issuerGroup}
+                    badge={cert.dateLabel}
+                    variant="certificate"
+                    className="transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="no-print absolute right-3 bottom-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1E1C1A]/88 text-[#FFFCF8] opacity-85 transition-all group-hover:scale-105 group-hover:bg-[#D94E3B] group-hover:opacity-100"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between px-2.5 pt-4 pb-1.5">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-mono-index text-[10px] font-medium text-[#A63324] uppercase">
+                        {cert.issuer}
+                      </span>
+                      {cert.dateLabel && (
+                        <span className="font-mono-index rounded-full bg-[#FAF2EE] px-2.5 py-0.5 text-[10px] tabular-nums text-[#524B47]">
+                          {cert.dateLabel}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-2 font-serif text-xl leading-snug text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
+                      {cert.title}
+                    </h3>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-3 text-[11px] text-[#524B47]">
+                    <span className="font-mono-index text-[10px]">{cert.issuerGroup}</span>
+                    <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A] uppercase group-hover:text-[#D94E3B]">
+                      Inspect ↗
                     </span>
                   </div>
+                </div>
+              </button>
+            ))}
+          </div>
 
-                  <div className="flex flex-1 flex-col justify-between px-2.5 pt-4 pb-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-mono-index text-[10px] font-bold text-[#9A3B20] uppercase">
-                          {cert.issuer}
-                        </span>
-                        <span className="font-mono-index rounded-full bg-[#FAF2EE] px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-[#524B47]">
-                          {cert.year}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 font-serif text-xl leading-snug text-[#1E1C1A] transition-colors group-hover:text-[#9A3B20]">
-                        {cert.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#524B47]">
-                        {cert.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-3 text-[11px] text-[#524B47]">
-                      <span>{cert.issuerGroup}</span>
-                      <span className="font-medium text-[#1E1C1A] group-hover:text-[#9A3B20]">
-                        Inspect ↗
-                      </span>
-                    </div>
-                  </div>
-                </button>
+          {/* Completed Upskilling Card (Exact Verified List) */}
+          <div className="print-card-flat mt-8 rounded-[34px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.12)] sm:p-8">
+            <div className="flex items-center gap-2 text-[#5E5806]">
+              <Sparkles className="h-4 w-4 text-[#D94E3B]" aria-hidden="true" />
+              <span className="museum-caption">Completed Upskilling</span>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ABOUT_ME_DATA.completedUpskilling.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="rounded-[22px] bg-[#FAF2EE] px-4 py-3.5 ring-1 ring-[#1E1C1A]/5"
+                >
+                  <span
+                    className={`font-mono-index inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
+                      PASTEL_PILLS[idx % PASTEL_PILLS.length]
+                    }`}
+                  >
+                    {item.provider}
+                  </span>
+                  <p className="mt-2 text-sm font-medium leading-snug text-[#1E1C1A]">
+                    {item.title}
+                  </p>
+                </div>
               ))}
             </div>
-          )}
+          </div>
         </section>
 
         {/* ================================================================ */}
-        {/* 4. EDUCATION & UPSKILLING + TOOL PROFICIENCIES                   */}
+        {/* 6. CORE SKILLS & TOOL STACK (100% VERIFIED)                      */}
         {/* ================================================================ */}
-        <section id="cv-education" className="mt-20 space-y-8">
+        <section id="cv-skills" className="mt-20 space-y-6">
           <div className="px-1">
-            <p className="museum-caption text-[#1C5A85]">
-              01.3 // Academic Foundations &amp; Craft
-            </p>
-            <h2 className="mt-2 font-serif text-3xl text-[#1E1C1A] sm:text-4xl">
-              Education, Upskilling &amp; Toolkit
+            <p className="museum-caption text-[#8C3820]">[ 01.5 · Skills &amp; Tool Stack ]</p>
+            <h2 className="mt-2 font-serif text-4xl text-[#1E1C1A] sm:text-5xl">
+              Skills &amp; Tool Stack
             </h2>
           </div>
 
-          {/* Education Curved Cards */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {ABOUT_ME_DATA.education.map((edu, idx) => {
-              const isPrimary = idx === 0;
-              return (
-                <article
-                  key={edu.id}
-                  className={`print-card-flat flex flex-col justify-between rounded-[34px] border-2 border-white bg-[#FFFDFB] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.14),0_0_0_1px_rgba(30,28,26,0.06)] sm:p-8 ${
-                    isPrimary ? 'lg:col-span-12' : 'lg:col-span-6'
+          {/* Core Skills */}
+          <div className="print-card-flat rounded-[34px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.12)] sm:p-8">
+            <p className="museum-caption text-[#524B47]">Core Skills</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {ABOUT_ME_DATA.coreSkills.map((skill, idx) => (
+                <span
+                  key={skill}
+                  className={`rounded-full px-4 py-2 text-xs font-medium ${
+                    PASTEL_PILLS[idx % PASTEL_PILLS.length]
                   }`}
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#E5F4FD] px-3.5 py-1 text-[10px] font-bold text-[#1C5A85] uppercase">
-                        <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{edu.period}</span>
-                      </span>
-                      <span className="font-mono-index text-[11px] font-bold text-[#543E8E]">
-                        {edu.honors}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 font-serif text-2xl leading-snug text-[#1E1C1A] sm:text-3xl">
-                      {edu.institution}
-                    </h3>
-                    <p className="mt-1.5 text-sm font-medium text-[#1E1C1A]/88">{edu.program}</p>
-                    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#524B47]">
-                      {edu.focus}
-                    </p>
-                    {edu.note && (
-                      <p className="mt-3 font-serif text-base italic text-[#9A3B20]">
-                        {edu.note}
-                      </p>
-                    )}
-                  </div>
-
-                  {isPrimary && (
-                    <div className="no-print mt-6 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => onSwitchSection('school')}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFDFB] transition-colors hover:bg-[#DF6B4A]"
-                      >
-                        <span>Explore Full MMDC Study Zine</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+                  {skill}
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Compact Upskilling Pills + Tool Proficiencies */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Continuous Upskilling Cloud */}
-            <div className="print-card-flat rounded-[34px] border-2 border-white bg-[#FFFDFB] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.14)] sm:p-8 lg:col-span-5">
-              <div className="flex items-center gap-2 text-[#7F4D00]">
-                <Sparkles className="h-4 w-4 text-[#F2B441]" aria-hidden="true" />
-                <span className="museum-caption">Continuous Upskilling</span>
-              </div>
-              <h3 className="mt-2 font-serif text-2xl text-[#1E1C1A]">Active Focus Areas</h3>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {ABOUT_ME_DATA.upskillingPills.map((pill, i) => {
-                  const chipColors = [
-                    'bg-[#FEF1D2] text-[#7F4D00]',
-                    'bg-[#FDE7DF] text-[#9A3B20]',
-                    'bg-[#F0EAFC] text-[#543E8E]',
-                    'bg-[#E5F4FD] text-[#1C5A85]',
-                  ];
-                  return (
-                    <span
-                      key={pill}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${chipColors[i % chipColors.length]}`}
-                    >
-                      {pill}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Tool Proficiencies */}
-            <div className="print-card-flat rounded-[34px] border-2 border-white bg-[#FFFDFB] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.14)] sm:p-8 lg:col-span-7">
-              <p className="museum-caption text-[#543E8E]">Daily Stack &amp; Systems</p>
-              <h3 className="mt-2 font-serif text-2xl text-[#1E1C1A]">Tool Proficiencies</h3>
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {ABOUT_ME_DATA.toolProficiencies.map((group) => (
-                  <div
-                    key={group.category}
-                    className="rounded-[24px] bg-[#FAF2EE] p-4"
-                  >
-                    <p className="font-mono-index text-[11px] font-bold text-[#1E1C1A]">
-                      {group.category}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {group.items.map((tool) => (
-                        <span
-                          key={tool}
-                          className="rounded-full bg-[#FFFDFB] px-2.5 py-1 text-[11px] text-[#1E1C1A]"
-                        >
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
+          {/* Full Verified Tool Stack */}
+          <div className="print-card-flat rounded-[34px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.12)] sm:p-8">
+            <p className="museum-caption text-[#4A337D]">Tools</p>
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {ABOUT_ME_DATA.toolProficiencies.map((group) => (
+                <div
+                  key={group.category}
+                  className="rounded-[24px] bg-[#FAF2EE] p-5 ring-1 ring-[#1E1C1A]/5"
+                >
+                  <p className="font-mono-index text-[11px] font-medium text-[#1E1C1A] uppercase">
+                    {group.category}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {group.items.map((tool) => (
+                      <span
+                        key={tool}
+                        className="rounded-full bg-[#FFFFFF] px-3 py-1 text-xs text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8"
+                      >
+                        {tool}
+                      </span>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -832,24 +876,26 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-rise flex max-h-[calc(100dvh-7rem)] w-full max-w-[820px] flex-col overflow-hidden rounded-[36px] border-2 border-white bg-[#FFFDFB] shadow-[0_36px_90px_-24px_rgba(20,18,15,0.55)]"
+            className="animate-modal-rise flex max-h-[calc(100dvh-7rem)] w-full max-w-[820px] flex-col overflow-hidden rounded-[36px] border border-[#1E1C1A]/10 bg-[#FFFFFF] shadow-[0_36px_90px_-24px_rgba(20,18,15,0.55)]"
           >
             {/* Lightbox Header */}
-            <div className="flex items-center justify-between gap-4 border-b border-[#1E1C1A]/8 bg-[#FAF2EE] px-6 py-4">
+            <div className="flex items-center justify-between gap-4 border-b border-[#1E1C1A]/8 bg-[#FFFCF8] px-6 py-4">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono-index rounded-full bg-[#FDE7DF] px-3 py-1 text-[10px] font-bold text-[#9A3B20] uppercase">
+                <span className="font-mono-index rounded-full bg-[#F9D8E4] px-3 py-1 text-[10px] font-medium text-[#7B2547] uppercase">
                   {lightboxCert.issuer}
                 </span>
-                <span className="font-mono-index text-[11px] tabular-nums text-[#524B47]">
-                  {lightboxCert.year} · {lightboxCert.credentialCode}
-                </span>
+                {lightboxCert.dateLabel && (
+                  <span className="font-mono-index text-[11px] tabular-nums text-[#524B47]">
+                    {lightboxCert.dateLabel}
+                  </span>
+                )}
               </div>
 
               <button
                 type="button"
                 onClick={() => setLightboxCert(null)}
                 aria-label="Close certificate lightbox"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#FFFDFB] text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFDFB]"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#1E1C1A]/10 bg-[#FFFFFF] text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -864,25 +910,24 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                     alt={lightboxCert.imageAlt}
                     title={lightboxCert.title}
                     caption={lightboxCert.issuer}
-                    subtitle={`${lightboxCert.issuerGroup} · ${lightboxCert.credentialCode}`}
-                    badge={lightboxCert.year}
+                    subtitle={lightboxCert.issuerGroup}
+                    badge={lightboxCert.dateLabel}
                     variant="certificate"
                   />
                 </div>
               </div>
 
               <div className="mt-6">
-                <h3 className="font-serif text-2xl text-[#1E1C1A] sm:text-3xl">
-                  {lightboxCert.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#524B47]">
-                  {lightboxCert.summary}
+                <h3 className="font-serif text-3xl text-[#1E1C1A]">{lightboxCert.title}</h3>
+                <p className="font-mono-index mt-2 text-xs text-[#524B47]">
+                  {lightboxCert.issuer}
+                  {lightboxCert.dateLabel ? ` · ${lightboxCert.dateLabel}` : ''}
                 </p>
               </div>
             </div>
 
             {/* Lightbox Stepping Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-[#1E1C1A]/8 bg-[#FAF2EE] px-6 py-3.5">
+            <div className="flex items-center justify-between gap-3 border-t border-[#1E1C1A]/8 bg-[#FFFCF8] px-6 py-3.5">
               <span className="font-mono-index text-[11px] text-[#524B47]">
                 {lightboxCert.issuerGroup}
               </span>
@@ -891,7 +936,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                   type="button"
                   onClick={() => stepLightbox(-1)}
                   disabled={filteredCerts.length <= 1}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FFFDFB] px-4 py-2 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFDFB] disabled:opacity-40"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8] disabled:opacity-40"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -900,7 +945,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                   type="button"
                   onClick={() => stepLightbox(1)}
                   disabled={filteredCerts.length <= 1}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFDFB] transition-colors hover:bg-[#DF6B4A] disabled:opacity-40"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B] disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
