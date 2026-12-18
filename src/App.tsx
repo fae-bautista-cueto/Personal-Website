@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { ROOM_EXHIBITS, type SectionId } from './data/exhibitionData';
-import { ExhibitDrawer } from './components/ExhibitDrawer';
+import { ExhibitFacetHost } from './components/ExhibitFacetHost';
 import { MuseumRoomCanvas } from './components/MuseumRoomCanvas';
 
 export default function App() {
@@ -140,8 +140,8 @@ export default function App() {
         </nav>
       )}
 
-      {/* Focused Slide-Over (Desktop) / Bottom Sheet (Mobile) Destination Panel */}
-      <ExhibitDrawer openSection={openPanelSection} onBackToRoom={handleReturnToRoom} />
+      {/* Section-Specific Exhibition Facet Presentation */}
+      <ExhibitFacetHost openSection={openPanelSection} onBackToRoom={handleReturnToRoom} />
     </div>
   );
 }

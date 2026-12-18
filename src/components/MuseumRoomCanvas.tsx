@@ -232,14 +232,13 @@ export function MuseumRoomCanvas({
         tween.toTarget.set(...meta.cameraPreset.target);
 
         if (isDesktop) {
-          // Shift camera & target slightly right so focused sculpture sits handsomely left of the slide-over panel
+          // Subtle balanced gallery framing centered on the exhibit's sculptural axis
           _forwardVec.subVectors(tween.toTarget, tween.toPos).normalize();
           _rightVec.crossVectors(_forwardVec, _upVec).normalize();
-          tween.toPos.addScaledVector(_rightVec, 0.82);
-          tween.toTarget.addScaledVector(_rightVec, 0.82);
+          tween.toPos.addScaledVector(_rightVec, 0.08);
         } else {
-          // On mobile, lower target slightly so the sculpture frames in upper viewport above bottom sheet
-          tween.toTarget.y -= 0.38;
+          // On mobile, keep exhibit comfortably visible in upper-center viewport
+          tween.toTarget.y -= 0.14;
           tween.toPos.y += 0.12;
         }
       }
