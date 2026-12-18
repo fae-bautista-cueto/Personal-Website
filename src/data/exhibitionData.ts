@@ -1329,6 +1329,82 @@ export interface SidequestEntry {
   footnote?: string;
 }
 
+export interface WritingPiece {
+  slug: string;
+  title: string;
+  collectionId: string;
+  collectionTitle: string;
+  indexInCollection: number;
+  totalInCollection: number;
+  stanzas?: string[][];
+}
+
+export function slugifyWritingTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Verbatim full text for published poems/pieces, keyed by `${collectionId}/${slug}`.
+ * Only verified verbatim text provided by Faye is stored here; all other pieces link to Notion.
+ */
+export const WRITING_PIECES_CONTENT: Record<string, string[][]> = {
+  'writings-sixteen-and-up/lullabies': [
+    ['cut me up', 'like stars and galaxies', 'just enough', 'for blood to shine.'],
+    [
+      'sew me with',
+      'incense stains',
+      'and cigarette smoke -',
+      'twist my veins',
+      'and glitch',
+      'my cracked skin.',
+    ],
+    ['wreck me so', 'my zigzag lines', 'trace the silhouettes', 'in your jagged whims.'],
+    [
+      'wound my hands',
+      'with such precision',
+      "so it'd be enough",
+      'to ruin the patterns',
+      "you've left burning",
+      'in my palms.',
+    ],
+    ['shower me', 'in misdemeanour', 'and cover me', 'in false fervour.'],
+    [
+      'and maybe,',
+      'just maybe,',
+      "it'd be enough",
+      'to lull us back',
+      'to humorless sleep.',
+    ],
+  ],
+};
+
+export function getCollectionPieces(entry: SidequestEntry): WritingPiece[] {
+  const titles = entry.titles ?? [];
+  return titles.map((title, idx) => {
+    const slug = slugifyWritingTitle(title);
+    const key = `${entry.id}/${slug}`;
+    return {
+      slug,
+      title,
+      collectionId: entry.id,
+      collectionTitle: entry.title,
+      indexInCollection: idx,
+      totalInCollection: titles.length,
+      stanzas: WRITING_PIECES_CONTENT[key],
+    };
+  });
+}
+
+export function getAllWritingPieces(): WritingPiece[] {
+  return SIDEQUEST_ENTRIES.filter((e) => e.category === 'Writings').flatMap((entry) =>
+    getCollectionPieces(entry),
+  );
+}
+
 export const SIDEQUEST_CATEGORIES: SidequestCategory[] = [
   'All',
   'Projects',

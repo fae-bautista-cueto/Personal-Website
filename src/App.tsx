@@ -7,12 +7,16 @@ import { NavBar } from './components/NavBar';
 const VALID_SECTIONS = new Set<SectionId>(ROOM_EXHIBITS.map((e) => e.id));
 
 function readSectionFromHash(): SectionId | null {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim() as SectionId;
-  return VALID_SECTIONS.has(raw) ? raw : null;
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  const topSegment = raw.split('/')[0] as SectionId;
+  return VALID_SECTIONS.has(topSegment) ? topSegment : null;
 }
 
 function writeSectionHash(sectionId: SectionId | null) {
   const targetHash = sectionId ? `#/${sectionId}` : '';
+  if (sectionId && window.location.hash.startsWith(`${targetHash}/`)) {
+    return;
+  }
   if (window.location.hash === targetHash) return;
   if (targetHash) {
     window.history.replaceState(null, '', targetHash);

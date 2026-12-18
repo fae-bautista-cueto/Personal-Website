@@ -10,18 +10,50 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import {
+  getAllWritingPieces,
+  getCollectionPieces,
   SIDEQUEST_CATEGORIES,
   SIDEQUEST_ENTRIES,
   WRITINGS_ARCHIVE_URL,
   type SectionId,
   type SidequestCategory,
   type SidequestEntry,
+  type WritingPiece,
 } from '../../data/exhibitionData';
 import { prefersReducedMotion } from '../../three/webglUtils';
 import { CutoutCard, type CutoutPastel } from '../CutoutCard';
 import { ExhibitImage } from '../ExhibitImage';
 import { FullPageShell } from '../FullPageShell';
 import { SquiggleAccent } from '../SquiggleAccent';
+
+const ALL_WRITING_PIECES = getAllWritingPieces();
+
+function readPoemFromHash(): { collectionId: string; slug: string } | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  const parts = raw.split('/').filter(Boolean);
+  if (parts[0] === 'sidequests' && parts.length >= 3) {
+    const collectionId = parts[1];
+    const slug = parts[2];
+    const exists = ALL_WRITING_PIECES.some(
+      (p) => p.collectionId === collectionId && p.slug === slug,
+    );
+    if (exists) {
+      return { collectionId, slug };
+    }
+  }
+  return null;
+}
+
+function writePoemHash(piece: { collectionId: string; slug: string } | null) {
+  if (typeof window === 'undefined') return;
+  const nextHash = piece
+    ? `#/sidequests/${piece.collectionId}/${piece.slug}`
+    : '#/sidequests';
+  if (window.location.hash !== nextHash) {
+    window.history.replaceState(null, '', nextHash);
+  }
+}
 
 interface SidequestsViewProps {
   onBackToRoom: () => void;
@@ -51,6 +83,26 @@ export function SidequestsView({
   const [mode, setMode] = useState<GalleryMode>('grid');
   const [lastBrowseMode, setLastBrowseMode] = useState<'grid' | 'fan'>('grid');
   const [activeId, setActiveId] = useState<string>(SIDEQUEST_ENTRIES[0].id);
+  const [activePoemKey, setActivePoemKey] = useState<{
+    collectionId: string;
+    slug: string;
+  } | null>(() => readPoemFromHash());
+
+  const activePoem: WritingPiece | null = useMemo(() => {
+    if (!activePoemKey) return null;
+    return (
+      ALL_WRITING_PIECES.find(
+        (p) =>
+          p.collectionId === activePoemKey.collectionId && p.slug === activePoemKey.slug,
+      ) ?? null
+    );
+  }, [activePoemKey]);
+
+  const activePoemCollectionPieces = useMemo(() => {
+    if (!activePoem) return [];
+    const col = SIDEQUEST_ENTRIES.find((e) => e.id === activePoem.collectionId);
+    return col ? getCollectionPieces(col) : [];
+  }, [activePoem]);
 
   const filtered = useMemo(
     () =>
@@ -82,6 +134,37 @@ export function SidequestsView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }, []);
+
+  const openPoemPage = useCallback(
+    (collectionId: string, slug: string) => {
+      const next = { collectionId, slug };
+      setActivePoemKey(next);
+      writePoemHash(next);
+      scrollTop();
+    },
+    [scrollTop],
+  );
+
+  const closePoemPage = useCallback(() => {
+    setActivePoemKey(null);
+    writePoemHash(null);
+    scrollTop();
+  }, [scrollTop]);
+
+  const stepPoem = useCallback(
+    (delta: -1 | 1) => {
+      if (!activePoem || activePoemCollectionPieces.length <= 1) return;
+      const curIdx = activePoemCollectionPieces.findIndex((p) => p.slug === activePoem.slug);
+      if (curIdx < 0) return;
+      const next =
+        activePoemCollectionPieces[
+          (curIdx + delta + activePoemCollectionPieces.length) %
+            activePoemCollectionPieces.length
+        ];
+      openPoemPage(next.collectionId, next.slug);
+    },
+    [activePoem, activePoemCollectionPieces, openPoemPage],
+  );
 
   const stepActive = useCallback(
     (delta: -1 | 1) => {
@@ -125,9 +208,37 @@ export function SidequestsView({
     }
   };
 
-  // Keyboard navigation: Escape exits Reader back to browse mode; Left/Right steps in Fan or Reader
+  // Sync direct hash changes when navigating directly to a poem URL
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePoemKey(readPoemFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Keyboard navigation: Escape exits Poem Page or Reader; Left/Right steps pieces or entries
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (activePoem) {
+        if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
+          closePoemPage();
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepPoem(1);
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepPoem(-1);
+          return;
+        }
+        return;
+      }
+
       if (e.key === 'Escape' && mode === 'reader') {
         e.stopImmediatePropagation();
         setMode(lastBrowseMode);
@@ -147,7 +258,7 @@ export function SidequestsView({
 
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [mode, lastBrowseMode, stepActive]);
+  }, [activePoem, closePoemPage, stepPoem, mode, lastBrowseMode, stepActive]);
 
   const renderProjectCard = (
     entry: SidequestEntry,
@@ -192,10 +303,11 @@ export function SidequestsView({
     colIdx: number,
     compact = false,
   ) => {
-    const titles = entry.titles ?? [];
+    const pieces = getCollectionPieces(entry);
     const badgeStyle = COLLECTION_BADGE_STYLES[colIdx % COLLECTION_BADGE_STYLES.length];
-    const displayedTitles = compact ? titles.slice(0, 10) : titles;
-    const remainingCount = compact ? Math.max(0, titles.length - displayedTitles.length) : 0;
+    const displayedPieces = compact ? pieces.slice(0, 10) : pieces;
+    const remainingCount = compact ? Math.max(0, pieces.length - displayedPieces.length) : 0;
+    const publishedCount = pieces.filter((p) => Boolean(p.stanzas?.length)).length;
 
     return (
       <article className="flex h-full w-full flex-col justify-between rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-6 shadow-[0_18px_44px_-28px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.18)] sm:p-7">
@@ -208,7 +320,7 @@ export function SidequestsView({
               <span>0{colIdx + 1} · Collection</span>
             </span>
             <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#524B47]">
-              {titles.length} titles
+              {pieces.length} pages
             </span>
           </div>
 
@@ -217,31 +329,66 @@ export function SidequestsView({
           </h3>
 
           <ul
-            aria-label={`Titles in ${entry.title}`}
+            aria-label={`Pieces in ${entry.title}`}
             className="mt-5 flex flex-wrap gap-2"
           >
-            {displayedTitles.map((pieceTitle) => (
-              <li
-                key={pieceTitle}
-                className="rounded-full bg-[#FAF2EE] px-3.5 py-1.5 text-xs font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/6"
-              >
-                {pieceTitle}
-              </li>
-            ))}
+            {displayedPieces.map((piece) => {
+              const hasFullText = Boolean(piece.stanzas?.length);
+              return (
+                <li key={piece.slug}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openPoemPage(piece.collectionId, piece.slug);
+                    }}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all hover:-translate-y-0.5 ${
+                      hasFullText
+                        ? 'bg-[#F9D8E4]/75 text-[#5D1B35] ring-1 ring-[#7B2547]/20 hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                        : 'bg-[#FAF2EE] text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8 hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                    }`}
+                  >
+                    {hasFullText && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[#D94E3B]"
+                      />
+                    )}
+                    <span>{piece.title}</span>
+                  </button>
+                </li>
+              );
+            })}
             {remainingCount > 0 && (
-              <li className="font-mono-index rounded-full bg-[#FFFCF8] px-3 py-1.5 text-[11px] text-[#524B47] ring-1 ring-[#1E1C1A]/10">
-                +{remainingCount} more
+              <li>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openInReader(entry.id);
+                  }}
+                  className="font-mono-index cursor-pointer rounded-full bg-[#FFFCF8] px-3 py-1.5 text-[11px] text-[#524B47] ring-1 ring-[#1E1C1A]/10 transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+                >
+                  +{remainingCount} more
+                </button>
               </li>
             )}
           </ul>
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1C1A]/8 pt-4">
-          <span className="text-xs text-[#524B47]">Full text lives in Notion.</span>
+          <span className="text-xs text-[#524B47]">
+            {publishedCount > 0
+              ? `${publishedCount} full text in gallery · click any title`
+              : 'Click any title to open its page'}
+          </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => openInReader(entry.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                openInReader(entry.id);
+              }}
               className="font-mono-index cursor-pointer rounded-full px-3 py-1 text-[10px] font-medium text-[#524B47] uppercase transition-colors hover:bg-[#FAF2EE] hover:text-[#1E1C1A]"
             >
               Index
@@ -250,6 +397,7 @@ export function SidequestsView({
               href={WRITINGS_ARCHIVE_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1 rounded-full bg-[#1E1C1A] px-3.5 py-1.5 text-[11px] font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
             >
               <span>Notion</span>
@@ -270,6 +418,162 @@ export function SidequestsView({
       scrollContainerRef={scrollRef}
     >
       <div className="mx-auto max-w-[1260px] overflow-x-clip px-5 pt-22 pb-28 sm:px-8 sm:pt-26">
+        {/* ================================================================ */}
+        {/* DEDICATED FULL-PAGE POEM / PIECE VIEW                            */}
+        {/* ================================================================ */}
+        {activePoem ? (
+          <article
+            key={`poem-${activePoem.collectionId}-${activePoem.slug}`}
+            aria-label={activePoem.title}
+            className="animate-card-settle mx-auto max-w-2xl"
+          >
+            {/* Top Navigation Bar */}
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={closePoemPage}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#1E1C1A] shadow-[0_8px_22px_-16px_rgba(30,28,26,0.2)] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>All Writings &amp; Sidequests</span>
+              </button>
+
+              <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3.5 py-1.5 text-[10px] font-medium tabular-nums text-[#524B47] uppercase">
+                {String(activePoem.indexInCollection + 1).padStart(2, '0')} /{' '}
+                {String(activePoem.totalInCollection).padStart(2, '0')} ·{' '}
+                {activePoem.collectionTitle}
+              </span>
+            </div>
+
+            {/* Chapbook Page Sheet */}
+            <div className="overflow-hidden rounded-[36px] border border-[#1E1C1A]/10 bg-[#FFFFFF] px-7 py-10 shadow-[0_28px_72px_-32px_rgba(30,28,26,0.16)] sm:px-14 sm:py-14">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#F9D8E4] px-3.5 py-1 text-[10px] font-medium tracking-[0.08em] text-[#7B2547] uppercase">
+                  <Feather className="h-3 w-3" aria-hidden="true" />
+                  <span>{activePoem.collectionTitle}</span>
+                </span>
+
+                <a
+                  href={WRITINGS_ARCHIVE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFCF8] px-3.5 py-1 text-[11px] font-medium text-[#524B47] transition-colors hover:border-[#1E1C1A] hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+                >
+                  <span>Notion Archive</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-6">
+                <h1 className="font-serif text-5xl leading-[1.04] tracking-[-0.015em] text-[#1E1C1A] sm:text-[3.5rem]">
+                  {activePoem.title}
+                </h1>
+                <SquiggleAccent variant="loop" className="-mt-1 -ml-1 h-7 w-28" />
+              </div>
+
+              <div className="mt-8 border-t border-[#1E1C1A]/8 pt-8">
+                {activePoem.stanzas && activePoem.stanzas.length > 0 ? (
+                  <div className="space-y-7 font-serif text-[22px] leading-[1.65] tracking-[0.005em] text-[#1E1C1A] sm:text-[24px]">
+                    {activePoem.stanzas.map((stanza, sIdx) => (
+                      <p key={sIdx} className="m-0">
+                        {stanza.map((line, lIdx) => (
+                          <span key={lIdx} className="block">
+                            {line}
+                          </span>
+                        ))}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-[24px] bg-[#FAF2EE] px-6 py-8 text-center sm:px-8">
+                    <p className="font-serif text-2xl text-[#1E1C1A]">
+                      Archived in Notion
+                    </p>
+                    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#524B47]">
+                      The full text for <span className="font-medium text-[#1E1C1A]">{activePoem.title}</span> currently lives in Faye&apos;s Notion writings archive.
+                    </p>
+                    <a
+                      href={WRITINGS_ARCHIVE_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFCF8] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                    >
+                      <span>Read full archive on Notion</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {/* Piece Colophon & Collection Stepping */}
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E1C1A]/8 pt-6">
+                <button
+                  type="button"
+                  onClick={() => stepPoem(-1)}
+                  disabled={activePoemCollectionPieces.length <= 1}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFCF8] px-4 py-2 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8] disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Previous piece</span>
+                </button>
+
+                <span className="font-mono-index text-[10px] text-[#524B47] uppercase">
+                  ← / → step · Esc back
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => stepPoem(1)}
+                  disabled={activePoemCollectionPieces.length <= 1}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B] disabled:opacity-40"
+                >
+                  <span>Next piece</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Sibling Pieces Quick Index inside This Collection */}
+            <nav
+              aria-label={`More pieces in ${activePoem.collectionTitle}`}
+              className="mt-8 rounded-[28px] border border-[#1E1C1A]/8 bg-[#FFFFFF]/80 px-6 py-5"
+            >
+              <p className="font-mono-index text-[10px] font-medium tracking-[0.08em] text-[#524B47] uppercase">
+                In {activePoem.collectionTitle}
+              </p>
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                {activePoemCollectionPieces.map((piece) => {
+                  const isCurrent = piece.slug === activePoem.slug;
+                  const hasFullText = Boolean(piece.stanzas?.length);
+                  return (
+                    <button
+                      key={piece.slug}
+                      type="button"
+                      onClick={() => openPoemPage(piece.collectionId, piece.slug)}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        isCurrent
+                          ? 'bg-[#1E1C1A] text-[#FFFCF8]'
+                          : hasFullText
+                            ? 'bg-[#F9D8E4]/75 text-[#5D1B35] hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                            : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                      }`}
+                    >
+                      {hasFullText && !isCurrent && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#D94E3B]"
+                        />
+                      )}
+                      <span>{piece.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          </article>
+        ) : (
+        <>
         {/* Calm Editorial Header */}
         <header className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -412,7 +716,7 @@ export function SidequestsView({
                       Four Collections
                     </h2>
                     <p className="mt-1 text-sm text-[#524B47]">
-                      Titles indexed below — full text lives in Notion.
+                      Every title opens its own dedicated page — full archive also lives in Notion.
                     </p>
                   </div>
 
@@ -616,21 +920,37 @@ export function SidequestsView({
                     {activeEntry.title}
                   </h2>
                   <p className="mt-2.5 text-sm text-[#524B47]">
-                    Prose &amp; poetry titles indexed below. Full text lives in Notion.
+                    Select any piece below to open its dedicated page.
                   </p>
 
                   <ul
-                    aria-label={`All titles in ${activeEntry.title}`}
+                    aria-label={`All pieces in ${activeEntry.title}`}
                     className="mt-8 flex flex-wrap gap-2.5 border-t border-[#1E1C1A]/8 pt-7"
                   >
-                    {(activeEntry.titles ?? []).map((pieceTitle) => (
-                      <li
-                        key={pieceTitle}
-                        className="rounded-full bg-[#FAF2EE] px-4 py-2 text-sm font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/6"
-                      >
-                        {pieceTitle}
-                      </li>
-                    ))}
+                    {getCollectionPieces(activeEntry).map((piece) => {
+                      const hasFullText = Boolean(piece.stanzas?.length);
+                      return (
+                        <li key={piece.slug}>
+                          <button
+                            type="button"
+                            onClick={() => openPoemPage(piece.collectionId, piece.slug)}
+                            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all hover:-translate-y-0.5 ${
+                              hasFullText
+                                ? 'bg-[#F9D8E4]/75 text-[#5D1B35] ring-1 ring-[#7B2547]/20 hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                                : 'bg-[#FAF2EE] text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8 hover:bg-[#1E1C1A] hover:text-[#FFFCF8]'
+                            }`}
+                          >
+                            {hasFullText && (
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full bg-[#D94E3B]"
+                              />
+                            )}
+                            <span>{piece.title}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : (
@@ -741,6 +1061,8 @@ export function SidequestsView({
               </div>
             </div>
           </article>
+        )}
+        </>
         )}
       </div>
     </FullPageShell>
