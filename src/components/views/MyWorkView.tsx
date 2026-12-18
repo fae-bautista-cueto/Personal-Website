@@ -1,248 +1,578 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { WORK_CASE_STUDIES, WORK_TAGS, type WorkTag } from '../../data/exhibitionData';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Columns3,
+  Eye,
+  Layers,
+  Sparkles,
+} from 'lucide-react';
+import {
+  WORK_CASE_STUDIES,
+  WORK_LENSES,
+  WORK_TAGS,
+  type SectionId,
+  type WorkArtifactItem,
+  type WorkCaseStudy,
+  type WorkTag,
+  type WorkViewLens,
+} from '../../data/exhibitionData';
+import { prefersReducedMotion } from '../../three/webglUtils';
 import { ExhibitImage } from '../ExhibitImage';
+import { FullPageShell } from '../FullPageShell';
+import { SquiggleAccent } from '../SquiggleAccent';
+import {
+  ArtifactLightbox,
+  CaseStudyFullPageStage,
+  CompareSheetModal,
+} from './MyWorkModals';
 
 interface MyWorkViewProps {
   onBackToRoom: () => void;
+  onSwitchSection: (sectionId: SectionId) => void;
   isExiting: boolean;
 }
 
-export function MyWorkView({ onBackToRoom, isExiting }: MyWorkViewProps) {
+const MAX_COMPARE = 3;
+
+const BAND_PASTELS = [
+  {
+    matBg: 'bg-[#CDE8F5]/75',
+    pillBg: 'bg-[#CDE8F5]',
+    pillInk: 'text-[#174E6B]',
+    dot: 'bg-[#174E6B]',
+  },
+  {
+    matBg: 'bg-[#F9D8E4]/75',
+    pillBg: 'bg-[#F9D8E4]',
+    pillInk: 'text-[#7B2547]',
+    dot: 'bg-[#7B2547]',
+  },
+  {
+    matBg: 'bg-[#F7F6B8]/75',
+    pillBg: 'bg-[#F7F6B8]',
+    pillInk: 'text-[#5E5806]',
+    dot: 'bg-[#5E5806]',
+  },
+  {
+    matBg: 'bg-[#F7DDD0]/80',
+    pillBg: 'bg-[#F7DDD0]',
+    pillInk: 'text-[#8C3820]',
+    dot: 'bg-[#D94E3B]',
+  },
+  {
+    matBg: 'bg-[#E5DCF7]/80',
+    pillBg: 'bg-[#E5DCF7]',
+    pillInk: 'text-[#4A337D]',
+    dot: 'bg-[#4A337D]',
+  },
+] as const;
+
+export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkViewProps) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeTag, setActiveTag] = useState<WorkTag>('All');
-  const [selectedId, setSelectedId] = useState<string>(WORK_CASE_STUDIES[0].id);
+  const [activeLens, setActiveLens] = useState<WorkViewLens>('Proof');
+  const [stageStudyId, setStageStudyId] = useState<string | null>(null);
 
-  const filtered =
-    activeTag === 'All'
+  const [lightboxArtifact, setLightboxArtifact] = useState<WorkArtifactItem | null>(null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const filtered = useMemo(() => {
+    return activeTag === 'All'
       ? WORK_CASE_STUDIES
-      : WORK_CASE_STUDIES.filter((item) => item.tags.includes(activeTag));
+      : WORK_CASE_STUDIES.filter((study) => study.tags.includes(activeTag));
+  }, [activeTag]);
 
-  const currentIdx = Math.max(
-    0,
-    filtered.findIndex((item) => item.id === selectedId),
+  const stageIdx = useMemo(
+    () => (stageStudyId ? filtered.findIndex((item) => item.id === stageStudyId) : -1),
+    [filtered, stageStudyId],
   );
-  const currentStudy = filtered[currentIdx] ?? filtered[0] ?? WORK_CASE_STUDIES[0];
+  const activeStageStudy: WorkCaseStudy | null = stageIdx >= 0 ? filtered[stageIdx] : null;
 
-  const handleTagChange = (tag: WorkTag) => {
-    setActiveTag(tag);
-    const nextList =
-      tag === 'All'
-        ? WORK_CASE_STUDIES
-        : WORK_CASE_STUDIES.filter((item) => item.tags.includes(tag));
-    if (nextList.length > 0 && !nextList.some((item) => item.id === selectedId)) {
-      setSelectedId(nextList[0].id);
-    }
+  const comparedStudies = useMemo(
+    () =>
+      compareIds
+        .map((id) => WORK_CASE_STUDIES.find((s) => s.id === id))
+        .filter((s): s is WorkCaseStudy => Boolean(s)),
+    [compareIds],
+  );
+
+  const scrollTop = useCallback(() => {
+    scrollRef.current?.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, []);
+
+  const openStudyStage = useCallback(
+    (id: string) => {
+      setStageStudyId(id);
+      scrollTop();
+    },
+    [scrollTop],
+  );
+
+  const stepStudy = useCallback(
+    (delta: -1 | 1) => {
+      if (stageIdx < 0 || filtered.length <= 1) return;
+      const next = (stageIdx + delta + filtered.length) % filtered.length;
+      setStageStudyId(filtered[next].id);
+      setLightboxArtifact(null);
+      scrollTop();
+    },
+    [stageIdx, filtered, scrollTop],
+  );
+
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) {
+        const next = prev.filter((item) => item !== id);
+        if (next.length === 0) setCompareOpen(false);
+        return next;
+      }
+      if (prev.length >= MAX_COMPARE) return prev;
+      return [...prev, id];
+    });
   };
 
-  const stepStudy = (delta: -1 | 1) => {
-    if (filtered.length <= 1) return;
-    const next = (currentIdx + delta + filtered.length) % filtered.length;
-    setSelectedId(filtered[next].id);
-  };
+  // Keyboard navigation: Esc unwinds layers cleanly; Left/Right steps case studies in Stage
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (lightboxArtifact) {
+          e.stopImmediatePropagation();
+          setLightboxArtifact(null);
+          return;
+        }
+        if (compareOpen) {
+          e.stopImmediatePropagation();
+          setCompareOpen(false);
+          return;
+        }
+        if (stageStudyId) {
+          e.stopImmediatePropagation();
+          setStageStudyId(null);
+          return;
+        }
+        return;
+      }
+
+      if (!stageStudyId || compareOpen || lightboxArtifact) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepStudy(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepStudy(-1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [lightboxArtifact, compareOpen, stageStudyId, stepStudy]);
+
+  const currentLensMeta = WORK_LENSES.find((l) => l.id === activeLens) ?? WORK_LENSES[0];
 
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-label="My Work — Curated Split Exhibition Stage"
-      onClick={onBackToRoom}
-      className={`fixed inset-x-0 top-14 bottom-0 z-30 flex items-stretch justify-center bg-[#292824]/28 p-3 transition-opacity duration-200 sm:p-5 lg:p-7 ${
-        isExiting ? 'opacity-0' : 'opacity-100'
-      }`}
+    <FullPageShell
+      sectionId="my-work"
+      isExiting={isExiting}
+      onBackToRoom={onBackToRoom}
+      onSwitchSection={onSwitchSection}
+      scrollContainerRef={scrollRef}
     >
-      {/* Split Exhibition Stage Container */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[1320px] flex-col gap-3 lg:flex-row lg:gap-4"
-      >
-        {/* LEFT PANE: Compact Case-Study Selector & Filter Rail */}
-        <aside
-          className={`flex shrink-0 flex-col border border-[#292824]/16 bg-[#F6F1E8] shadow-[0_20px_54px_-24px_rgba(41,40,36,0.3)] transition-all duration-200 lg:w-[330px] xl:w-[360px] ${
-            isExiting ? '-translate-x-4 opacity-0' : 'animate-facet-split-left'
-          }`}
-        >
-          {/* Rail Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCE] px-5 py-3.5">
-            <button
-              type="button"
-              onClick={onBackToRoom}
-              className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#292824] transition-colors hover:text-[#B66D4C] whitespace-nowrap shrink-0"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Room</span>
-            </button>
-            <span className="museum-caption text-[#B66D4C]">02 · My Work</span>
-          </div>
+      <div className="mx-auto max-w-[1280px] overflow-x-clip px-4 pt-24 pb-28 sm:px-8 sm:pt-28">
+        {activeStageStudy ? (
+          /* FULL-PAGE CASE-STUDY STAGE */
+          <CaseStudyFullPageStage
+            study={activeStageStudy}
+            index={stageIdx}
+            total={filtered.length}
+            isCompared={compareIds.includes(activeStageStudy.id)}
+            canAddCompare={compareIds.length < MAX_COMPARE}
+            onToggleCompare={toggleCompare}
+            onStep={stepStudy}
+            onInspectArtifact={(artifact) => setLightboxArtifact(artifact)}
+            onBackToContactSheet={() => {
+              setStageStudyId(null);
+              scrollTop();
+            }}
+          />
+        ) : (
+          /* BOLD EDITORIAL-ZINE CASE-STUDY BANDS */
+          <>
+            <header className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-index rounded-full bg-[#CDE8F5] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#174E6B] uppercase">
+                    [ 02 · selected work ]
+                  </span>
+                  <span className="font-mono-index rounded-full bg-[#F7F6B8] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#5E5806] uppercase">
+                    {filtered.length} {filtered.length === 1 ? 'case study' : 'case studies'}
+                  </span>
+                </div>
+                <div className="relative mt-3.5 inline-block">
+                  <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl lg:text-[4.1rem]">
+                    Proof, Systems &amp;{' '}
+                    <em className="italic text-[#A63324]">Real-World Outcomes</em>
+                  </h1>
+                  <SquiggleAccent
+                    variant="underline"
+                    className="mt-1 h-4 w-44 sm:w-52"
+                  />
+                </div>
+              </div>
 
-          {/* Compact Filter Tabs */}
-          <div className="border-b border-[#E6DCCE] px-4 py-3">
-            <div
-              className="flex flex-wrap gap-1"
-              role="tablist"
-              aria-label="Filter case studies by discipline"
-            >
-              {WORK_TAGS.map((tag) => {
-                const selected = tag === activeTag;
-                return (
+              <button
+                type="button"
+                onClick={onBackToRoom}
+                className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8] md:self-auto"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Back to Room</span>
+              </button>
+            </header>
+
+            {/* Sticky Curved Filter + Lens + Compare Strip */}
+            <div className="sticky top-[64px] z-30 mb-10 rounded-[30px] border border-[#1E1C1A]/10 bg-[#FFFCF8]/94 p-3.5 shadow-[0_18px_46px_-24px_rgba(30,28,26,0.16)] backdrop-blur-md sm:top-[70px] sm:p-4">
+              <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                {/* Discipline Filter Pills */}
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="tablist"
+                  aria-label="Filter engagements by discipline"
+                >
+                  {WORK_TAGS.map((tag) => {
+                    const selected = tag === activeTag;
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setActiveTag(tag)}
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                          selected
+                            ? 'bg-[#1E1C1A] text-[#FFFDFB] shadow-[0_10px_22px_-12px_rgba(30,28,26,0.5)]'
+                            : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* View Lens Switcher + Compare Button */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-start xl:justify-end">
+                  <div
+                    className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#FAF2EE] p-1"
+                    role="radiogroup"
+                    aria-label="Choose view lens"
+                  >
+                    {WORK_LENSES.map((lens) => {
+                      const isCurrent = lens.id === activeLens;
+                      return (
+                        <button
+                          key={lens.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isCurrent}
+                          title={lens.hint}
+                          onClick={() => setActiveLens(lens.id)}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                            isCurrent
+                              ? 'bg-[#DF6B4A] text-[#FFFDFB] shadow-[0_8px_18px_-10px_rgba(223,107,74,0.75)]'
+                              : 'text-[#524B47] hover:text-[#1E1C1A]'
+                          }`}
+                        >
+                          {lens.id === 'Proof' && <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                          {lens.id === 'Systems' && (
+                            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {lens.id === 'Impact' && (
+                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{lens.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <button
-                    key={tag}
                     type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => handleTagChange(tag)}
-                    className={`cursor-pointer px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      selected
-                        ? 'bg-[#292824] text-[#FFFCF6]'
-                        : 'text-[#292824]/70 hover:bg-[#FFFCF6] hover:text-[#292824]'
+                    disabled={compareIds.length === 0}
+                    onClick={() => setCompareOpen(true)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+                      compareIds.length >= 2
+                        ? 'bg-[#1E1C1A] text-[#FFFDFB] hover:bg-[#DF6B4A]'
+                        : 'bg-[#F0EAFC] text-[#543E8E] hover:bg-[#E5F4FD] hover:text-[#1C5A85]'
                     }`}
                   >
-                    {tag}
+                    <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Compare ({compareIds.length}/{MAX_COMPARE})
+                    </span>
                   </button>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E1C1A]/6 pt-2 text-[11px] text-[#524B47]">
+                <span>
+                  Lens:{' '}
+                  <strong className="font-mono-index font-bold text-[#1E1C1A]">
+                    {currentLensMeta.label.toUpperCase()}
+                  </strong>{' '}
+                  — {currentLensMeta.hint}
+                </span>
+                <span className="font-mono-index hidden text-[10px] tracking-wider uppercase sm:inline">
+                  Click any band to open full dossier ↗
+                </span>
+              </div>
+            </div>
+
+            {/* Spacious Editorial Case-Study Bands (Zero Horizontal Carousels) */}
+            <div key={`${activeTag}-${activeLens}`} className="space-y-8">
+              {filtered.map((study, idx) => {
+                const isCompared = compareIds.includes(study.id);
+                const compareDisabled = !isCompared && compareIds.length >= MAX_COMPARE;
+                const palette = BAND_PASTELS[idx % BAND_PASTELS.length];
+                const reverseMedia = idx % 2 === 1;
+
+                return (
+                  <article
+                    key={study.id}
+                    style={{ animationDelay: `${idx * 55}ms` }}
+                    className="animate-card-settle group relative overflow-hidden rounded-[36px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_68px_-28px_rgba(30,28,26,0.2)] sm:p-8 lg:p-9"
+                  >
+                    <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+                      {/* Pastel Cutout Mat + Crisp White Un-Tinted Visual Frame + Scattered Artifact Slips */}
+                      <div
+                        className={`lg:col-span-6 ${reverseMedia ? 'lg:order-2' : 'lg:order-1'}`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openStudyStage(study.id)}
+                          className="relative block w-full cursor-pointer text-left focus:outline-none"
+                        >
+                          {/* Intentional Pastel Backing Card */}
+                          <div
+                            className={`rounded-[30px] p-3.5 sm:p-4 ${palette.matBg}`}
+                          >
+                            {/* Crisp White Un-tinted Cutout Frame */}
+                            <div className="overflow-hidden rounded-[22px] bg-[#FFFFFF] p-2 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.2)] ring-1 ring-[#1E1C1A]/8">
+                              <div className="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
+                                <ExhibitImage
+                                  src={study.image}
+                                  alt={study.imageAlt}
+                                  title={study.client}
+                                  caption={study.accession}
+                                  subtitle={study.role}
+                                  badge={`${study.artifactsGallery.length} Artifacts`}
+                                  variant="artifact"
+                                  className="transition-transform duration-500 group-hover:scale-[1.03]"
+                                />
+                              </div>
+                            </div>
+
+                            {/* Scattered Artifact Micro-Previews Strip */}
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {study.artifactsGallery.slice(0, 2).map((art, aIdx) => (
+                                  <span
+                                    key={art.id}
+                                    className="font-mono-index inline-flex items-center gap-1 rounded-full bg-[#FFFFFF]/92 px-2.5 py-0.5 text-[10px] font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8"
+                                  >
+                                    <span className="text-[#524B47]">0{aIdx + 1}</span>
+                                    <span className="max-w-[140px] truncate">{art.type}</span>
+                                  </span>
+                                ))}
+                              </div>
+                              <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A]/80">
+                                [ {study.accession} · {study.year} ]
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+
+                      {/* Editorial Copy, Role Micro-Tags, Active Lens Details & Clear ↗ Trigger */}
+                      <div
+                        className={`flex flex-col justify-between lg:col-span-6 ${
+                          reverseMedia ? 'lg:order-1' : 'lg:order-2'
+                        }`}
+                      >
+                        <div>
+                          {/* Role / Discipline Eyebrow + Compare Chip */}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`font-mono-index rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase ${palette.pillBg} ${palette.pillInk}`}
+                              >
+                                {study.client}
+                              </span>
+                              <span className="font-mono-index text-[11px] font-bold text-[#524B47]">
+                                {study.role}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => toggleCompare(study.id)}
+                              disabled={compareDisabled}
+                              aria-pressed={isCompared}
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                                isCompared
+                                  ? 'bg-[#1E1C1A] text-[#FFFDFB]'
+                                  : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+                              }`}
+                            >
+                              {isCompared ? (
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                              ) : (
+                                <Columns3 className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              <span>{isCompared ? 'Compared' : 'Compare'}</span>
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => openStudyStage(study.id)}
+                            className="mt-4 block w-full cursor-pointer text-left focus:outline-none"
+                          >
+                            <h2 className="font-serif text-3xl leading-[1.1] text-[#1E1C1A] transition-colors group-hover:text-[#9A3B20] sm:text-[2.15rem]">
+                              {study.title}
+                            </h2>
+                          </button>
+
+                          {/* Dynamic Lens Content */}
+                          {activeLens === 'Proof' && (
+                            <p className="mt-3.5 text-sm leading-[1.8] text-[#524B47]">
+                              {study.scope}
+                            </p>
+                          )}
+
+                          {activeLens === 'Systems' && (
+                            <div className="mt-4 space-y-3">
+                              <div className="space-y-1.5">
+                                {study.workflows.slice(0, 3).map((wf, wfIdx) => (
+                                  <p
+                                    key={wf}
+                                    className="flex items-center gap-2.5 rounded-[16px] bg-[#FAF2EE] px-3.5 py-2 text-xs font-medium text-[#1E1C1A]"
+                                  >
+                                    <span className="font-mono-index text-[10px] font-bold text-[#9A3B20]">
+                                      0{wfIdx + 1}
+                                    </span>
+                                    <span>{wf}</span>
+                                  </p>
+                                ))}
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {study.tools.slice(0, 5).map((tool) => (
+                                  <span
+                                    key={tool}
+                                    className="font-mono-index rounded-full bg-[#F0EAFC] px-2.5 py-0.5 text-[10px] font-bold text-[#543E8E]"
+                                  >
+                                    {tool}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {activeLens === 'Impact' && (
+                            <div className="mt-4 space-y-3">
+                              <p className="rounded-[20px] bg-[#FAF2EE] px-4 py-3 text-sm leading-relaxed font-medium text-[#1E1C1A]">
+                                {study.impactSummary}
+                              </p>
+                              <ul className="space-y-1.5 text-xs leading-relaxed text-[#524B47]">
+                                {study.impactHighlights.slice(0, 2).map((hl) => (
+                                  <li key={hl} className="flex items-start gap-2">
+                                    <span
+                                      aria-hidden="true"
+                                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#DF6B4A]"
+                                    />
+                                    <span>{hl}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Discipline Tags */}
+                          <div className="mt-5 flex flex-wrap gap-1.5">
+                            {study.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-full bg-[#FAF2EE] px-3 py-1 text-[11px] font-medium text-[#524B47]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Clear ↗ Action Trigger Row */}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1C1A]/8 pt-5">
+                          <span className="font-mono-index text-[10px] font-bold tracking-wider text-[#524B47] uppercase">
+                            {study.artifactsGallery.length} Proof Frames · {study.tools.length}{' '}
+                            Tools
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openStudyStage(study.id)}
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFDFB] shadow-[0_14px_28px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#DF6B4A]"
+                          >
+                            <span>Open Case Study</span>
+                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
                 );
               })}
             </div>
-          </div>
-
-          {/* Selector List (Horizontal compact rail on mobile, vertical catalog on desktop) */}
-          <div className="drawer-scroll flex gap-2 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:p-4">
-            {filtered.map((study) => {
-              const active = study.id === currentStudy.id;
-              return (
-                <button
-                  key={study.id}
-                  type="button"
-                  onClick={() => setSelectedId(study.id)}
-                  className={`flex min-w-[220px] cursor-pointer flex-col border p-3.5 text-left transition-colors lg:min-w-0 lg:w-full ${
-                    active
-                      ? 'border-[#292824] bg-[#292824] text-[#FFFCF6]'
-                      : 'border-[#E6DCCE] bg-[#FFFCF6] text-[#292824] hover:border-[#B66D4C]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span
-                      className={`font-medium tabular-nums ${
-                        active ? 'text-[#D99573]' : 'text-[#B66D4C]'
-                      }`}
-                    >
-                      {study.accession}
-                    </span>
-                    <span className={active ? 'text-[#FFFCF6]/65' : 'text-[#85866D]'}>
-                      {study.year}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-serif text-base leading-snug">{study.title}</p>
-                  <p
-                    className={`mt-1 text-[11px] ${
-                      active ? 'text-[#FFFCF6]/70' : 'text-[#292824]/60'
-                    }`}
-                  >
-                    {study.client}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-
-        {/* RIGHT PANE: Wide Editorial Case-Study Exhibition Canvas */}
-        <section
-          aria-label={currentStudy.title}
-          className={`flex min-h-0 flex-1 flex-col overflow-hidden border border-[#292824]/16 bg-[#FFFCF6] shadow-[0_28px_72px_-26px_rgba(41,40,36,0.34)] transition-all duration-200 ${
-            isExiting ? 'translate-x-4 opacity-0' : 'animate-facet-split-right'
-          }`}
-        >
-          <div className="drawer-scroll flex-1 overflow-y-auto p-6 sm:p-9 lg:p-10">
-            {/* Curatorial Heading */}
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E6DCCE] pb-5">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#85866D]">
-                  <span className="museum-caption text-[#B66D4C]">{currentStudy.accession}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{currentStudy.client}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{currentStudy.year}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{currentStudy.tags.join(' / ')}</span>
-                </div>
-                <h2 className="mt-2 font-serif text-3xl leading-tight text-[#292824] sm:text-4xl">
-                  {currentStudy.title}
-                </h2>
-              </div>
-              <p className="text-xs font-medium text-[#292824]/65">{currentStudy.role}</p>
-            </div>
-
-            {/* Wide Framed Visual Artifact */}
-            <div className="mt-7 overflow-hidden border border-[#E6DCCE] bg-[#EAE0D0]">
-              <div className="aspect-[16/9] max-h-[340px] w-full overflow-hidden">
-                <ExhibitImage
-                  src={currentStudy.image}
-                  alt={currentStudy.imageAlt}
-                  title={currentStudy.title}
-                  caption={currentStudy.accession}
-                />
-              </div>
-            </div>
-
-            {/* Structured Problem / System / Outcome Tri-Column Architecture */}
-            <div className="mt-8 grid grid-cols-1 gap-6 border-y border-[#E6DCCE] py-7 md:grid-cols-3 md:gap-8">
-              <div>
-                <p className="museum-caption text-[#85866D]">01. Problem</p>
-                <p className="mt-3 text-sm leading-[1.78] text-[#292824]/82">
-                  {currentStudy.problem}
-                </p>
-              </div>
-
-              <div className="border-t border-[#E6DCCE] pt-5 md:border-t-0 md:border-l md:pt-0 md:pl-7">
-                <p className="museum-caption text-[#B66D4C]">02. System</p>
-                <p className="mt-3 text-sm leading-[1.78] text-[#292824]/88">
-                  {currentStudy.system}
-                </p>
-              </div>
-
-              <div className="border-t border-[#E6DCCE] pt-5 md:border-t-0 md:border-l md:pt-0 md:pl-7">
-                <p className="museum-caption text-[#292824]">03. Outcome</p>
-                <p className="mt-3 text-sm leading-[1.78] text-[#292824]">
-                  {currentStudy.outcome}
-                </p>
-              </div>
-            </div>
-
-            {/* Artifacts Delivered */}
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm">
-              <span className="museum-caption text-[#85866D]">Deliverables</span>
-              <span className="text-[#292824]/85">{currentStudy.artifacts.join('  ·  ')}</span>
-            </div>
-          </div>
-
-          {/* Prev / Next Exhibit Stepping Footer */}
-          <div className="flex items-center justify-between gap-4 border-t border-[#E6DCCE] bg-[#F6F1E8] px-6 py-3.5 sm:px-9">
-            <span className="text-xs font-medium tabular-nums text-[#85866D]">
-              Exhibit 0{currentIdx + 1} / 0{filtered.length}
-            </span>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => stepStudy(-1)}
-                disabled={filtered.length <= 1}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-[#292824]/20 bg-[#FFFCF6] px-3.5 py-2 text-xs font-medium text-[#292824] transition-colors hover:border-[#292824] hover:bg-[#292824] hover:text-[#FFFCF6] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Previous</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => stepStudy(1)}
-                disabled={filtered.length <= 1}
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-[#292824] px-3.5 py-2 text-xs font-medium text-[#FFFCF6] transition-colors hover:bg-[#B66D4C] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
-              >
-                <span>Next Study</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </section>
+          </>
+        )}
       </div>
-    </div>
+
+      {/* Click-to-Zoom Artifact Lightbox */}
+      {lightboxArtifact && activeStageStudy && (
+        <ArtifactLightbox
+          artifact={lightboxArtifact}
+          study={activeStageStudy}
+          onClose={() => setLightboxArtifact(null)}
+        />
+      )}
+
+      {/* Side-by-Side Comparison Sheet (up to 3 engagements) */}
+      {compareOpen && comparedStudies.length > 0 && (
+        <CompareSheetModal
+          studies={comparedStudies}
+          onRemove={toggleCompare}
+          onClearAll={() => {
+            setCompareIds([]);
+            setCompareOpen(false);
+          }}
+          onOpenStudyStage={openStudyStage}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
+    </FullPageShell>
   );
 }

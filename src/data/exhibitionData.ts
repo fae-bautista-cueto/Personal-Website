@@ -20,6 +20,20 @@ export interface RoomExhibitMeta {
 export const PORTRAIT_IMAGE =
   '/src/assets/images/faye_editorial_portrait_1797591157460.jpg';
 
+export const CV_PORTRAIT_STORAGE_KEY = 'faye_experience_cv_portrait';
+
+export function getActivePortraitImage(): string {
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = window.localStorage.getItem(CV_PORTRAIT_STORAGE_KEY);
+      if (saved) return saved;
+    } catch {
+      // Fall back to bundled portrait asset
+    }
+  }
+  return PORTRAIT_IMAGE;
+}
+
 export const ROOM_ESTABLISHING_CAMERA: CameraPreset = {
   position: [0, 3.85, 9.65],
   target: [0, 1.05, -0.35],
@@ -99,142 +113,405 @@ export const ROOM_EXHIBITS: RoomExhibitMeta[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// 1. ABOUT ME (CV-Style Dossier)
+// 1. ABOUT ME (Flagship Animated Editorial CV Page)
+// Swap any `image` path below with final high-res scans or role artifacts —
+// zero layout edits required.
 // ---------------------------------------------------------------------------
 
 export interface ExperienceItem {
+  id: string;
   period: string;
   role: string;
   organization: string;
   location: string;
+  focusTag: string;
+  summary: string;
   highlights: string[];
+  expandedDetails?: string[];
+  tools?: string[];
+  /** Optional artifact/workplace image URL; falls back cleanly to an editorial artifact plate */
+  image?: string;
+  imageAlt: string;
+  artifactCaption: string;
 }
 
 export interface EducationItem {
+  id: string;
   period: string;
   program: string;
   institution: string;
   honors: string;
   focus: string;
+  note?: string;
 }
 
-export interface SkillGroup {
+export interface CertificationItem {
+  id: string;
+  year: string;
+  title: string;
+  issuer: string;
+  issuerGroup: 'AI & Data' | 'Operations & PM' | 'Marketing & CRM' | 'Policy & Readiness';
+  credentialCode: string;
+  summary: string;
+  /** Optional real certificate image/screenshot URL; falls back cleanly to a bespoke archival plate */
+  image?: string;
+  imageAlt: string;
+}
+
+export interface ToolProficiencyGroup {
   category: string;
   items: string[];
 }
 
-export interface CertificationItem {
-  year: string;
-  title: string;
-  issuer: string;
-}
+export const CERT_ISSUER_GROUPS = [
+  'All',
+  'AI & Data',
+  'Operations & PM',
+  'Marketing & CRM',
+  'Policy & Readiness',
+] as const;
+
+export type CertIssuerGroupFilter = (typeof CERT_ISSUER_GROUPS)[number];
 
 export const ABOUT_ME_DATA = {
   fullName: 'Faye Bautista',
-  headline: 'Creative Strategist, Content Architect & AI Operations Builder',
-  location: 'Philippines · Working Globally',
+  positioning: 'Startup Operator | Fractional Strategist | Creative Generalist',
+  location: 'Batangas, Philippines · Working Globally (Remote)',
+  availability: 'Available for fractional strategy, AI operations & startup advisory',
   email: 'hello@fayebautista.studio',
+  /** Optional direct PDF URL (e.g. '/Faye-Bautista-CV.pdf'). When empty, Download CV triggers clean print-to-PDF. */
+  cvPdfUrl: '' as string,
   summary:
-    'Multidisciplinary strategist and systems builder operating at the intersection of brand narrative, editorial production, and calm operational architecture. Experienced in translating executive vision into repeatable content engines, documented operating workspaces, and human-in-the-loop AI workflows.',
+    'I operate across the full arc between sharp strategic thinking, editorial storytelling, and calm operational execution. Over the past several years, I have partnered with founders, international tourism teams, nonprofits, and growing digital startups to untangle messy workflows, clarify brand voice, and build human-centered AI and operations systems that teams genuinely enjoy using.',
+  pillars: [
+    {
+      label: 'Think',
+      title: 'Fractional Strategy',
+      detail: 'Positioning, research synthesis, executive clarity, and calm decision framing.',
+    },
+    {
+      label: 'Create',
+      title: 'Narrative & Content',
+      detail: 'Brand messaging, editorial engines, stakeholder comms, and visual packaging.',
+    },
+    {
+      label: 'Build',
+      title: 'Startup & AI Ops',
+      detail: 'SOP playbooks, delivery workspaces, Smartsheet/Notion OS, and AI workflows.',
+    },
+  ],
   experience: [
     {
+      id: 'leansprintr-taotter',
       period: '2024 — Present',
-      role: 'Independent Creative Strategist & Systems Architect',
-      organization: 'Faye Bautista Practice',
-      location: 'Remote / Global',
+      role: 'Startup Operator & Fractional Operations Lead',
+      organization: 'Leansprintr / Taotter Corp.',
+      location: 'Remote · Global',
+      focusTag: 'Operations & AI Systems',
+      summary:
+        'Leading cross-functional operations architecture, workflow standardization, and AI-assisted delivery systems for fast-moving startup initiatives.',
       highlights: [
-        'Partner with design studios, advisory practices, and hospitality concepts on brand positioning monographs, go-to-market narratives, and modular credentials decks.',
-        'Architect Notion and Airtable marketing operations hubs with structured intake, living SOP libraries, and clear editorial QA gates.',
-        'Design practical AI operations toolkits—context vaults, transcript synthesis flows, and prompt libraries—preserving authentic human brand voice.',
+        'Architected end-to-end operating playbooks connecting client onboarding, sprint cadences, and QA checkpoints into one calm source of truth.',
+        'Designed practical AI workflow toolkits and structured context libraries that accelerated research synthesis and client communications without losing human nuance.',
+        'Partnered directly with leadership on resource pacing, delivery bottlenecks, and fractional strategic planning.',
       ],
+      expandedDetails: [
+        'Introduced modular SOP templates that reduced new-teammate ramp time and eliminated repetitive ad-hoc handoffs.',
+        'Built executive reporting snapshots unifying project health, stakeholder updates, and quarterly priorities.',
+      ],
+      tools: ['Notion OS', 'Claude & AI Workflows', 'Smartsheet', 'Process Mapping'],
+      image: '/src/assets/images/archive_systems_architecture_1797591161070.jpg',
+      imageAlt: 'Structured studio desk trays and architectural folios representing Leansprintr operations',
+      artifactCaption: 'Operations Playbook & Sprint Architecture',
     },
     {
-      period: '2022 — 2024',
-      role: 'Marketing Strategy & Content Operations Lead',
-      organization: 'Studio & Growth Partnerships',
-      location: 'Manila / Hybrid',
+      id: 'sprint-milestone',
+      period: '2024',
+      role: 'Operations & Strategic Delivery Consultant',
+      organization: 'Sprint Milestone Ltd.',
+      location: 'Remote · International',
+      focusTag: 'Delivery Architecture',
+      summary:
+        'Structured project delivery workflows, milestone tracking frameworks, and client-facing documentation for international sprint engagements.',
       highlights: [
-        'Built a multi-channel editorial engine turning monthly research theses into consistent newsletters, long-form articles, and partner narratives.',
-        'Consolidated scattered creative briefs and production trackers into one cross-functional operating workspace adopted across strategy, design, and delivery.',
-        'Directed launch campaign messaging, press dossiers, and executive presentations for new product and hospitality initiatives.',
+        'Translated ambiguous project briefs into clear milestone plans, dependency maps, and transparent client checkpoints.',
+        'Standardized status reporting and handoff artifacts so distributed contributors stayed aligned across time zones.',
       ],
+      expandedDetails: [
+        'Audited recurring friction points across sprint cycles and instituted lightweight pre-kickoff readiness gates.',
+      ],
+      tools: ['Milestone Roadmaps', 'Smartsheet', 'SOP Documentation', 'Stakeholder Alignment'],
+      image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
+      imageAlt: 'Architectural glass plates and terracotta geometry representing Sprint Milestone systems',
+      artifactCaption: 'Milestone Delivery & Governance Model',
     },
     {
-      period: '2020 — 2022',
-      role: 'Brand & Digital Content Specialist',
-      organization: 'Creative Communications & Digital Campaigns',
-      location: 'Manila',
+      id: 'bris-avrohom',
+      period: '2023 — 2024',
+      role: 'Digital Operations & Communications Coordinator',
+      organization: 'Bris Avrohom of Fair Lawn',
+      location: 'Remote · New Jersey, USA',
+      focusTag: 'Community & Comms Ops',
+      summary:
+        'Managed community communications, editorial calendars, event coordination workflows, and digital outreach systems.',
       highlights: [
-        'Authored brand voice guidelines, campaign copy, and editorial calendars across web, social, and email touchpoints.',
-        'Conducted audience research interviews and competitive audits to sharpen campaign positioning and offer framing.',
+        'Streamlined recurring event announcements, donor/community newsletters, and calendar workflows into a repeatable weekly rhythm.',
+        'Coordinated cross-channel messaging and visual assets with sensitivity to community heritage and audience clarity.',
       ],
+      expandedDetails: [
+        'Documented repeatable campaign checklists covering pre-event promotion, registration tracking, and post-event follow-ups.',
+      ],
+      tools: ['Editorial Calendars', 'Email Campaigns', 'CRM Hygiene', 'Community Comms'],
+      imageAlt: 'Curated communications dossier plate for Bris Avrohom of Fair Lawn',
+      artifactCaption: 'Community Editorial & Campaign Rhythm',
+    },
+    {
+      id: 'meaningful-travels-greenland',
+      period: '2023',
+      role: 'Brand Narrative & Digital Content Strategist',
+      organization: 'Meaningful Travels Greenland',
+      location: 'Remote · Greenland / Europe',
+      focusTag: 'Brand & Travel Narrative',
+      summary:
+        'Shaped destination storytelling, sustainable travel messaging, and editorial content pipelines for purpose-led Arctic travel experiences.',
+      highlights: [
+        'Crafted resonant narrative positioning that honored Greenlandic culture, conservation ethos, and slow-travel authenticity.',
+        'Built an editorial content bank translating expedition insights into long-form stories, itineraries, and digital campaigns.',
+      ],
+      expandedDetails: [
+        'Created voice guidelines balancing warmth, cultural respect, and practical trip-planning clarity for international travelers.',
+      ],
+      tools: ['Brand Voice', 'Editorial Storytelling', 'Content Calendars', 'Audience Research'],
+      image: '/src/assets/images/archive_brand_campaign_1797591157983.jpg',
+      imageAlt: 'Linen-bound brand monograph representing Meaningful Travels Greenland narrative work',
+      artifactCaption: 'Destination Positioning & Editorial Bank',
+    },
+    {
+      id: 'eight-media-ph',
+      period: '2022 — 2023',
+      role: 'Digital Content Strategist & Account Lead',
+      organization: 'Eight Media Online Solutions PH',
+      location: 'Philippines · Hybrid / Remote',
+      focusTag: 'Digital Agency & Content',
+      summary:
+        'Directed multi-brand content strategy, campaign production, and client communication across diverse SME and digital growth accounts.',
+      highlights: [
+        'Led content calendars, campaign ideation, and copywriting pipelines across social, web, and performance-aligned brand touchpoints.',
+        'Bridged creative teams and client stakeholders with clear briefs, structured feedback loops, and dependable turnaround standards.',
+      ],
+      expandedDetails: [
+        'Developed reusable briefing templates that cut revision cycles and elevated visual-copy alignment across client accounts.',
+      ],
+      tools: ['Campaign Strategy', 'Copywriting', 'Client Accounts', 'HubSpot'],
+      image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
+      imageAlt: 'Editorial proofs and olive linen folder representing Eight Media content pipelines',
+      artifactCaption: 'Multi-Brand Content & Brief System',
+    },
+    {
+      id: 'taotter-csm-comms',
+      period: '2021 — 2023',
+      role: 'Customer Success Manager & Communications Lead',
+      organization: 'Taotter Corp.',
+      location: 'Remote',
+      focusTag: 'Customer Success & Comms',
+      summary:
+        'Owned client onboarding journeys, executive relationship management, and internal/external communication frameworks.',
+      highlights: [
+        'Built proactive onboarding sequences and health check-ins that strengthened long-term client retention and trust.',
+        'Translated customer feedback directly into product/service refinements, help documentation, and clearer positioning.',
+      ],
+      expandedDetails: [
+        'Unified support escalations, client summaries, and renewal prep inside structured CRM playbooks.',
+      ],
+      tools: ['Customer Success', 'Lifecycle Comms', 'HubSpot CRM', 'Knowledge Bases'],
+      imageAlt: 'Customer success journey map plate for Taotter Corp.',
+      artifactCaption: 'Client Lifecycle & Retention Playbook',
+    },
+    {
+      id: 'luxury-leaf-foreign-fork',
+      period: 'Selected Engagements',
+      role: 'Editorial, Content & Operations Partner',
+      organization: 'Luxury Leaf LLC & The Foreign Fork',
+      location: 'Remote · US Brands',
+      focusTag: 'Fractional Brand & Content',
+      summary:
+        'Supported niche consumer and editorial brands with structured content production, publishing operations, and brand-consistent storytelling.',
+      highlights: [
+        'Luxury Leaf LLC: Shaped elevated lifestyle copy, product storytelling, and organized campaign asset tracking for boutique brand launches.',
+        'The Foreign Fork: Supported high-volume culinary publishing workflows, editorial organization, and audience-focused content packaging.',
+      ],
+      expandedDetails: [
+        'Demonstrated range across luxury hospitality/lifestyle tone and warm, high-cadence digital food publishing operations.',
+      ],
+      tools: ['Editorial Ops', 'Brand Copy', 'Publishing Workflows', 'Asset Organization'],
+      imageAlt: 'Editorial folio plate for Luxury Leaf LLC and The Foreign Fork',
+      artifactCaption: 'Boutique Lifestyle & Culinary Publishing',
     },
   ] as ExperienceItem[],
-  education: [
-    {
-      period: 'Ongoing',
-      program: 'Bachelor of Science in Information Technology (Marketing & Systems Track)',
-      institution: 'Mapúa Malayan Digital College (MMDC)',
-      honors: 'Dean’s Lister · Project-Based Digital Scholar',
-      focus: 'Information systems, human-computer interaction, software design, and digital business operations.',
-    },
-  ] as EducationItem[],
-  skills: [
-    {
-      category: 'Strategy (Think)',
-      items: [
-        'Brand Positioning',
-        'Narrative Architecture',
-        'Audience Research',
-        'Go-To-Market Planning',
-        'Executive Presentations',
-      ],
-    },
-    {
-      category: 'Creative (Create)',
-      items: [
-        'Editorial Direction',
-        'Content Engines',
-        'Campaign Copywriting',
-        'Voice Guidelines',
-        'Visual Packaging',
-      ],
-    },
-    {
-      category: 'Systems & AI (Build)',
-      items: [
-        'Process Architecture',
-        'Notion & Airtable OS',
-        'SOP Playbooks',
-        'AI Workflow Design',
-        'Context Vaults & QA',
-      ],
-    },
-  ] as SkillGroup[],
+
   certifications: [
     {
+      id: 'google-ai-professional',
       year: '2025',
-      title: 'Applied AI Workflow & Prompt Systems Architecture',
-      issuer: 'Independent Practitioner Track',
+      title: 'Google AI Professional Certificate',
+      issuer: 'Google',
+      issuerGroup: 'AI & Data',
+      credentialCode: 'G-AI-PRO',
+      summary:
+        'Applied generative AI foundations, responsible workflow design, prompting architecture, and business productivity systems.',
+      imageAlt: 'Google AI Professional Certificate credential plate',
     },
     {
+      id: 'anthropic-claude-fluency',
+      year: '2025',
+      title: 'Claude 101 & AI Fluency',
+      issuer: 'Anthropic',
+      issuerGroup: 'AI & Data',
+      credentialCode: 'ANT-CL101',
+      summary:
+        'Structured prompting, context design, human-in-the-loop collaboration, and ethical AI fluency with Anthropic Claude.',
+      imageAlt: 'Anthropic Claude 101 and AI Fluency certificate plate',
+    },
+    {
+      id: 'databricks-genai',
+      year: '2025',
+      title: 'Generative AI Fundamentals',
+      issuer: 'Databricks',
+      issuerGroup: 'AI & Data',
+      credentialCode: 'DBX-GENAI',
+      summary:
+        'Core LLM mechanics, enterprise generative AI use cases, retrieval concepts, and governance considerations.',
+      imageAlt: 'Databricks Generative AI Fundamentals accreditation plate',
+    },
+    {
+      id: 'smartsheet-university',
       year: '2024',
-      title: 'Notion Systems & Workspace Architecture',
-      issuer: 'Workspace Operations Credential',
+      title: 'Smartsheet Core & Work Management',
+      issuer: 'Smartsheet University',
+      issuerGroup: 'Operations & PM',
+      credentialCode: 'SSU-OPS',
+      summary:
+        'Collaborative project grids, automated approval workflows, executive dashboards, and cross-team operational visibility.',
+      imageAlt: 'Smartsheet University certification plate',
     },
     {
-      year: '2023',
-      title: 'Content Strategy & Editorial Systems',
-      issuer: 'Digital Marketing & Narrative Intensive',
+      id: 'aigpe-belts',
+      year: '2024',
+      title: 'Process Excellence & Lean Six Sigma Belts',
+      issuer: 'AIGPE',
+      issuerGroup: 'Operations & PM',
+      credentialCode: 'AIGPE-LSS',
+      summary:
+        'Structured root-cause analysis, continuous process improvement, waste elimination, and measurable operational quality.',
+      imageAlt: 'AIGPE Lean Six Sigma and Process Excellence belt certificate plate',
+    },
+    {
+      id: 'hubspot-certifications',
+      year: '2024',
+      title: 'Content Marketing, Inbound & RevOps Suite',
+      issuer: 'HubSpot Academy',
+      issuerGroup: 'Marketing & CRM',
+      credentialCode: 'HS-REV',
+      summary:
+        'Full-funnel inbound strategy, editorial content engines, CRM lifecycle architecture, and revenue operations alignment.',
+      imageAlt: 'HubSpot Academy marketing and CRM certifications plate',
+    },
+    {
+      id: 'polisync-disasterready',
+      year: '2024',
+      title: 'Operations Continuity & Crisis Readiness',
+      issuer: 'PoliSync / DisasterReady',
+      issuerGroup: 'Policy & Readiness',
+      credentialCode: 'PS-DR-OPS',
+      summary:
+        'Policy coordination, humanitarian & organizational readiness frameworks, and structured communication under pressure.',
+      imageAlt: 'PoliSync and DisasterReady certification plate',
     },
   ] as CertificationItem[],
+
+  education: [
+    {
+      id: 'mmdc-bsba',
+      period: 'Ongoing',
+      program: 'BSBA — Major in AI for Business Strategy & Operations',
+      institution: 'Mapúa Malayan Digital College (MMDC)',
+      honors: 'Dean’s Lister · Project-Based Digital Scholar',
+      focus:
+        'Bridging business strategy, operational architecture, data literacy, and applied AI systems through MMDC’s Projects, Problems & Cases (PPC) studio model.',
+      note: 'Translating live academic capstones directly into fractional client playbooks and AI operating frameworks.',
+    },
+    {
+      id: 'up-diliman',
+      period: 'Academic Foundation',
+      program: 'University Studies & Interdisciplinary Inquiry',
+      institution: 'University of the Philippines Diliman',
+      honors: 'Critical Research & Writing Foundation',
+      focus:
+        'Honed rigorous analytical reading, research synthesis, editorial argumentation, and cultural perspective across disciplines.',
+    },
+    {
+      id: 'up-rural-hs',
+      period: 'Secondary Foundation',
+      program: 'Science & Research-Oriented Secondary Curriculum',
+      institution: 'University of the Philippines Rural High School (UPRHS)',
+      honors: 'UP System Scholarly Heritage · Los Baños, Laguna',
+      focus:
+        'Built early discipline in structured inquiry, systems thinking, and collaborative student leadership.',
+    },
+  ] as EducationItem[],
+
+  upskillingPills: [
+    'AI Workflow Architecture',
+    'Context Engineering',
+    'Fractional Startup Ops',
+    'Lean Process Design',
+    'Editorial Content Engines',
+    'Revenue & Lifecycle Comms',
+    'Executive Briefing Decks',
+    'Human-in-the-Loop QA',
+    'Async Team Playbooks',
+    'Brand Positioning',
+  ],
+
+  toolProficiencies: [
+    {
+      category: 'AI & Knowledge Systems',
+      items: ['Claude', 'Gemini', 'ChatGPT', 'Notion AI', 'Prompt Libraries', 'Context Vaults'],
+    },
+    {
+      category: 'Operations & Delivery',
+      items: ['Notion', 'Smartsheet', 'Airtable', 'ClickUp', 'Asana', 'Miro', 'Loom'],
+    },
+    {
+      category: 'Marketing, CRM & Content',
+      items: ['HubSpot', 'Google Workspace', 'Canva', 'Figma', 'Mailchimp', 'WordPress'],
+    },
+  ] as ToolProficiencyGroup[],
 };
 
 // ---------------------------------------------------------------------------
-// 2. MY WORK (Filterable Case Studies: Problem / System / Outcome)
+// 2. MY WORK (Zero-Horizontal-Scroll Contact Sheet, View Lenses & Reader)
+// Swap any `image` path below with final high-res scans/screenshots —
+// zero layout edits required.
 // ---------------------------------------------------------------------------
 
-export type WorkTag = 'All' | 'Strategy' | 'Content' | 'Systems' | 'AI Ops';
+export type WorkTag =
+  | 'All'
+  | 'Systems & Ops'
+  | 'Growth & Copy'
+  | 'Brand & Campaigns'
+  | 'Founder Support';
+
+export type WorkViewLens = 'Proof' | 'Systems' | 'Impact';
+
+export interface WorkArtifactItem {
+  id: string;
+  title: string;
+  type: string;
+  caption: string;
+  image?: string;
+  imageAlt: string;
+}
 
 export interface WorkCaseStudy {
   id: string;
@@ -243,106 +520,350 @@ export interface WorkCaseStudy {
   client: string;
   year: string;
   role: string;
+  scope: string;
   tags: Exclude<WorkTag, 'All'>[];
   image?: string;
   imageAlt: string;
-  problem: string;
-  system: string;
-  outcome: string;
-  artifacts: string[];
+  context: string;
+  systemExecution: string;
+  impactSummary: string;
+  impactHighlights: string[];
+  workflows: string[];
+  tools: string[];
+  artifactsGallery: WorkArtifactItem[];
 }
 
-export const WORK_TAGS: WorkTag[] = ['All', 'Strategy', 'Content', 'Systems', 'AI Ops'];
+export const WORK_TAGS: WorkTag[] = [
+  'All',
+  'Systems & Ops',
+  'Growth & Copy',
+  'Brand & Campaigns',
+  'Founder Support',
+];
+
+export const WORK_LENSES: { id: WorkViewLens; label: string; hint: string }[] = [
+  { id: 'Proof', label: 'Proof', hint: 'Visual artifacts & exhibits' },
+  { id: 'Systems', label: 'Systems', hint: 'Workflows, tools & SOPs' },
+  { id: 'Impact', label: 'Impact', hint: 'Outcomes & engagement scope' },
+];
 
 export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   {
-    id: 'solis-monograph',
+    id: 'leansprintr-taotter',
     accession: 'W-01',
-    title: 'Brand Positioning & Launch Monograph',
-    client: 'Solis Architectural Studio',
-    year: '2025',
-    role: 'Lead Brand & Narrative Strategist',
-    tags: ['Strategy', 'Content'],
-    image: '/src/assets/images/archive_brand_campaign_1797591157983.jpg',
-    imageAlt: 'Linen-bound brand monograph and terracotta cloth swatch on a travertine plinth',
-    problem:
-      'Five years of referral-led growth left an acclaimed spatial practice with overlapping service copy and no unified thesis when pitching institutional briefs.',
-    system:
-      'Interviewed all four partners and past clients to author a 42-page Positioning Monograph, a messaging matrix across web and press, and a modular credentials deck built for 30-minute assembly.',
-    outcome:
-      'Aligned leadership on a single market narrative, cut bespoke proposal prep from multi-day rewrites to modular assembly, and supported entry into larger cultural commissions.',
-    artifacts: ['Positioning Monograph', 'Messaging Hierarchy', 'Modular Pitch Deck'],
-  },
-  {
-    id: 'kanso-content-engine',
-    accession: 'W-02',
-    title: 'Multi-Channel Editorial Content Engine',
-    client: 'Kanso Living Collective',
-    year: '2025',
-    role: 'Creative & Content Strategist',
-    tags: ['Content', 'Systems'],
-    image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
-    imageAlt: 'Editorial publication proofs, olive linen folder, and brass caliper on limestone',
-    problem:
-      'Strong aesthetic instincts were undermined by sporadic publishing—intense launch sprints followed by weeks of quiet across journal, email, and social channels.',
-    system:
-      'Designed a monthly flagship-to-micro editorial refraction workflow: one deep essay cascades cleanly into weekly dispatches, visual layout templates, and social series inside a shared calendar OS.',
-    outcome:
-      'Shifted from reactive posting to a calm, sustainable weekly publishing rhythm run smoothly by a lean three-person marketing team.',
-    artifacts: ['Editorial Playbook', 'Refraction Matrix', 'Production Workspace'],
-  },
-  {
-    id: 'northstar-ops-os',
-    accession: 'W-03',
-    title: 'Cross-Functional Creative & Marketing Ops OS',
-    client: 'Northstar Advisory Group',
-    year: '2024',
-    role: 'Operations & Process Architect',
-    tags: ['Systems', 'Strategy'],
+    title: 'Startup Operating System & AI Sprint Architecture',
+    client: 'Leansprintr / Taotter Corp.',
+    year: '2024 — Present',
+    role: 'Startup Operator & Fractional Operations Lead',
+    scope: 'Cross-functional ops architecture, AI workflow toolkits & executive delivery pacing',
+    tags: ['Systems & Ops', 'Founder Support'],
     image: '/src/assets/images/archive_systems_architecture_1797591161070.jpg',
-    imageAlt: 'Oak desk trays, archival folios, and terracotta sculpture arranged in structured order',
-    problem:
-      'Rapid team expansion scattered briefs across email, chat, and disconnected spreadsheets—causing ambiguous ownership, duplicated revisions, and limited capacity visibility.',
-    system:
-      'Audited six weeks of live delivery to build a single relational workspace linking Goals, Campaigns, Deliverables, and 18 visual SOP playbooks with structured intake forms.',
-    outcome:
-      'Established one team-wide source of truth, reduced brief-driven revision loops, and replaced ad-hoc shadowing with self-guided onboarding playbooks.',
-    artifacts: ['Relational Notion OS', 'Intake Protocol', '18 Visual SOPs'],
+    imageAlt: 'Structured oak desk trays and architectural folios representing Leansprintr operating systems',
+    context:
+      'Rapid multi-initiative growth created scattered client briefs, uneven sprint handoffs, and heavy reliance on founder context to keep projects moving smoothly.',
+    systemExecution:
+      'Designed an end-to-end operating hub unifying intake protocols, weekly sprint cadences, modular SOP playbooks, and human-in-the-loop AI context vaults for research synthesis and client communications.',
+    impactSummary:
+      'Established one calm source of truth across leadership and delivery contributors, compressing onboarding friction and freeing founders to focus on high-leverage decisions.',
+    impactHighlights: [
+      'Unified client onboarding, sprint tracking & QA sign-off inside one OS',
+      'Built reusable AI context libraries preserving consistent brand tone',
+      'Reduced founder bottlenecking via documented decision & handoff trees',
+    ],
+    workflows: [
+      'Structured Intake → Sprint Scoping → Async QA Gate',
+      'Living SOP Playbook & Teammate Ramp Library',
+      'Founder Weekly Health Snapshot & Bottleneck Triage',
+    ],
+    tools: ['Notion OS', 'Smartsheet', 'Claude AI Workflows', 'Loom', 'Google Workspace'],
+    artifactsGallery: [
+      {
+        id: 'ls-os',
+        title: 'Relational Operations Hub',
+        type: 'Workspace Architecture',
+        caption: 'Unified client intake, sprint milestones, and SOP documentation layer.',
+        image: '/src/assets/images/archive_systems_architecture_1797591161070.jpg',
+        imageAlt: 'Structured oak desk trays representing relational operations hub',
+      },
+      {
+        id: 'ls-ai',
+        title: 'AI Context Vault & Prompt Playbook',
+        type: 'AI Operations',
+        caption: 'Versioned brand/client context cards paired with editorial review checklists.',
+        image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
+        imageAlt: 'Sculptural frosted glass plates representing AI context workflow',
+      },
+    ],
   },
   {
-    id: 'meridian-ai-desk',
-    accession: 'W-04',
-    title: 'Human-in-the-Loop AI Operations Desk',
-    client: 'Meridian Strategy Partners',
-    year: '2025',
-    role: 'AI Operations & Workflow Lead',
-    tags: ['AI Ops', 'Systems'],
-    image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
-    imageAlt: 'Sculptural frosted glass plates, terracotta arch, and bronze rods on a sand plinth',
-    problem:
-      'Individual experimentation with AI tools produced uneven brand tone, repetitive context pasting, and extra editing overhead for senior strategists.',
-    system:
-      'Built a structured Brand & Client Context Vault paired with versioned prompt chains for discovery transcript synthesis, brief scaffolding, and a mandatory human editorial QA rubric.',
-    outcome:
-      'Compressed raw interview synthesis into minutes while preserving nuanced brand voice and giving strategists a practical, jargon-free daily toolkit.',
-    artifacts: ['Context & Voice Vault', 'Prompt Workflow Library', 'Editorial QA Rubric'],
-  },
-  {
-    id: 'vela-launch-deck',
-    accession: 'W-05',
-    title: 'Integrated Launch Narrative & Executive Deck',
-    client: 'Vela Boutique Hospitality',
+    id: 'sprint-milestone',
+    accession: 'W-02',
+    title: 'International Milestone Delivery & Governance Playbook',
+    client: 'Sprint Milestone Ltd.',
     year: '2024',
-    role: 'Campaign & Presentation Director',
-    tags: ['Strategy', 'Content'],
-    imageAlt: 'Typographic monograph deck preview plate for Vela Boutique Hospitality',
-    problem:
-      'Opening a boutique hospitality space meant speaking to press, prospective partners, and early guests simultaneously without fragmenting the brand story.',
-    system:
-      'Unified architectural atmosphere and business thesis into a 28-plate narrative deck, press dossier, and phased pre-opening invitation dispatch sequence.',
-    outcome:
-      'Delivered one unmistakable voice across press outreach, partnership pitches, and pre-opening waitlist momentum.',
-    artifacts: ['28-Plate Narrative Deck', 'Press Dossier', 'Pre-Opening Sequence'],
+    role: 'Operations & Strategic Delivery Consultant',
+    scope: 'Milestone mapping, distributed handoff governance & stakeholder reporting',
+    tags: ['Systems & Ops', 'Founder Support'],
+    image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
+    imageAlt: 'Sculptural frosted glass plates and terracotta arch representing Sprint Milestone governance',
+    context:
+      'Distributed international sprint teams needed sharper pre-kickoff clarity, transparent dependency tracking, and predictable executive reporting across time zones.',
+    systemExecution:
+      'Audited live delivery friction to introduce pre-kickoff readiness gates, milestone dependency maps, and standardized async client status digests.',
+    impactSummary:
+      'Replaced reactive check-ins with clear milestone visibility so distributed contributors and client stakeholders always knew what was next and why.',
+    impactHighlights: [
+      'Translated ambiguous client briefs into deterministic milestone plans',
+      'Instituted lightweight pre-kickoff gates eliminating scope surprises',
+      'Standardized cross-timezone status briefs and sign-off records',
+    ],
+    workflows: [
+      'Pre-Kickoff Readiness & Dependency Mapping',
+      'Async Cross-Timezone Milestone Status Cadence',
+      'Client Handoff & Retrospective Sign-Off Protocol',
+    ],
+    tools: ['Smartsheet', 'Notion', 'Process Mapping', 'Miro', 'Google Workspace'],
+    artifactsGallery: [
+      {
+        id: 'sm-roadmap',
+        title: 'Milestone Dependency Blueprint',
+        type: 'Delivery Governance',
+        caption: 'Phase-by-phase dependency map with clear owner handoff boundaries.',
+        image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
+        imageAlt: 'Sculptural geometric glass plates representing milestone blueprint',
+      },
+      {
+        id: 'sm-digest',
+        title: 'Executive Async Digest Template',
+        type: 'Founder Reporting',
+        caption: 'One-screen weekly status frame highlighting progress, risks, and decisions needed.',
+        imageAlt: 'Curved typographic preview plate for Sprint Milestone weekly digest',
+      },
+    ],
+  },
+  {
+    id: 'bris-avrohom',
+    accession: 'W-03',
+    title: 'Community Communications & Campaign Operations System',
+    client: 'Bris Avrohom of Fair Lawn',
+    year: '2023 — 2024',
+    role: 'Digital Operations & Communications Coordinator',
+    scope: 'Community editorial rhythm, event campaign workflows & outreach coordination',
+    tags: ['Systems & Ops', 'Growth & Copy', 'Brand & Campaigns'],
+    imageAlt: 'Archival communications dossier plate for Bris Avrohom of Fair Lawn',
+    context:
+      'High-frequency community programs, holiday campaigns, and recurring events demanded timely, culturally resonant outreach without last-minute production scrambles.',
+    systemExecution:
+      'Built a repeatable weekly editorial calendar, standardized pre-event promotion checklists, and clean CRM/email segmentation workflows tailored to community milestones.',
+    impactSummary:
+      'Turned reactive event announcements into a calm, dependable communications engine that honored community heritage while improving audience clarity.',
+    impactHighlights: [
+      'Established a repeatable weekly community newsletter & calendar cadence',
+      'Documented end-to-end event launch, registration & follow-up checklists',
+      'Aligned visual collateral and copy tone across email, web & print touchpoints',
+    ],
+    workflows: [
+      'Event Intake → Asset Checklist → Multi-Channel Dispatch',
+      'Recurring Community Editorial & Holiday Campaign Calendar',
+      'Post-Event Follow-Up & Audience List Hygiene',
+    ],
+    tools: ['Email Marketing', 'Editorial Calendars', 'CRM Hygiene', 'Canva', 'Google Workspace'],
+    artifactsGallery: [
+      {
+        id: 'ba-calendar',
+        title: 'Seasonal Campaign & Event Calendar',
+        type: 'Editorial Ops',
+        caption: 'Multi-month cultural and community campaign pacing matrix.',
+        imageAlt: 'Archival plate for Bris Avrohom seasonal campaign calendar',
+      },
+      {
+        id: 'ba-checklist',
+        title: 'Event Comms Runbook',
+        type: 'SOP Playbook',
+        caption: 'Pre-launch, registration, reminder, and thank-you communication sequence.',
+        imageAlt: 'Archival plate for Bris Avrohom event communications runbook',
+      },
+    ],
+  },
+  {
+    id: 'meaningful-travels-greenland',
+    accession: 'W-04',
+    title: 'Arctic Brand Positioning & Editorial Storytelling Bank',
+    client: 'Meaningful Travels Greenland',
+    year: '2023',
+    role: 'Brand Narrative & Digital Content Strategist',
+    scope: 'Destination positioning, slow-travel voice guidelines & editorial content bank',
+    tags: ['Brand & Campaigns', 'Growth & Copy'],
+    image: '/src/assets/images/archive_brand_campaign_1797591157983.jpg',
+    imageAlt: 'Linen-bound brand monograph representing Meaningful Travels Greenland positioning',
+    context:
+      'A purpose-led Arctic travel brand needed positioning and digital storytelling that honored Greenlandic heritage and conservation—standing apart from generic bucket-list tourism copy.',
+    systemExecution:
+      'Authored nuanced brand voice guidelines and a modular editorial content bank translating expedition insights, local partnerships, and seasonal itineraries into cohesive digital narratives.',
+    impactSummary:
+      'Delivered an authentic, culturally grounded editorial voice that unified website copy, itinerary storytelling, and international traveler outreach.',
+    impactHighlights: [
+      'Defined slow-travel brand voice balancing warmth, respect & clarity',
+      'Structured a reusable expedition content bank across web & social',
+      'Paired evocative destination storytelling with clear trip-planning cues',
+    ],
+    workflows: [
+      'Expedition Field Notes → Editorial Story Bank → Multi-Format Publishing',
+      'Voice & Cultural Stewardship Messaging Rubric',
+      'Seasonal Travel Campaign Narrative Arcs',
+    ],
+    tools: ['Brand Voice Guidelines', 'Editorial Strategy', 'Content Matrix', 'Notion', 'Canva'],
+    artifactsGallery: [
+      {
+        id: 'mtg-monograph',
+        title: 'Destination Positioning & Voice Monograph',
+        type: 'Brand Strategy',
+        caption: 'Core thesis, lexicon, and storytelling principles for conscious Arctic travel.',
+        image: '/src/assets/images/archive_brand_campaign_1797591157983.jpg',
+        imageAlt: 'Linen-bound brand monograph on travertine plinth',
+      },
+      {
+        id: 'mtg-bank',
+        title: 'Modular Itinerary Story Bank',
+        type: 'Content Engine',
+        caption: 'Reusable narrative blocks bridging cultural heritage and traveler questions.',
+        imageAlt: 'Editorial plate for Meaningful Travels Greenland story bank',
+      },
+    ],
+  },
+  {
+    id: 'eight-media-ph',
+    accession: 'W-05',
+    title: 'Multi-Brand Digital Content Engine & Brief Architecture',
+    client: 'Eight Media Online Solutions PH',
+    year: '2022 — 2023',
+    role: 'Digital Content Strategist & Account Lead',
+    scope: 'Agency content pipelines, conversion copywriting & multi-account brief workflows',
+    tags: ['Growth & Copy', 'Brand & Campaigns'],
+    image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
+    imageAlt: 'Editorial proofs and olive linen folder representing Eight Media content pipelines',
+    context:
+      'Managing parallel digital growth accounts meant creative teams and clients frequently lost time to vague briefs, fragmented feedback threads, and inconsistent turnaround cadence.',
+    systemExecution:
+      'Introduced standardized creative brief frameworks, monthly content refraction calendars, and structured client review loops aligning copywriters, designers, and account stakeholders.',
+    impactSummary:
+      'Elevated copy-visual cohesion across diverse SME accounts while cutting unnecessary revision rounds and keeping monthly publishing dependable.',
+    impactHighlights: [
+      'Directed multi-brand social, web & campaign copy pipelines concurrently',
+      'Cut revision friction via crisp one-page creative brief templates',
+      'Bridged performance goals with human, brand-true storytelling',
+    ],
+    workflows: [
+      'Monthly Campaign Thesis → Content Calendar → Asset Production',
+      'Standardized Client Brief & Structured Feedback Loop',
+      'Copy + Design QA Alignment Before Publishing',
+    ],
+    tools: ['HubSpot', 'Editorial Calendars', 'Copywriting Systems', 'Google Workspace', 'Canva'],
+    artifactsGallery: [
+      {
+        id: 'em-engine',
+        title: 'Multi-Account Content Refraction System',
+        type: 'Content Pipeline',
+        caption: 'Structured monthly campaign calendar cascading into channel-specific copy.',
+        image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
+        imageAlt: 'Editorial proofs and olive folder on limestone',
+      },
+      {
+        id: 'em-brief',
+        title: 'One-Page Creative Brief Framework',
+        type: 'Agency SOP',
+        caption: 'Alignment sheet clarifying audience tension, offer angle, and visual cues.',
+        imageAlt: 'Archival plate for Eight Media creative brief framework',
+      },
+    ],
+  },
+  {
+    id: 'luxury-leaf',
+    accession: 'W-06',
+    title: 'Boutique Lifestyle Copy & Launch Asset Organization',
+    client: 'Luxury Leaf LLC',
+    year: '2023 — 2024',
+    role: 'Fractional Brand Copy & Editorial Partner',
+    scope: 'Elevated lifestyle copywriting, product storytelling & launch asset tracking',
+    tags: ['Brand & Campaigns', 'Growth & Copy'],
+    imageAlt: 'Boutique lifestyle folio plate for Luxury Leaf LLC',
+    context:
+      'Launching refined lifestyle and botanical-inspired products required sensory, restrained brand copy paired with tidy asset tracking so seasonal campaigns shipped without clutter.',
+    systemExecution:
+      'Crafted cohesive product narratives, campaign email copy, and a structured creative asset catalog organizing photography, copy variations, and launch schedules.',
+    impactSummary:
+      'Delivered an elevated, unmistakable boutique voice alongside organized campaign assets ready for quick reuse across launches.',
+    impactHighlights: [
+      'Shaped tactile, understated lifestyle & product storytelling copy',
+      'Organized launch photography, copy variants & campaign schedules',
+      'Maintained tonal consistency across product pages, emails & social',
+    ],
+    workflows: [
+      'Product Story Sheet → Multi-Touchpoint Copy Suite',
+      'Centralized Campaign Asset & Copy Variant Library',
+      'Launch Readiness & Publishing Checklist',
+    ],
+    tools: ['Brand Copywriting', 'Asset Libraries', 'Notion', 'Email Campaigns'],
+    artifactsGallery: [
+      {
+        id: 'll-copy',
+        title: 'Boutique Brand Voice & Product Copy Suite',
+        type: 'Brand Copy',
+        caption: 'Elevated product descriptions, launch headlines, and email storytelling.',
+        imageAlt: 'Curved archival plate for Luxury Leaf LLC brand copy suite',
+      },
+      {
+        id: 'll-assets',
+        title: 'Launch Asset & Copy Tracker',
+        type: 'Campaign Ops',
+        caption: 'Clean catalog pairing visual deliverables with approved copy blocks.',
+        imageAlt: 'Curved archival plate for Luxury Leaf LLC asset tracker',
+      },
+    ],
+  },
+  {
+    id: 'taotter-csm-comms',
+    accession: 'W-07',
+    title: 'Client Lifecycle Onboarding & Executive Comms Architecture',
+    client: 'Taotter Corp. — CSM & Comms Lead',
+    year: '2021 — 2023',
+    role: 'Customer Success Manager & Communications Lead',
+    scope: 'Client onboarding journeys, retention playbooks & executive communications',
+    tags: ['Founder Support', 'Systems & Ops', 'Growth & Copy'],
+    imageAlt: 'Client lifecycle playbook plate for Taotter Corp. CSM and Comms Lead',
+    context:
+      'Growing client volume exposed gaps between initial sales handoffs, ongoing account health tracking, and proactive executive communications.',
+    systemExecution:
+      'Built structured client onboarding sequences, CRM health playbooks, knowledge base articles, and clear renewal/feedback communication loops linking clients directly back to leadership.',
+    impactSummary:
+      'Strengthened long-term client trust and retention while converting everyday customer insights into cleaner internal documentation and sharper positioning.',
+    impactHighlights: [
+      'Designed proactive onboarding journeys & milestone health check-ins',
+      'Unified escalations, account summaries & renewal prep inside CRM',
+      'Turned recurring client questions into self-serve knowledge playbooks',
+    ],
+    workflows: [
+      'Sales-to-Success Handoff → 30/60/90-Day Onboarding Cadence',
+      'Account Health Pulse & Executive Summary Loop',
+      'Client Feedback Synthesis → Product & Messaging Refinements',
+    ],
+    tools: ['HubSpot CRM', 'Knowledge Bases', 'Lifecycle Comms', 'Notion', 'Loom'],
+    artifactsGallery: [
+      {
+        id: 'tc-journey',
+        title: 'Client Onboarding & Retention Journey Map',
+        type: 'Customer Success',
+        caption: 'Touchpoint-by-touchpoint onboarding flow with proactive health milestones.',
+        imageAlt: 'Curved archival plate for Taotter Corp. onboarding journey map',
+      },
+      {
+        id: 'tc-kb',
+        title: 'Executive Comms & Help Playbook',
+        type: 'Knowledge Architecture',
+        caption: 'Clear stakeholder update templates and self-guided client documentation.',
+        imageAlt: 'Curved archival plate for Taotter Corp. executive comms playbook',
+      },
+    ],
   },
 ];
 
@@ -351,13 +872,18 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
 // ---------------------------------------------------------------------------
 
 export interface MmdcModule {
+  stopNumber: string;
   code: string;
   title: string;
+  checkpointTitle: string;
   term: 'Term 1' | 'Term 2' | 'Term 3';
   status: 'Completed' | 'In Progress';
   artifact: string;
   studyNote: string;
   takeaway: string;
+  skillsGained: string[];
+  image?: string;
+  imageAlt: string;
 }
 
 export interface MmdcMilestone {
@@ -368,10 +894,10 @@ export interface MmdcMilestone {
 
 export const SCHOOL_MMDC_DATA = {
   institution: 'Mapúa Malayan Digital College (MMDC)',
-  program: 'BS Information Technology · Digital Business & Systems',
+  program: 'BSBA — AI for Business Strategy & Operations',
   learningModel: 'Projects, Problems & Cases (PPC) — Synchronous Studio + Async Deep Work',
   overview:
-    'My academic studio at MMDC bridges formal computing fundamentals with real-world operational systems—turning coursework directly into documented frameworks, prototypes, and clear technical thinking.',
+    'My academic studio at MMDC bridges formal business strategy, operational modeling, and applied AI—turning coursework directly into documented frameworks, workflow prototypes, and sharper executive thinking.',
   milestones: [
     {
       label: 'Academic Standing',
@@ -386,69 +912,96 @@ export const SCHOOL_MMDC_DATA = {
     {
       label: 'Applied Transfer',
       title: 'Theory Directly Into Practice',
-      detail: 'Translating database modeling, UX systems, and workflow automation directly into live client operations.',
+      detail: 'Translating AI governance, operations modeling, and strategic analysis directly into live client workspaces.',
     },
   ] as MmdcMilestone[],
   modules: [
     {
-      code: 'MO-IT101',
-      title: 'Computer Programming & Problem Decomposition',
+      stopNumber: '01',
+      code: 'MO-BA101',
+      title: 'Business Systems & Structured Problem Decomposition',
+      checkpointTitle: 'Decision Matrix Station',
       term: 'Term 1',
       status: 'Completed',
-      artifact: 'Modular CLI Ledger & Flow Specification',
+      artifact: 'Operational Flow & Decision Matrix',
       studyNote:
-        'Breaking ambiguous requirements into deterministic state transitions mirrors strategic briefing: edge cases reveal whether the core model is truly sound.',
-      takeaway: 'Clean mental models beat clever syntax every time.',
+        'Breaking ambiguous business goals into deterministic operating workflows mirrors fractional advising: edge cases immediately reveal whether a process is resilient.',
+      takeaway: 'Clean mental models outlast ad-hoc hustle every time.',
+      skillsGained: ['Systems Framing', 'Decision Trees', 'Edge-Case Audits'],
+      imageAlt: 'Operational Flow and Decision Matrix studio artifact plate',
     },
     {
-      code: 'MO-IT103',
-      title: 'Human-Computer Interaction & Interface Systems',
+      stopNumber: '02',
+      code: 'MO-BA104',
+      title: 'Human-Centered Service & Interface Design',
+      checkpointTitle: 'Wayfinding & UX Station',
       term: 'Term 1',
       status: 'Completed',
-      artifact: 'Heuristic Usability Audit & Wireframe Prototype',
+      artifact: 'Heuristic Usability Audit & Journey Blueprint',
       studyNote:
-        'Mapped cognitive load, visual hierarchy, and navigation clarity across multi-step service workflows using museum signage principles as inspiration.',
-      takeaway: 'Legibility and orientation are ethical responsibilities of design.',
+        'Mapped cognitive load, visual hierarchy, and onboarding clarity across multi-step client experiences using museum wayfinding principles.',
+      takeaway: 'Legibility and orientation are acts of operational care.',
+      skillsGained: ['Service Blueprinting', 'Heuristic Review', 'Onboarding Clarity'],
+      image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
+      imageAlt: 'Editorial service blueprint and layout proofs on limestone',
     },
     {
-      code: 'MO-IT110',
-      title: 'Data Structures & Relational Information Design',
+      stopNumber: '03',
+      code: 'MO-OPS110',
+      title: 'Data Modeling & Relational Operations Design',
+      checkpointTitle: 'Relational Schema Station',
       term: 'Term 2',
       status: 'Completed',
       artifact: 'Normalized Operations Schema & Entity Map',
       studyNote:
-        'Modeled clean many-to-many relationships between campaigns, deliverables, owners, and knowledge records—eliminating redundant spreadsheets.',
+        'Modeled clean relationships between strategic goals, campaigns, deliverables, owners, and SOP records—eliminating fragmented spreadsheets.',
       takeaway: 'Good relational structure makes complex operations feel effortless.',
+      skillsGained: ['Entity Modeling', 'Workspace Architecture', 'Data Hygiene'],
+      image: '/src/assets/images/archive_systems_architecture_1797591161070.jpg',
+      imageAlt: 'Structured desk trays and folios representing relational operations schema',
     },
     {
-      code: 'MO-IT114',
-      title: 'Systems Analysis, Architecture & Documentation',
+      stopNumber: '04',
+      code: 'MO-OPS114',
+      title: 'Process Architecture, Lean QA & Documentation',
+      checkpointTitle: 'Playbook & QA Station',
       term: 'Term 2',
       status: 'Completed',
       artifact: 'End-to-End Business Process Blueprint',
       studyNote:
         'Documented as-is vs. to-be operational pipelines with clear swimlanes, QA checkpoints, and stakeholder sign-off matrices.',
-      takeaway: 'A process nobody reads is a process nobody follows.',
+      takeaway: 'A playbook nobody reads is a playbook nobody follows.',
+      skillsGained: ['Swimlane Mapping', 'Lean QA Gates', 'Living SOPs'],
+      imageAlt: 'End-to-End Business Process Blueprint archival studio plate',
     },
     {
-      code: 'MO-IT122',
-      title: 'Web Technologies & Interactive Frontend Craft',
+      stopNumber: '05',
+      code: 'MO-AI122',
+      title: 'AI for Business Strategy & Decision Intelligence',
+      checkpointTitle: 'AI Strategy Station',
       term: 'Term 3',
       status: 'In Progress',
-      artifact: 'Spatial Interactive Web Exhibition Prototype',
+      artifact: 'Executive AI Readiness & ROI Playbook',
       studyNote:
-        'Exploring TypeScript component architecture, accessible interaction states, and real-time 3D scene choreography for narrative web experiences.',
-      takeaway: 'Code is a tactile editorial medium when treated with restraint.',
+        'Evaluating where generative AI genuinely compounds team leverage versus where traditional process simplification delivers higher value.',
+      takeaway: 'Automate the friction, never the soul of the work.',
+      skillsGained: ['AI Readiness Audits', 'ROI Framing', 'Executive Briefings'],
+      image: '/src/assets/images/archive_ai_workflow_studio_1797591160003.jpg',
+      imageAlt: 'Sculptural frosted glass plates representing AI strategy readiness',
     },
     {
-      code: 'MO-IT128',
-      title: 'Applied AI Systems & Workflow Ethics',
+      stopNumber: '06',
+      code: 'MO-AI128',
+      title: 'Applied AI Operations & Workflow Governance',
+      checkpointTitle: 'Context & Governance Station',
       term: 'Term 3',
       status: 'In Progress',
       artifact: 'Human-in-the-Loop Evaluation & Context Rubric',
       studyNote:
-        'Studying structured context design, prompt reliability testing, and practical governance boundaries for creative and knowledge teams.',
+        'Designing structured context vaults, prompt reliability benchmarks, and practical governance boundaries for creative and knowledge teams.',
       takeaway: 'Human editorial judgment remains the non-negotiable final gate.',
+      skillsGained: ['Context Vaults', 'Evaluation Rubrics', 'AI Governance'],
+      imageAlt: 'Human-in-the-Loop Evaluation and Context Rubric archival plate',
     },
   ] as MmdcModule[],
 };
@@ -467,7 +1020,9 @@ export interface SidequestEntry {
   excerpt: string;
   readTime: string;
   medium: string;
-  body: string[]; // Paragraphs for prose/projects, or stanzas (with \n) for poetry
+  image?: string;
+  imageAlt?: string;
+  body: string[];
   footnote?: string;
 }
 
@@ -488,6 +1043,8 @@ export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
       'A minimalist Notion & markdown template that compresses rambling kickoff notes into five sharp alignment questions.',
     readTime: 'Experiment · Toolkit',
     medium: 'Template Architecture',
+    image: '/src/assets/images/archive_systems_architecture_1797591161070.jpg',
+    imageAlt: 'Structured desk trays and archival folios representing The One-Page Calm Brief template',
     body: [
       'Born after reading one too many twelve-page creative briefs that still failed to state what decision the work was meant to change. The One-Page Calm Brief forces every project onto a single visible screen before production begins.',
       'It holds exactly five blocks: The Tension (what is currently unclear), The Audience Moment (where they meet this work), The Single Job (what shifts if we succeed), The Non-Negotiables (constraints and voice rules), and The Definition of Done.',
@@ -504,6 +1061,8 @@ export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
       'A personal typography & visual curation notebook collecting physical gallery labels, exhibition catalogs, and spatial signage.',
     readTime: 'Archive · Visual Study',
     medium: 'Editorial Collection',
+    image: '/src/assets/images/archive_content_editorial_1797591158114.jpg',
+    imageAlt: 'Editorial publication proofs, olive linen folder, and brass caliper on limestone',
     body: [
       'Whenever I walk through a contemporary gallery, I pay as much attention to the wall labels as to the works themselves. A great wall placard achieves something rare in modern interfaces: it gives you just enough context to see deeper, then steps quietly out of the way.',
       'This personal index catalogs layout proportions, serif-to-sans hierarchy, accession numbering, and lighting thresholds—directly inspiring the spatial grammar behind The Faye Experience.',
@@ -576,16 +1135,23 @@ export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
 
 export const CONTACT_DATA = {
   email: 'hello@fayebautista.studio',
-  availability: 'Open to select advisory, strategy, content & AI operations collaborations.',
+  location: 'Batangas, Philippines · Working Globally (Remote)',
+  timezone: 'Philippine Time (UTC+8)',
+  workingWindow: 'Async-first with regular live overlap across US (EST / PST) and Europe (CET / GMT).',
+  responseCadence: 'Typically replies within 1 business day.',
+  availability: 'Open to fractional strategy, startup operations, content systems & AI workflow collaborations.',
+  calendlyUrl: 'https://calendly.com',
+  calendlyNote: 'Book a 25-minute introductory coffee chat to discuss your goals, workflows, or upcoming launch.',
   scopes: [
+    'Fractional Startup Operations',
     'Brand & Strategic Direction',
-    'Content Engine & Editorial',
-    'Operations & AI Workflows',
-    'Full-Time / Advisory Role',
+    'AI Workflows & Playbooks',
+    'Content Engine & Advisory',
   ],
   links: [
-    { label: 'LinkedIn', detail: 'Professional profile & career history', href: 'https://www.linkedin.com' },
+    { label: 'LinkedIn', detail: 'Career history & recommendations', href: 'https://www.linkedin.com' },
     { label: 'GitHub', detail: 'Experiments & digital builds', href: 'https://github.com' },
+    { label: 'Calendly', detail: 'Schedule a 25-min intro call', href: 'https://calendly.com' },
     { label: 'Direct Email', detail: 'hello@fayebautista.studio', href: 'mailto:hello@fayebautista.studio' },
   ],
 };

@@ -10,9 +10,14 @@ import { SidequestsView } from './views/SidequestsView';
 interface ExhibitFacetHostProps {
   openSection: SectionId | null;
   onBackToRoom: () => void;
+  onSwitchSection: (sectionId: SectionId) => void;
 }
 
-export function ExhibitFacetHost({ openSection, onBackToRoom }: ExhibitFacetHostProps) {
+export function ExhibitFacetHost({
+  openSection,
+  onBackToRoom,
+  onSwitchSection,
+}: ExhibitFacetHostProps) {
   const [renderedSection, setRenderedSection] = useState<SectionId | null>(openSection);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -37,7 +42,7 @@ export function ExhibitFacetHost({ openSection, onBackToRoom }: ExhibitFacetHost
     const timer = window.setTimeout(() => {
       setRenderedSection(null);
       setIsExiting(false);
-    }, 210);
+    }, 380);
 
     return () => window.clearTimeout(timer);
   }, [openSection, renderedSection]);
@@ -48,15 +53,50 @@ export function ExhibitFacetHost({ openSection, onBackToRoom }: ExhibitFacetHost
 
   switch (renderedSection) {
     case 'about-me':
-      return <AboutMeView onBackToRoom={onBackToRoom} isExiting={isExiting} />;
+      return (
+        <AboutMeView
+          key="about-me"
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          isExiting={isExiting}
+        />
+      );
     case 'my-work':
-      return <MyWorkView onBackToRoom={onBackToRoom} isExiting={isExiting} />;
+      return (
+        <MyWorkView
+          key="my-work"
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          isExiting={isExiting}
+        />
+      );
     case 'school':
-      return <SchoolView onBackToRoom={onBackToRoom} isExiting={isExiting} />;
+      return (
+        <SchoolView
+          key="school"
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          isExiting={isExiting}
+        />
+      );
     case 'sidequests':
-      return <SidequestsView onBackToRoom={onBackToRoom} isExiting={isExiting} />;
+      return (
+        <SidequestsView
+          key="sidequests"
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          isExiting={isExiting}
+        />
+      );
     case 'contact':
-      return <ContactView onBackToRoom={onBackToRoom} isExiting={isExiting} />;
+      return (
+        <ContactView
+          key="contact"
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          isExiting={isExiting}
+        />
+      );
     default:
       return null;
   }

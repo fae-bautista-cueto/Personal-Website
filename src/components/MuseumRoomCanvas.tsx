@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
-  PORTRAIT_IMAGE,
+  getActivePortraitImage,
   ROOM_ESTABLISHING_CAMERA,
   ROOM_EXHIBITS,
   type SectionId,
@@ -105,9 +105,8 @@ export function MuseumRoomCanvas({
     const reducedMotion = prefersReducedMotion();
 
     const scene = new THREE.Scene();
-    const bgHex = 0xf6f1e8;
-    scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.Fog(bgHex, 13.5, 25);
+    scene.background = new THREE.Color(0xfffcf8);
+    scene.fog = new THREE.Fog(0xfaf2ee, 12.5, 25);
 
     const initW = container.clientWidth || window.innerWidth;
     const initH = container.clientHeight || window.innerHeight;
@@ -123,7 +122,7 @@ export function MuseumRoomCanvas({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.09;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
@@ -131,12 +130,12 @@ export function MuseumRoomCanvas({
     const envTarget = createGalleryEnvironment(renderer);
     scene.environment = envTarget.texture;
 
-    // Subtle warm-to-cool museum gallery lighting
-    const hemiLight = new THREE.HemisphereLight(0xf2f6fc, 0xd8c8b4, 0.9);
+    // Airy paper-white daylight gallery lighting with soft pastel bounce
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf7ddd0, 1.08);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.82);
-    keyLight.position.set(5.5, 9.2, 6.2);
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.72);
+    keyLight.position.set(5.5, 9.4, 6.2);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -7.5;
@@ -149,13 +148,17 @@ export function MuseumRoomCanvas({
     keyLight.shadow.normalBias = 0.025;
     scene.add(keyLight);
 
-    const coolFill = new THREE.DirectionalLight(0xdce6f5, 0.48);
-    coolFill.position.set(-7.5, 4.5, 3.5);
-    scene.add(coolFill);
+    const skyFill = new THREE.DirectionalLight(0xcde8f5, 0.62);
+    skyFill.position.set(-7.5, 4.8, 3.5);
+    scene.add(skyFill);
 
-    const warmRim = new THREE.DirectionalLight(0xe5b293, 0.62);
-    warmRim.position.set(0, 4.2, -7.2);
-    scene.add(warmRim);
+    const blushRim = new THREE.DirectionalLight(0xf9d8e4, 0.56);
+    blushRim.position.set(1.2, 4.4, -7.2);
+    scene.add(blushRim);
+
+    const butterRim = new THREE.DirectionalLight(0xf7f6b8, 0.42);
+    butterRim.position.set(6.8, 3.8, -3.5);
+    scene.add(butterRim);
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const travertine = createTravertineTextures(maxAniso);
@@ -169,8 +172,55 @@ export function MuseumRoomCanvas({
       isSoftwareGl,
     );
 
-    const galleryRoom = createGalleryRoom(mats, PORTRAIT_IMAGE, maxAniso);
+    const galleryRoom = createGalleryRoom(mats, getActivePortraitImage(), maxAniso);
     scene.add(galleryRoom);
+
+    // Subtle floating 5-point pastel star cutout charms in upper gallery air (disposed via disposeObject3D(scene))
+    const starShape = new THREE.Shape();
+    const outerR = 0.14;
+    const innerR = 0.062;
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      const sx = Math.cos(a) * r;
+      const sy = Math.sin(a) * r;
+      if (i === 0) starShape.moveTo(sx, sy);
+      else starShape.lineTo(sx, sy);
+    }
+    starShape.closePath();
+
+    const starGeo = new THREE.ExtrudeGeometry(starShape, {
+      depth: 0.024,
+      bevelEnabled: true,
+      bevelThickness: 0.008,
+      bevelSize: 0.007,
+      bevelSegments: 2,
+    });
+    starGeo.center();
+
+    const starSpecs: { pos: [number, number, number]; color: number; scale: number; phase: number }[] = [
+      { pos: [-4.6, 3.35, -0.6], color: 0xcde8f5, scale: 1.05, phase: 0.2 },
+      { pos: [-2.3, 3.65, -2.9], color: 0xf9d8e4, scale: 0.88, phase: 1.4 },
+      { pos: [0.4, 3.78, -3.4], color: 0xf7f6b8, scale: 0.96, phase: 2.6 },
+      { pos: [2.9, 3.55, -2.5], color: 0xe5dcf7, scale: 0.92, phase: 3.9 },
+      { pos: [4.55, 3.25, -0.2], color: 0xf7ddd0, scale: 1.08, phase: 5.1 },
+    ];
+
+    const floatingStars: { mesh: THREE.Mesh; baseY: number; phase: number }[] = [];
+    starSpecs.forEach((spec) => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        roughness: 0.48,
+        metalness: 0.06,
+        envMapIntensity: 0.85,
+      });
+      const starMesh = new THREE.Mesh(starGeo, mat);
+      starMesh.position.set(...spec.pos);
+      starMesh.scale.setScalar(spec.scale);
+      starMesh.rotation.z = spec.phase * 0.35;
+      scene.add(starMesh);
+      floatingStars.push({ mesh: starMesh, baseY: spec.pos[1], phase: spec.phase });
+    });
 
     const exhibits: RoomExhibitObject[] = createRoomExhibits(mats);
     const hitProxies: THREE.Object3D[] = [];
@@ -465,6 +515,16 @@ export function MuseumRoomCanvas({
           collarMat.emissive.lerp(emphasized ? _emissiveWarm : _emissiveOff, Math.min(1, dt * 8));
         }
 
+        // Gentle idle bob & slow rotation for floating pastel star charms
+        if (!reducedMotion) {
+          for (let i = 0; i < floatingStars.length; i++) {
+            const st = floatingStars[i];
+            st.mesh.position.y = st.baseY + Math.sin(elapsed * 0.9 + st.phase) * 0.085;
+            st.mesh.rotation.y = Math.sin(elapsed * 0.45 + st.phase) * 0.55;
+            st.mesh.rotation.z = Math.cos(elapsed * 0.35 + st.phase) * 0.18;
+          }
+        }
+
         // Keep floating placard locked above hovered sculpture even while orbiting
         if (hoveredId && !tween.active) {
           projectLabel(hoveredId);
@@ -508,20 +568,23 @@ export function MuseumRoomCanvas({
 
   if (fallbackMode) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-[#F6F1E8] px-6 py-20">
-        <p className="museum-caption text-[#B66D4C]">Interactive Gallery Floorplan</p>
-        <p className="mt-2 font-serif text-2xl text-[#292824]">Select an Exhibit</p>
+      <div
+        data-route="room"
+        className="route-page-canvas flex h-full w-full flex-col items-center justify-center px-6 py-20"
+      >
+        <p className="museum-caption text-[#9A3B20]">Interactive Studio Room</p>
+        <p className="mt-2 font-serif text-3xl text-[#1E1C1A]">Pick a Corner to Explore</p>
         <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROOM_EXHIBITS.map((ex) => (
             <button
               key={ex.id}
               type="button"
               onClick={() => onSelectSection(ex.id)}
-              className="flex cursor-pointer flex-col border border-[#E6DCCE] bg-[#FFFCF6] p-5 text-left transition-colors hover:border-[#B66D4C]"
+              className="zine-sticker flex cursor-pointer flex-col rounded-[28px] bg-[#FFFDFB] p-6 text-left transition-all hover:-translate-y-0.5"
             >
-              <span className="museum-caption text-[#B66D4C]">{ex.accession}</span>
-              <span className="mt-2 font-serif text-xl text-[#292824]">{ex.label}</span>
-              <span className="mt-1 text-xs text-[#292824]/65">{ex.subtitle}</span>
+              <span className="museum-caption text-[#9A3B20]">{ex.accession}</span>
+              <span className="mt-2 font-serif text-xl text-[#1E1C1A]">{ex.label}</span>
+              <span className="mt-1 text-xs text-[#524B47]">{ex.subtitle}</span>
             </button>
           ))}
         </div>
@@ -530,29 +593,42 @@ export function MuseumRoomCanvas({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#F6F1E8]">
+    <div
+      data-route="room"
+      className="relative h-full w-full overflow-hidden bg-[#FFFCF8]"
+    >
       {/* Dedicated WebGL Mount Container */}
       <div ref={mountRef} className="h-full w-full touch-none" />
 
-      {/* Crisp Floating Hover Placard (Solid warm paper, zero backdrop-blur over WebGL) */}
+      {/* Whisper Paper-White to Soft Blush Perimeter Falloff */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          background:
+            'radial-gradient(ellipse 78% 72% at 50% 48%, transparent 58%, rgba(247, 221, 208, 0.28) 100%)',
+        }}
+      />
+
+      {/* Crisp Cutout Hover Placard (Solid white surface, zero backdrop-blur over WebGL) */}
       {hoveredPlacard && !activeSection && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full border border-[#292824]/18 bg-[#FFFCF6] px-4 py-2.5 shadow-[0_14px_32px_-16px_rgba(41,40,36,0.3)]"
+          className="zine-sticker pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-[22px] bg-[#FFFFFF] px-4.5 py-3"
           style={{
             left: `${hoveredPlacard.x}px`,
             top: `${hoveredPlacard.y}px`,
           }}
         >
           <div className="flex items-baseline gap-2.5 whitespace-nowrap">
-            <span className="text-[11px] font-medium tabular-nums text-[#B66D4C]">
+            <span className="font-mono-index rounded-full bg-[#F9D8E4] px-2 py-0.5 text-[10px] font-medium tabular-nums text-[#7B2547]">
               {hoveredPlacard.accession}
             </span>
-            <span className="font-serif text-base leading-none text-[#292824]">
+            <span className="font-serif text-lg leading-none text-[#1E1C1A]">
               {hoveredPlacard.label}
             </span>
           </div>
-          <p className="mt-1 text-[11px] tracking-wide text-[#292824]/65 whitespace-nowrap">
+          <p className="font-mono-index mt-1.5 text-[10px] tracking-wide text-[#524B47] whitespace-nowrap">
             {hoveredPlacard.subtitle}
           </p>
         </div>

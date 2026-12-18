@@ -1,0 +1,43 @@
+import { type ReactNode, type RefObject } from 'react';
+import { ROOM_EXHIBITS, type SectionId } from '../data/exhibitionData';
+
+interface FullPageShellProps {
+  sectionId: SectionId;
+  isExiting: boolean;
+  onBackToRoom: () => void;
+  onSwitchSection: (sectionId: SectionId) => void;
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
+  disableScroll?: boolean;
+  children: ReactNode;
+}
+
+export function FullPageShell({
+  sectionId,
+  isExiting,
+  scrollContainerRef,
+  disableScroll = false,
+  children,
+}: FullPageShellProps) {
+  const currentMeta = ROOM_EXHIBITS.find((e) => e.id === sectionId) ?? ROOM_EXHIBITS[0];
+
+  return (
+    <div
+      data-route={sectionId}
+      role="region"
+      aria-label={`${currentMeta.label} — Full Page Exhibition`}
+      className={`print-fullpage-shell route-page-canvas fixed inset-0 z-40 flex flex-col ${
+        isExiting ? 'animate-fullpage-exit pointer-events-none' : 'animate-fullpage-enter'
+      }`}
+    >
+      {/* Full-Bleed Scrollable Page Interior (unified NavBar floats at app shell level) */}
+      <div
+        ref={scrollContainerRef}
+        className={`relative flex-1 ${
+          disableScroll ? 'overflow-hidden' : 'page-scroll overflow-y-auto scroll-smooth'
+        }`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

@@ -1,198 +1,492 @@
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { SCHOOL_MMDC_DATA } from '../../data/exhibitionData';
+import { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  Compass,
+  GraduationCap,
+  MapPin,
+  Sparkles,
+} from 'lucide-react';
+import { SCHOOL_MMDC_DATA, type MmdcModule, type SectionId } from '../../data/exhibitionData';
+import { ExhibitImage } from '../ExhibitImage';
+import { FullPageShell } from '../FullPageShell';
+import { SquiggleAccent } from '../SquiggleAccent';
 
 interface SchoolViewProps {
   onBackToRoom: () => void;
+  onSwitchSection: (sectionId: SectionId) => void;
   isExiting: boolean;
 }
 
-type TermTab = 'All' | 'Term 1' | 'Term 2' | 'Term 3';
+type TermFilter = 'All' | 'Term 1' | 'Term 2' | 'Term 3';
 
-const BINDER_TABS: { id: TermTab; label: string; shortNote: string }[] = [
-  { id: 'All', label: 'All Terms', shortNote: 'Full Index' },
-  { id: 'Term 1', label: 'Term 1', shortNote: 'Foundations' },
-  { id: 'Term 2', label: 'Term 2', shortNote: 'Systems' },
-  { id: 'Term 3', label: 'Term 3', shortNote: 'Current Studio' },
+const TERM_FILTERS: {
+  id: TermFilter;
+  label: string;
+  tag: string;
+  dotColor: string;
+  softBg: string;
+  softInk: string;
+}[] = [
+  {
+    id: 'All',
+    label: 'Full Route',
+    tag: 'All 6 Stops',
+    dotColor: '#4A337D',
+    softBg: 'bg-[#E5DCF7]',
+    softInk: 'text-[#4A337D]',
+  },
+  {
+    id: 'Term 1',
+    label: 'Term 1',
+    tag: 'Foundations',
+    dotColor: '#174E6B',
+    softBg: 'bg-[#CDE8F5]',
+    softInk: 'text-[#174E6B]',
+  },
+  {
+    id: 'Term 2',
+    label: 'Term 2',
+    tag: 'Systems',
+    dotColor: '#5E5806',
+    softBg: 'bg-[#F7F6B8]',
+    softInk: 'text-[#5E5806]',
+  },
+  {
+    id: 'Term 3',
+    label: 'Term 3',
+    tag: 'AI Strategy',
+    dotColor: '#7B2547',
+    softBg: 'bg-[#F9D8E4]',
+    softInk: 'text-[#7B2547]',
+  },
 ];
 
-export function SchoolView({ onBackToRoom, isExiting }: SchoolViewProps) {
-  const [activeTab, setActiveTab] = useState<TermTab>('All');
+const SKILL_STICKER_STYLES = [
+  'bg-[#E5DCF7] text-[#4A337D]',
+  'bg-[#CDE8F5] text-[#174E6B]',
+  'bg-[#F7F6B8] text-[#5E5806]',
+  'bg-[#F9D8E4] text-[#7B2547]',
+];
 
-  const modules =
-    activeTab === 'All'
-      ? SCHOOL_MMDC_DATA.modules
-      : SCHOOL_MMDC_DATA.modules.filter((m) => m.term === activeTab);
+const MILESTONE_BADGE_STYLES = [
+  'bg-[#F9D8E4] text-[#7B2547]',
+  'bg-[#E5DCF7] text-[#4A337D]',
+  'bg-[#F7F6B8] text-[#5E5806]',
+];
+
+export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolViewProps) {
+  const [termFilter, setTermFilter] = useState<TermFilter>('All');
+  const [selectedCode, setSelectedCode] = useState<string>(SCHOOL_MMDC_DATA.modules[0].code);
+
+  const visibleStops = useMemo(
+    () =>
+      termFilter === 'All'
+        ? SCHOOL_MMDC_DATA.modules
+        : SCHOOL_MMDC_DATA.modules.filter((m) => m.term === termFilter),
+    [termFilter],
+  );
+
+  const activeIdx = Math.max(
+    0,
+    visibleStops.findIndex((m) => m.code === selectedCode),
+  );
+  const activeStop: MmdcModule =
+    visibleStops[activeIdx] ?? visibleStops[0] ?? SCHOOL_MMDC_DATA.modules[0];
+
+  const completedCount = SCHOOL_MMDC_DATA.modules.filter((m) => m.status === 'Completed').length;
+  const totalCount = SCHOOL_MMDC_DATA.modules.length;
+  const progressPct = Math.round((completedCount / Math.max(1, totalCount)) * 100);
+
+  const handleTermChange = (term: TermFilter) => {
+    setTermFilter(term);
+    const nextList =
+      term === 'All'
+        ? SCHOOL_MMDC_DATA.modules
+        : SCHOOL_MMDC_DATA.modules.filter((m) => m.term === term);
+    if (nextList.length > 0 && !nextList.some((m) => m.code === selectedCode)) {
+      setSelectedCode(nextList[0].code);
+    }
+  };
+
+  const stepStop = (delta: -1 | 1) => {
+    if (visibleStops.length <= 1) return;
+    const next = (activeIdx + delta + visibleStops.length) % visibleStops.length;
+    setSelectedCode(visibleStops[next].code);
+  };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-label="School — MMDC Study Binder"
-      onClick={onBackToRoom}
-      className={`fixed inset-x-0 top-14 bottom-0 z-30 flex items-center justify-center bg-[#292824]/26 p-3 transition-opacity duration-200 sm:p-6 md:p-8 ${
-        isExiting ? 'opacity-0' : 'opacity-100'
-      }`}
+    <FullPageShell
+      sectionId="school"
+      isExiting={isExiting}
+      onBackToRoom={onBackToRoom}
+      onSwitchSection={onSwitchSection}
     >
-      {/* MMDC Architectural Study Binder Shell */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-full w-full max-w-[1060px] flex-col transition-all duration-200 ${
-          isExiting ? 'translate-y-4 scale-[0.98] opacity-0' : 'animate-facet-binder'
-        }`}
-      >
-        {/* Physical Top Binder Index Tabs Row */}
-        <div className="flex items-end justify-between gap-3 px-1">
+      <div className="mx-auto max-w-[1260px] px-4 pt-24 pb-28 sm:px-8 sm:pt-28">
+        {/* Crisp Editorial Academic Route Hero */}
+        <section className="relative overflow-hidden rounded-[38px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-7 shadow-[0_24px_64px_-32px_rgba(30,28,26,0.12)] sm:p-10 lg:p-12">
+          <div className="relative z-10 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#E5DCF7] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#4A337D] uppercase">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>[ 03 · mmdc study index ]</span>
+                </span>
+                <span className="font-mono-index rounded-full bg-[#CDE8F5] px-3.5 py-1 text-[10px] font-medium tracking-[0.08em] text-[#174E6B] uppercase">
+                  {completedCount}/{totalCount} stops logged
+                </span>
+              </div>
+
+              <div className="relative mt-4 inline-block">
+                <h1 className="font-serif text-5xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-6xl">
+                  {SCHOOL_MMDC_DATA.institution}
+                </h1>
+                <SquiggleAccent variant="underline" className="mt-1 h-4 w-44" />
+              </div>
+
+              <p className="mt-2 text-base font-medium text-[#4A337D] sm:text-lg">
+                {SCHOOL_MMDC_DATA.program}
+              </p>
+              <p className="mt-3.5 text-sm leading-[1.82] text-[#1E1C1A]/82 sm:text-[15px]">
+                {SCHOOL_MMDC_DATA.overview}
+              </p>
+            </div>
+
+            {/* Pastel Index Route Progress Card */}
+            <div className="w-full max-w-xs rounded-[28px] border border-[#1E1C1A]/8 bg-[#FAF2EE] p-5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="museum-caption text-[#524B47]">PPC Studio Route</span>
+                <span className="font-mono-index font-medium tabular-nums text-[#4A337D]">
+                  {progressPct}%
+                </span>
+              </div>
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#FFFFFF] ring-1 ring-[#1E1C1A]/8">
+                <div
+                  className="h-full rounded-full bg-[#D94E3B] transition-all duration-500"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#524B47]">
+                {SCHOOL_MMDC_DATA.learningModel}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Playful Zine Sticker Index Tabs */}
+        <div className="mt-9 mb-7 flex flex-wrap items-center justify-between gap-4">
           <div
-            className="flex items-end gap-1 overflow-x-auto"
+            className="flex flex-wrap items-center gap-2.5"
             role="tablist"
-            aria-label="MMDC academic term tabs"
+            aria-label="Filter academic route by term"
           >
-            {BINDER_TABS.map((tab) => {
-              const selected = tab.id === activeTab;
+            {TERM_FILTERS.map((tab) => {
+              const selected = tab.id === termFilter;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative cursor-pointer border-t border-x px-4 py-2.5 text-left transition-all whitespace-nowrap shrink-0 ${
+                  onClick={() => handleTermChange(tab.id)}
+                  className={`zine-sticker inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all ${
                     selected
-                      ? 'z-10 -mb-[1px] border-[#292824]/20 bg-[#FFFCF6] text-[#292824]'
-                      : 'border-[#292824]/12 bg-[#E6DCCE] text-[#292824]/70 hover:bg-[#EFE7DA] hover:text-[#292824]'
+                      ? 'bg-[#1E1C1A] text-[#FFFDFB] -translate-y-0.5'
+                      : `${tab.softBg} ${tab.softInk} hover:-translate-y-0.5`
                   }`}
                 >
-                  <span className="block text-xs font-medium">{tab.label}</span>
-                  <span className="hidden text-[10px] tracking-wide text-[#85866D] sm:block">
-                    {tab.shortNote}
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: tab.dotColor }}
+                  />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono-index hidden text-[10px] tracking-wide uppercase sm:inline ${
+                      selected ? 'text-[#FFFDFB]/75' : 'opacity-80'
+                    }`}
+                  >
+                    · {tab.tag}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToRoom}
-            className="mb-1.5 inline-flex cursor-pointer items-center gap-2 border border-[#292824]/20 bg-[#FFFCF6] px-3.5 py-2 text-xs font-medium text-[#292824] transition-colors hover:border-[#292824] hover:bg-[#292824] hover:text-[#FFFCF6] whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Room</span>
-          </button>
+          <span className="font-mono-index text-[11px] text-[#524B47]">
+            PICK A STOP TO INSPECT ITS ARTIFACT →
+          </span>
         </div>
 
-        {/* Main Binder Folio Body */}
-        <div className="flex min-h-0 flex-1 overflow-hidden border border-[#292824]/20 bg-[#FFFCF6] shadow-[0_30px_76px_-26px_rgba(41,40,36,0.36)]">
-          {/* Subtle Architectural Binder Spine Margin (desktop) */}
-          <div
-            aria-hidden="true"
-            className="hidden w-12 shrink-0 flex-col items-center justify-around border-r border-[#E6DCCE] bg-[#F6F1E8] py-12 md:flex"
+        {/* ================================================================ */}
+        {/* INTERACTIVE CHECKPOINT ROUTE + ARTIFACT STATION BOARD            */}
+        {/* ================================================================ */}
+        <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+          {/* LEFT: Tactile Winding Checkpoint Track */}
+          <nav
+            aria-label="MMDC module checkpoints"
+            className="relative rounded-[36px] bg-[#FFFDFB] p-5 shadow-[0_22px_56px_-28px_rgba(30,28,26,0.13)] ring-1 ring-[#1E1C1A]/6 sm:p-6 lg:col-span-5"
           >
-            {[0, 1, 2].map((hole) => (
-              <span
-                key={hole}
-                className="h-3.5 w-3.5 rounded-full border border-[#292824]/20 bg-[#E6DCCE]/60"
-              />
-            ))}
-          </div>
+            <div className="mb-4 flex items-center justify-between px-2">
+              <span className="museum-caption text-[#524B47]">Checkpoint Index</span>
+              <span className="font-mono-index rounded-full bg-[#E5F4FD] px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-[#1C5A85]">
+                {visibleStops.length} {visibleStops.length === 1 ? 'STOP' : 'STOPS'}
+              </span>
+            </div>
 
-          {/* Scrollable Binder Page */}
-          <div className="drawer-scroll flex-1 overflow-y-auto px-6 py-7 sm:px-10 sm:py-9">
-            {/* MMDC Dossier Masthead */}
-            <header className="flex flex-col justify-between gap-5 border-b border-[#E6DCCE] pb-6 md:flex-row md:items-end">
-              <div>
-                <p className="museum-caption text-[#B66D4C]">03 · Academic Study Dossier</p>
-                <h2 className="mt-2 font-serif text-3xl leading-tight text-[#292824] sm:text-4xl">
-                  {SCHOOL_MMDC_DATA.institution}
-                </h2>
-                <p className="mt-1.5 text-sm font-medium text-[#292824]/80">
-                  {SCHOOL_MMDC_DATA.program}
-                </p>
-              </div>
-              <div className="max-w-xs text-xs leading-relaxed text-[#85866D] md:text-right">
-                <p className="font-medium text-[#292824]/75">PPC Studio Model</p>
-                <p className="mt-0.5">{SCHOOL_MMDC_DATA.learningModel}</p>
-              </div>
-            </header>
+            <div className="relative pl-10">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 32 400"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute top-6 bottom-6 left-2 h-[calc(100%-48px)] w-6 overflow-visible"
+              >
+                <path
+                  d="M 16 0 C 26 70, 6 140, 16 205 C 26 270, 6 335, 16 400"
+                  fill="none"
+                  stroke="#E5B7A3"
+                  strokeWidth="2.5"
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                />
+              </svg>
 
-            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#292824]/80">
-              {SCHOOL_MMDC_DATA.overview}
-            </p>
+              <div className="space-y-3">
+                {visibleStops.map((stop) => {
+                  const isActive = stop.code === activeStop.code;
+                  const isCompleted = stop.status === 'Completed';
 
-            {/* Compact Scholarship & Milestone Callouts */}
-            <section
-              aria-label="Milestones and scholarship highlights"
-              className="mt-7 grid grid-cols-1 divide-y divide-[#E6DCCE] border border-[#E6DCCE] bg-[#F6F1E8] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-            >
-              {SCHOOL_MMDC_DATA.milestones.map((ms) => (
-                <div key={ms.title} className="p-4 sm:p-5">
-                  <p className="museum-caption text-[#B66D4C]">{ms.label}</p>
-                  <p className="mt-1.5 font-serif text-lg leading-snug text-[#292824]">
-                    {ms.title}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#292824]/70">{ms.detail}</p>
-                </div>
-              ))}
-            </section>
+                  return (
+                    <button
+                      key={stop.code}
+                      type="button"
+                      onClick={() => setSelectedCode(stop.code)}
+                      aria-current={isActive ? 'step' : undefined}
+                      className={`group relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-[26px] p-4 text-left transition-all duration-300 ${
+                        isActive
+                          ? 'bg-[#1E1C1A] text-[#FFFDFB] shadow-[0_18px_40px_-20px_rgba(30,28,26,0.48)]'
+                          : 'bg-[#FAF2EE] text-[#1E1C1A] hover:-translate-y-0.5 hover:bg-[#F7DDD0]/65'
+                      }`}
+                    >
+                      {/* Tactile Checkpoint Pin on the Path */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-1/2 -left-[34px] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FFFFFF] transition-all duration-300 ${
+                          isActive
+                            ? 'scale-110 bg-[#DF6B4A] text-[#FFFDFB] shadow-[0_0_0_5px_rgba(223,107,74,0.22)]'
+                            : isCompleted
+                              ? 'bg-[#543E8E] text-[#FFFDFB]'
+                              : 'bg-[#FEF1D2] text-[#7F4D00] ring-1 ring-[#F2B441]/55'
+                        }`}
+                      >
+                        {isCompleted ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Compass className="h-3.5 w-3.5" />
+                        )}
+                      </span>
 
-            {/* Module & Artifact Cards Grid */}
-            <section aria-label="Coursework modules" className="mt-8">
-              <div className="mb-4 flex items-center justify-between text-xs text-[#85866D]">
-                <span className="museum-caption text-[#292824]">
-                  {activeTab === 'All' ? 'All Recorded Modules' : `${activeTab} Coursework`}
-                </span>
-                <span className="tabular-nums">
-                  0{modules.length} {modules.length === 1 ? 'module' : 'modules'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                {modules.map((mod) => (
-                  <article
-                    key={mod.code}
-                    className="flex flex-col justify-between border border-[#E6DCCE] bg-[#FFFCF6] p-5 transition-colors hover:border-[#B66D4C]/65"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium tabular-nums text-[#B66D4C]">
-                          {mod.code} · {mod.term}
-                        </span>
-                        <span
-                          className={
-                            mod.status === 'In Progress'
-                              ? 'font-medium text-[#B66D4C]'
-                              : 'text-[#85866D]'
-                          }
+                      <div className="min-w-0">
+                        <div className="font-mono-index flex flex-wrap items-center gap-2 text-[10px]">
+                          <span
+                            className={`font-bold tabular-nums uppercase ${
+                              isActive ? 'text-[#F2B441]' : 'text-[#9A3B20]'
+                            }`}
+                          >
+                            STOP {stop.stopNumber}
+                          </span>
+                          <span className={isActive ? 'text-[#FFFDFB]/72' : 'text-[#524B47]'}>
+                            {stop.term} · {stop.code}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-serif text-lg leading-snug">
+                          {stop.checkpointTitle}
+                        </p>
+                        <p
+                          className={`mt-0.5 truncate text-xs ${
+                            isActive ? 'text-[#FFFDFB]/80' : 'text-[#524B47]'
+                          }`}
                         >
-                          {mod.status}
-                        </span>
+                          {stop.artifact}
+                        </p>
                       </div>
 
-                      <h3 className="mt-2 font-serif text-xl leading-snug text-[#292824]">
-                        {mod.title}
-                      </h3>
+                      <span
+                        className={`font-mono-index shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                          isActive
+                            ? 'bg-[#FFFDFB]/15 text-[#FFFDFB]'
+                            : isCompleted
+                              ? 'bg-[#E5F4FD] text-[#1C5A85]'
+                              : 'bg-[#FEF1D2] text-[#7F4D00]'
+                        }`}
+                      >
+                        {isCompleted ? 'Done' : 'Live'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </nav>
 
-                      <div className="mt-3.5 border-y border-[#E6DCCE] bg-[#F6F1E8]/70 px-3.5 py-2.5 text-xs">
-                        <span className="museum-caption mr-2 text-[#85866D]">Artifact</span>
-                        <span className="font-medium text-[#292824]">{mod.artifact}</span>
-                      </div>
+          {/* RIGHT: Active Checkpoint Artifact & Reflection Station */}
+          <article
+            key={activeStop.code}
+            aria-label={`Checkpoint ${activeStop.stopNumber} — ${activeStop.title}`}
+            className="animate-card-settle overflow-hidden rounded-[38px] bg-[#FFFDFB] shadow-[0_28px_72px_-30px_rgba(30,28,26,0.14)] ring-1 ring-[#1E1C1A]/6 lg:col-span-7"
+          >
+            <div className="p-6 sm:p-9">
+              {/* Station Meta Row */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="zine-sticker font-mono-index inline-flex items-center gap-1.5 rounded-full bg-[#F0EAFC] px-3.5 py-1 text-[10px] font-bold tracking-[0.08em] text-[#543E8E] uppercase">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Stop {activeStop.stopNumber} · {activeStop.term}
+                    </span>
+                  </span>
+                  <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[11px] font-bold tabular-nums text-[#524B47]">
+                    {activeStop.code}
+                  </span>
+                </div>
 
-                      <p className="mt-3.5 text-sm leading-relaxed text-[#292824]/80">
-                        {mod.studyNote}
-                      </p>
-                    </div>
+                <span
+                  className={`font-mono-index rounded-full px-3.5 py-1 text-[10px] font-bold tracking-[0.08em] uppercase ${
+                    activeStop.status === 'In Progress'
+                      ? 'bg-[#DF6B4A] text-[#FFFDFB]'
+                      : 'bg-[#E5F4FD] text-[#1C5A85]'
+                  }`}
+                >
+                  {activeStop.status}
+                </span>
+              </div>
 
-                    <p className="mt-4 border-t border-[#E6DCCE]/70 pt-3 font-serif text-base italic text-[#B66D4C]">
-                      “{mod.takeaway}”
-                    </p>
-                  </article>
+              <h2 className="mt-4 font-serif text-3xl leading-tight text-[#1E1C1A] sm:text-[2.15rem]">
+                {activeStop.title}
+              </h2>
+
+              {/* Iridescent Halo Outer Wrapper + 100% Un-Tinted Crisp White Artifact Cutout Frame */}
+              <div className="iridescent-halo mt-6 rounded-[30px] p-2.5 shadow-[0_18px_40px_-24px_rgba(30,28,26,0.16)]">
+                <div className="overflow-hidden rounded-[23px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
+                  <div className="aspect-[16/9] w-full overflow-hidden rounded-[17px] bg-[#FFFFFF]">
+                    <ExhibitImage
+                      src={activeStop.image}
+                      alt={activeStop.imageAlt}
+                      title={activeStop.artifact}
+                      caption={`${activeStop.code} · ${activeStop.term}`}
+                      subtitle={activeStop.checkpointTitle}
+                      badge={`Stop ${activeStop.stopNumber}`}
+                      variant="artifact"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Studio Artifact Highlight Strip */}
+              <div className="mt-6 flex items-start gap-3 rounded-[24px] bg-[#FAF2EE] px-5 py-4 ring-1 ring-[#1E1C1A]/5">
+                <BookOpen
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#DF6B4A]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <span className="museum-caption block text-[#524B47]">Delivered Artifact</span>
+                  <span className="mt-0.5 block text-sm font-medium text-[#1E1C1A]">
+                    {activeStop.artifact}
+                  </span>
+                </div>
+              </div>
+
+              {/* Studio Reflection */}
+              <p className="mt-5 text-[15px] leading-[1.82] text-[#1E1C1A]/85">
+                {activeStop.studyNote}
+              </p>
+
+              {/* Skills Gained Sticker Pills */}
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {activeStop.skillsGained.map((skill, idx) => (
+                  <span
+                    key={skill}
+                    className={`rounded-full px-3.5 py-1 text-xs font-medium ${
+                      SKILL_STICKER_STYLES[idx % SKILL_STICKER_STYLES.length]
+                    }`}
+                  >
+                    {skill}
+                  </span>
                 ))}
               </div>
-            </section>
-          </div>
+
+              {/* Key Takeaway Quote */}
+              <div className="mt-6 flex items-start gap-2.5 border-t border-[#1E1C1A]/8 pt-5">
+                <Sparkles
+                  className="mt-1 h-4 w-4 shrink-0 text-[#DF6B4A]"
+                  aria-hidden="true"
+                />
+                <p className="font-serif text-lg italic text-[#543E8E]">
+                  “{activeStop.takeaway}”
+                </p>
+              </div>
+            </div>
+
+            {/* Checkpoint Route Stepping Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF2EE] px-6 py-4 sm:px-9">
+              <span className="font-mono-index text-[11px] font-bold tabular-nums text-[#524B47]">
+                STOP 0{activeIdx + 1} / 0{visibleStops.length}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => stepStop(-1)}
+                  disabled={visibleStops.length <= 1}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FFFDFB] px-4 py-2 text-xs font-medium text-[#1E1C1A] shadow-[0_6px_16px_-12px_rgba(30,28,26,0.22)] ring-1 ring-[#1E1C1A]/8 transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFDFB] disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Prev Stop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepStop(1)}
+                  disabled={visibleStops.length <= 1}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFDFB] transition-colors hover:bg-[#DF6B4A] disabled:opacity-40"
+                >
+                  <span>Next Stop</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
         </div>
+
+        {/* MMDC Milestone & Standing Sticker Cards */}
+        <section aria-label="MMDC milestones and scholarship notes" className="mt-12">
+          <div className="mb-4 flex items-center justify-between px-1">
+            <p className="museum-caption text-[#524B47]">Milestones &amp; Recognition</p>
+            <span className="font-script text-lg text-[#9A3B20]">honors &amp; highlights</span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {SCHOOL_MMDC_DATA.milestones.map((ms, idx) => (
+              <div
+                key={ms.title}
+                className="rounded-[32px] bg-[#FFFDFB] p-6 shadow-[0_20px_50px_-28px_rgba(30,28,26,0.13)] ring-1 ring-[#1E1C1A]/6 sm:p-7"
+              >
+                <span
+                  className={`zine-sticker font-mono-index inline-flex rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.08em] uppercase ${
+                    MILESTONE_BADGE_STYLES[idx % MILESTONE_BADGE_STYLES.length]
+                  }`}
+                >
+                  {ms.label}
+                </span>
+                <h3 className="mt-4 font-serif text-xl leading-snug text-[#1E1C1A]">
+                  {ms.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#524B47]">{ms.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
-    </div>
+    </FullPageShell>
   );
 }
