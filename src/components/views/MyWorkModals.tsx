@@ -119,7 +119,7 @@ export function CaseStudyFullPageStage({
         {/* Expansive Halo + Un-tinted White Cutout Visual Frame */}
         <div className="iridescent-halo mt-8 rounded-[34px] p-3 sm:p-4">
           <div className="overflow-hidden rounded-[26px] bg-[#FFFFFF] p-2.5 shadow-[0_22px_54px_-28px_rgba(30,28,26,0.22)] ring-1 ring-[#1E1C1A]/8">
-            <div className="aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[18px] bg-[#FFFFFF]">
+            <div className="aspect-[16/9] max-h-[540px] w-full overflow-hidden rounded-[18px] bg-[#FFFFFF]">
               <ExhibitImage
                 src={study.image}
                 alt={study.imageAlt}
@@ -128,6 +128,7 @@ export function CaseStudyFullPageStage({
                 subtitle={study.role}
                 badge={study.accession}
                 variant="artifact"
+                fit="contain"
               />
             </div>
           </div>
@@ -386,7 +387,7 @@ export function ArtifactLightbox({ artifact, study, onClose }: ArtifactLightboxP
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-rise flex max-h-[calc(100dvh-7rem)] w-full max-w-[880px] flex-col overflow-hidden rounded-[36px] border-2 border-white bg-[#FFFDFB] shadow-[0_40px_100px_-24px_rgba(12,11,9,0.65)]"
+        className="animate-modal-rise flex max-h-[calc(100dvh-7rem)] w-full max-w-[1060px] flex-col overflow-hidden rounded-[36px] border-2 border-white bg-[#FFFDFB] shadow-[0_40px_100px_-24px_rgba(12,11,9,0.65)]"
       >
         <div className="flex items-center justify-between gap-4 border-b border-[#1E1C1A]/8 bg-[#FAF2EE] px-6 py-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -408,7 +409,7 @@ export function ArtifactLightbox({ artifact, study, onClose }: ArtifactLightboxP
         </div>
 
         <div className="page-scroll flex-1 overflow-y-auto p-5 sm:p-8">
-          <div className="aspect-[16/10] w-full overflow-hidden rounded-[26px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/10">
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-[26px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/10">
             <div className="h-full w-full overflow-hidden rounded-[20px] bg-[#FFFFFF]">
               <ExhibitImage
                 src={artifact.image}
@@ -418,6 +419,7 @@ export function ArtifactLightbox({ artifact, study, onClose }: ArtifactLightboxP
                 subtitle={study.client}
                 badge={study.year}
                 variant="artifact"
+                fit="contain"
               />
             </div>
           </div>

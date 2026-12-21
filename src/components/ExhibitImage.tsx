@@ -9,6 +9,7 @@ interface ExhibitImageProps {
   subtitle?: string;
   badge?: string;
   variant?: 'editorial' | 'certificate' | 'artifact';
+  fit?: 'cover' | 'contain';
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export function ExhibitImage({
   subtitle,
   badge,
   variant = 'editorial',
+  fit = 'cover',
   className = '',
 }: ExhibitImageProps) {
   const [failed, setFailed] = useState(false);
@@ -127,7 +129,7 @@ export function ExhibitImage({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`h-full w-full object-cover ${className}`}
+      className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
       loading="lazy"
     />
   );
