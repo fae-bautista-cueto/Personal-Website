@@ -182,7 +182,7 @@ export function CutoutCard({
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group flex flex-col overflow-hidden rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-3 shadow-[0_18px_44px_-28px_rgba(30,28,26,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-26px_rgba(30,28,26,0.24)] ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-3 shadow-[4px_4px_0_#111111] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#111111] ${className}`}
     >
       {/* Hidden preloader to cleanly catch broken image URLs */}
       {image && !imgFailed && (
@@ -195,9 +195,9 @@ export function CutoutCard({
         />
       )}
 
-      {/* Top tearoom.world-style micro header bar */}
-      <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <span className="font-mono-index text-[10px] tracking-[0.1em] text-[#524B47] uppercase">
+      {/* Top zine running micro header bar */}
+      <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#111111]/15 pb-1.5 px-0.5">
+        <span className="font-mono-index text-[10px] font-medium tracking-[0.12em] text-[#111111] uppercase">
           {indexCode ?? '01 PHOTO'}
         </span>
         <button
@@ -208,14 +208,13 @@ export function CutoutCard({
           }}
           aria-pressed={isPopped}
           title="Click to shift star cutouts"
-          className="font-mono-index cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] transition-colors hover:bg-[#FAF2EE]"
-          style={{ color: palette.ink }}
+          className="font-mono-index cursor-pointer rounded-[2px] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.06em] text-[#E02B7A] transition-colors hover:bg-[#111111] hover:text-[#FFFFFF]"
         >
           {isPopped ? '[ re-punched ]' : '[ cut out ]'}
         </button>
       </div>
 
-      {/* Stacked Photo + Mirrored Pastel Star Cutout Diptych */}
+      {/* Stacked Photo + Mirrored Star Cutout Diptych */}
       <div
         onClick={() => {
           handleToggleCutout();
@@ -230,9 +229,7 @@ export function CutoutCard({
             onOpen();
           }
         }}
-        className={`overflow-hidden rounded-[20px] ring-1 ring-[#1E1C1A]/8 ${
-          onOpen ? 'cursor-pointer' : 'cursor-pointer'
-        }`}
+        className="cursor-pointer overflow-hidden rounded-[2px] border border-[#111111]"
       >
         {/* TOP HALF: Photograph with 5-point star holes revealing pastel tone */}
         <svg
@@ -360,35 +357,33 @@ export function CutoutCard({
       {/* Optional Editorial Caption & Open Trigger */}
       {(title || caption) && (
         <div
-          className={`flex flex-1 flex-col justify-between px-1.5 ${
+          className={`flex flex-1 flex-col justify-between px-1 ${
             compact ? 'pt-3 pb-0.5' : 'pt-4 pb-1'
           }`}
         >
           <div>
             {title && (
-              <h3 className="font-serif text-[1.45rem] leading-[1.12] tracking-tight text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
+              <h3 className="font-serif text-[1.6rem] leading-[1.05] tracking-[-0.03em] text-[#111111] transition-colors group-hover:text-[#E02B7A]">
                 {title}
               </h3>
             )}
             {caption && (
-              <p
-                className={`mt-1.5 text-xs leading-relaxed text-[#524B47] ${
-                  compact ? 'line-clamp-2' : 'line-clamp-2'
-                }`}
-              >
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#42403C]">
                 {caption}
               </p>
             )}
           </div>
 
           {(meta || onOpen) && (
-            <div className="mt-3.5 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-2.5 text-[11px] text-[#524B47]">
-              <span className="font-mono-index text-[10px] uppercase">{meta ?? ''}</span>
+            <div className="mt-3.5 flex items-center justify-between border-t border-[#111111]/15 pt-2.5 text-[11px] text-[#42403C]">
+              <span className="font-mono-index text-[10px] tracking-[0.06em] uppercase">
+                {meta ?? ''}
+              </span>
               {onOpen && (
                 <button
                   type="button"
                   onClick={onOpen}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium text-[#1E1C1A] uppercase transition-colors hover:text-[#D94E3B]"
+                  className="font-mono-index inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium text-[#111111] uppercase transition-colors hover:text-[#E02B7A]"
                 >
                   <span>Open</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

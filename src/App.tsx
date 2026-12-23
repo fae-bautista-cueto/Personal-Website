@@ -98,7 +98,7 @@ export default function App() {
   return (
     <div
       data-route="room"
-      className="relative h-[100dvh] w-full overflow-hidden bg-[#FFFCF8] text-[#1E1C1A]"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#F6F4EF] text-[#111111]"
     >
       {/* Unified Hover-Revealed Floating NavBar (shared across 3D room & all 5 full-page views) */}
       <NavBar
@@ -118,20 +118,20 @@ export default function App() {
         />
       </main>
 
-      {/* Quiet Editorial Room Orientation Hint */}
+      {/* Sharp Zine-Stamp Room Orientation Hint */}
       {!activeSection && !openPageSection && (
         <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
-          <p className="font-mono-index rounded-full border border-[#1E1C1A]/10 bg-[#FFFCF8]/95 px-5 py-2 text-[10px] font-medium tracking-[0.1em] text-[#524B47] uppercase shadow-[0_12px_28px_-16px_rgba(30,28,26,0.2)]">
-            [ Drag to orbit · Scroll to zoom · Click any exhibit to step inside ]
+          <p className="font-mono-index rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#111111] uppercase shadow-[3px_3px_0_#111111]">
+            [ DRAG TO ORBIT · SCROLL TO ZOOM · CLICK ANY EXHIBIT TO STEP INSIDE ]
           </p>
         </div>
       )}
 
-      {/* Mobile Curved Floating 5-Item Quick-Jump Bar (only when in 3D room) */}
+      {/* Mobile Sharp Zine 5-Item Quick-Jump Bar (only when in 3D room) */}
       {!openPageSection && (
         <nav
           aria-label="Mobile exhibit quick jump"
-          className="no-print fixed inset-x-3 bottom-3 z-20 rounded-full border border-[#1E1C1A]/10 bg-[#FFFCF8]/95 p-1.5 shadow-[0_16px_36px_-18px_rgba(30,28,26,0.24)] md:hidden"
+          className="no-print fixed inset-x-3 bottom-3 z-20 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] p-1.5 shadow-[4px_4px_0_#111111] md:hidden"
         >
           <div className="page-scroll flex items-center justify-between gap-1 overflow-x-auto">
             {ROOM_EXHIBITS.map((exhibit) => {
@@ -141,10 +141,10 @@ export default function App() {
                   key={exhibit.id}
                   type="button"
                   onClick={() => handleSelectSectionFromRoom(exhibit.id)}
-                  className={`flex-1 cursor-pointer rounded-full px-3 py-2 text-center text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`font-mono-index flex-1 cursor-pointer rounded-[2px] px-2.5 py-2 text-center text-[10px] font-medium tracking-[0.04em] uppercase transition-colors whitespace-nowrap shrink-0 ${
                     isSelected
-                      ? 'bg-[#1E1C1A] text-[#FFFCF8]'
-                      : 'text-[#524B47] hover:bg-[#F9D8E4]/55 hover:text-[#1E1C1A]'
+                      ? 'bg-[#111111] text-[#FFFFFF]'
+                      : 'text-[#111111] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   {exhibit.label}

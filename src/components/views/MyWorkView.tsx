@@ -23,32 +23,10 @@ interface MyWorkViewProps {
   isExiting: boolean;
 }
 
-const BAND_PASTELS = [
-  {
-    matBg: 'bg-[#CDE8F5]/75',
-    pillBg: 'bg-[#CDE8F5]',
-    pillInk: 'text-[#174E6B]',
-  },
-  {
-    matBg: 'bg-[#F9D8E4]/75',
-    pillBg: 'bg-[#F9D8E4]',
-    pillInk: 'text-[#7B2547]',
-  },
-  {
-    matBg: 'bg-[#F7F6B8]/75',
-    pillBg: 'bg-[#F7F6B8]',
-    pillInk: 'text-[#5E5806]',
-  },
-  {
-    matBg: 'bg-[#F7DDD0]/80',
-    pillBg: 'bg-[#F7DDD0]',
-    pillInk: 'text-[#8C3820]',
-  },
-  {
-    matBg: 'bg-[#E5DCF7]/80',
-    pillBg: 'bg-[#E5DCF7]',
-    pillInk: 'text-[#4A337D]',
-  },
+const RISO_BAND_PLATES = [
+  { pattern: 'riso-halftone-cobalt', accent: '#2D3A8C' },
+  { pattern: 'riso-halftone-magenta', accent: '#E02B7A' },
+  { pattern: 'riso-halftone-ink', accent: '#C81D25' },
 ] as const;
 
 export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkViewProps) {
@@ -56,6 +34,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
   const [activeTag, setActiveTag] = useState<WorkTag>('All');
   const [stageStudyId, setStageStudyId] = useState<string | null>(null);
   const [lightboxArtifact, setLightboxArtifact] = useState<WorkArtifactItem | null>(null);
+  const [activePlateByStudy, setActivePlateByStudy] = useState<Record<string, number>>({});
 
   const filtered = useMemo(() => {
     return activeTag === 'All'
@@ -95,7 +74,6 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
     [stageIdx, filtered, scrollTop],
   );
 
-  // Keyboard navigation: Esc unwinds layers cleanly; Left/Right steps case studies in Stage
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -145,9 +123,16 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
       onSwitchSection={onSwitchSection}
       scrollContainerRef={scrollRef}
     >
-      <div className="mx-auto max-w-[1280px] overflow-x-clip px-4 pt-16 pb-24 sm:px-8 sm:pt-20">
+      <div className="mx-auto max-w-[1260px] overflow-x-clip px-4 pt-20 pb-24 sm:px-8 sm:pt-24">
+        {/* Top Running Archive Header */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] pb-2.5 font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111] uppercase">
+          <span>ISSUE 01 · 02 / THE ARCHIVE</span>
+          <span className="text-[#2D3A8C] tabular-nums">
+            {filtered.length} {filtered.length === 1 ? 'CASE STUDY' : 'CASE STUDIES'}
+          </span>
+        </div>
+
         {activeStageStudy ? (
-          /* FULL-PAGE CASE-STUDY STAGE */
           <CaseStudyFullPageStage
             study={activeStageStudy}
             index={stageIdx}
@@ -160,32 +145,19 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
             }}
           />
         ) : (
-          /* BOLD EDITORIAL-ZINE CASE-STUDY BANDS */
           <>
-            <header className="mb-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono-index rounded-full bg-[#CDE8F5] px-3.5 py-1 text-[10px] font-medium tracking-[0.1em] text-[#174E6B] uppercase">
-                  [ 02 · selected work ]
-                </span>
-                <span className="font-mono-index rounded-full bg-[#F7F6B8] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#5E5806] uppercase">
-                  {filtered.length} {filtered.length === 1 ? 'case study' : 'case studies'}
-                </span>
-              </div>
-
-              <div className="relative mt-2.5 inline-block">
-                <h1 className="font-serif text-4xl leading-[0.98] tracking-[-0.015em] text-[#1E1C1A] sm:text-5xl lg:text-[3.55rem]">
+            <header className="mb-9">
+              <div className="relative inline-block">
+                <h1 className="font-serif text-5xl leading-[0.94] tracking-[-0.04em] text-[#111111] sm:text-6xl lg:text-[4.5rem]">
                   Proof, Systems &amp;{' '}
-                  <em className="italic text-[#A63324]">Real-World Outcomes</em>
+                  <em className="italic text-[#2D3A8C]">Real-World Outcomes</em>
                 </h1>
-                <SquiggleAccent
-                  variant="underline"
-                  className="mt-1 h-3.5 w-40 sm:w-48"
-                />
+                <SquiggleAccent variant="underline" color="#2D3A8C" className="mt-1.5 h-3.5 w-44" />
               </div>
 
-              {/* Single Quiet, Borderless Discipline Filter Row */}
+              {/* Crisp Printed Discipline Filter Tabs */}
               <div
-                className="mt-4 flex flex-wrap items-center gap-1.5"
+                className="mt-6 flex flex-wrap items-center gap-1.5"
                 role="tablist"
                 aria-label="Filter engagements by discipline"
               >
@@ -198,10 +170,10 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActiveTag(tag)}
-                      className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                      className={`font-mono-index cursor-pointer rounded-[2px] border-[1.5px] border-[#111111] px-3 py-1.5 text-[10.5px] font-medium tracking-[0.06em] uppercase transition-all ${
                         selected
-                          ? 'bg-[#1E1C1A] text-[#FFFDFB] shadow-[0_10px_22px_-12px_rgba(30,28,26,0.45)]'
-                          : 'bg-[#FAF2EE] text-[#524B47] hover:bg-[#F7DDD0] hover:text-[#1E1C1A]'
+                          ? 'bg-[#111111] text-[#FFFFFF] shadow-[3px_3px_0_#2D3A8C]'
+                          : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#F6F4EF]'
                       }`}
                     >
                       {tag}
@@ -211,140 +183,191 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
               </div>
             </header>
 
-            {/* Spacious Editorial Case-Study Bands (Zero Horizontal Carousels) */}
-            <div key={activeTag} className="space-y-6">
+            {/* Asymmetric Zine-Spread Case-Study Plates */}
+            <div key={activeTag} className="space-y-8">
               {filtered.map((study, idx) => {
-                const palette = BAND_PASTELS[idx % BAND_PASTELS.length];
+                const plate = RISO_BAND_PLATES[idx % RISO_BAND_PLATES.length];
                 const reverseMedia = idx % 2 === 1;
+                const issueNum = String(idx + 1).padStart(2, '0');
+                const visualPlates = study.artifactsGallery.filter((item) => Boolean(item.image));
+                const activePlateIdx = Math.min(
+                  activePlateByStudy[study.id] ?? 0,
+                  Math.max(0, visualPlates.length - 1),
+                );
+                const activePlate = visualPlates[activePlateIdx];
+                const displayImage = activePlate?.image ?? study.image;
+                const displayAlt = activePlate?.imageAlt ?? study.imageAlt;
 
                 return (
                   <article
                     key={study.id}
-                    style={{ animationDelay: `${idx * 55}ms` }}
-                    className="animate-card-settle group relative overflow-hidden rounded-[36px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_68px_-28px_rgba(30,28,26,0.2)] sm:p-7 lg:p-8"
+                    style={{ animationDelay: `${idx * 45}ms` }}
+                    className="animate-card-settle group overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] shadow-[5px_5px_0_#111111] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#111111]"
                   >
-                    <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-9">
-                      {/* Pastel Cutout Mat: Real Proof Collage OR Verified Highlights Summary (zero empty image placeholders) */}
+                    {/* Spread Top Running Meta Rule */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] bg-[#F6F4EF] px-5 py-2 font-mono-index text-[10px] tracking-[0.12em] uppercase sm:px-7">
+                      <span className="font-bold tabular-nums" style={{ color: plate.accent }}>
+                        PLATE {issueNum} · {study.client}
+                      </span>
+                      <span className="tabular-nums text-[#42403C]">
+                        {study.accession} / {study.year}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
+                      {/* Visual Proof Plate OR Bold Text-Only Poster Block */}
                       <div
-                        className={`lg:col-span-6 ${reverseMedia ? 'lg:order-2' : 'lg:order-1'}`}
+                        className={`flex flex-col justify-between gap-3 p-5 sm:p-6 lg:col-span-6 ${plate.pattern} ${
+                          reverseMedia
+                            ? 'border-t-[1.5px] border-[#111111] lg:order-2 lg:border-t-0 lg:border-l-[1.5px]'
+                            : 'border-b-[1.5px] border-[#111111] lg:order-1 lg:border-r-[1.5px] lg:border-b-0'
+                        }`}
                       >
                         <button
                           type="button"
                           onClick={() => openStudyStage(study.id)}
-                          className="relative block w-full cursor-pointer text-left focus:outline-none"
+                          className="relative flex w-full flex-1 cursor-pointer flex-col justify-between text-left focus:outline-none"
                         >
-                          <div className={`rounded-[30px] p-3.5 sm:p-4 ${palette.matBg}`}>
-                            {study.image ? (
-                              <div className="overflow-hidden rounded-[22px] bg-[#FFFFFF] p-2 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.2)] ring-1 ring-[#1E1C1A]/8">
-                                <div className="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
-                                  <ExhibitImage
-                                    src={study.image}
-                                    alt={study.imageAlt}
-                                    title={study.client}
-                                    caption={study.accession}
-                                    subtitle={study.role}
-                                    variant="artifact"
-                                    fit="contain"
-                                    className="transition-transform duration-500 group-hover:scale-[1.02]"
-                                  />
-                                </div>
+                          {displayImage ? (
+                            <div className="overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-2 shadow-[3px_3px_0_#111111]">
+                              <div className="aspect-[16/10] w-full overflow-hidden border border-[#111111]/20 bg-[#FFFFFF]">
+                                <ExhibitImage
+                                  src={displayImage}
+                                  alt={displayAlt}
+                                  title={study.client}
+                                  caption={study.accession}
+                                  subtitle={study.role}
+                                  variant="artifact"
+                                  fit="contain"
+                                  className="transition-transform duration-500 group-hover:scale-[1.02]"
+                                />
                               </div>
-                            ) : (
-                              <div className="rounded-[22px] bg-[#FFFFFF] p-5 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.16)] ring-1 ring-[#1E1C1A]/8 sm:p-6">
-                                <p className="font-mono-index text-[10px] font-bold tracking-[0.08em] text-[#9A3B20] uppercase">
-                                  Key Outcomes &amp; Deliverables
+                            </div>
+                          ) : (
+                            <div className="flex h-full flex-col justify-between rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] p-6 text-[#F6F4EF] shadow-[3px_3px_0_#2D3A8C] sm:p-7">
+                              <div>
+                                <p className="font-mono-index text-[10px] font-bold tracking-[0.14em] text-[#E02B7A] uppercase">
+                                  KEY OUTCOMES &amp; DELIVERABLES
                                 </p>
-                                <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-[#1E1C1A]/88">
+                                <ul className="mt-4 space-y-2.5 text-[13px] leading-relaxed text-[#F6F4EF]/90">
                                   {study.impactHighlights.map((highlight) => (
                                     <li key={highlight} className="flex items-start gap-2.5">
                                       <span
                                         aria-hidden="true"
-                                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#DF6B4A]"
-                                      />
+                                        className="font-mono-index text-[11px] font-bold text-[#E02B7A]"
+                                      >
+                                        —
+                                      </span>
                                       <span>{highlight}</span>
                                     </li>
                                   ))}
                                 </ul>
                               </div>
-                            )}
-
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {study.tools.slice(0, 3).map((tool) => (
-                                  <span
-                                    key={tool}
-                                    className="font-mono-index inline-flex items-center rounded-full bg-[#FFFFFF]/92 px-2.5 py-0.5 text-[10px] font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8"
-                                  >
-                                    {tool}
-                                  </span>
-                                ))}
-                              </div>
-                              <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A]/80">
-                                [ {study.accession} · {study.year} ]
-                              </span>
                             </div>
-                          </div>
+                          )}
                         </button>
+
+                        {/* Multi-Plate Contact-Sheet Switcher Strip */}
+                        {visualPlates.length > 1 && (
+                          <div
+                            className="grid grid-cols-3 gap-2"
+                            role="group"
+                            aria-label={`Select proof plate for ${study.client}`}
+                          >
+                            {visualPlates.map((item, pIdx) => {
+                              const isSelected = pIdx === activePlateIdx;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setActivePlateByStudy((prev) => ({
+                                      ...prev,
+                                      [study.id]: pIdx,
+                                    }))
+                                  }
+                                  aria-pressed={isSelected}
+                                  title={item.title}
+                                  className={`cursor-pointer overflow-hidden rounded-[2px] border-[1.5px] bg-[#FFFFFF] p-1 text-left transition-all ${
+                                    isSelected
+                                      ? 'border-[#111111] shadow-[2px_2px_0_#111111] ring-1 ring-[#111111]'
+                                      : 'border-[#111111]/45 opacity-80 hover:border-[#111111] hover:opacity-100'
+                                  }`}
+                                >
+                                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#FFFFFF]">
+                                    <img
+                                      src={item.image}
+                                      alt={item.imageAlt}
+                                      loading="lazy"
+                                      className="h-full w-full object-contain"
+                                    />
+                                  </div>
+                                  <span className="font-mono-index mt-1 block truncate text-[9px] font-bold tracking-[0.06em] text-[#111111] uppercase">
+                                    0{pIdx + 1} · {item.type.split('&')[0].trim()}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#111111] bg-[#FFFFFF] px-3 py-1.5 font-mono-index text-[10px] text-[#111111]">
+                          <span className="truncate">{study.tools.slice(0, 3).join(' · ')}</span>
+                          <span className="shrink-0 font-bold tabular-nums">{study.year}</span>
+                        </div>
                       </div>
 
-                      {/* Editorial Copy, Role Micro-Tags & Clear ↗ Trigger */}
+                      {/* Editorial Zine Copy Column */}
                       <div
-                        className={`flex flex-col justify-between lg:col-span-6 ${
+                        className={`flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 ${
                           reverseMedia ? 'lg:order-1' : 'lg:order-2'
                         }`}
                       >
                         <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`font-mono-index rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase ${palette.pillBg} ${palette.pillInk}`}
-                            >
-                              {study.client}
-                            </span>
-                            <span className="font-mono-index text-[11px] font-bold text-[#524B47]">
-                              {study.role}
-                            </span>
-                          </div>
+                          <p className="font-mono-index text-[10.5px] font-bold tracking-[0.08em] text-[#42403C] uppercase">
+                            {study.role}
+                          </p>
 
                           <button
                             type="button"
                             onClick={() => openStudyStage(study.id)}
-                            className="mt-3.5 block w-full cursor-pointer text-left focus:outline-none"
+                            className="mt-2.5 block w-full cursor-pointer text-left focus:outline-none"
                           >
-                            <h2 className="font-serif text-3xl leading-[1.1] text-[#1E1C1A] transition-colors group-hover:text-[#9A3B20] sm:text-[2.1rem]">
+                            <h2 className="font-serif text-3xl leading-[1] tracking-[-0.035em] text-[#111111] transition-colors group-hover:text-[#2D3A8C] sm:text-[2.45rem]">
                               {study.title}
                             </h2>
                           </button>
 
-                          <p className="mt-3 text-sm leading-[1.78] text-[#524B47]">
+                          <p className="mt-4 max-w-[52ch] text-sm leading-[1.76] text-[#42403C]">
                             {study.scope}
                           </p>
 
-                          {/* Discipline Tags */}
-                          <div className="mt-4 flex flex-wrap gap-1.5">
-                            {study.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="rounded-full bg-[#FAF2EE] px-3 py-1 text-[11px] font-medium text-[#524B47]"
-                              >
-                                {tag}
+                          <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-index text-[10.5px] text-[#42403C] uppercase">
+                            {study.tags.map((tag, tIdx) => (
+                              <span key={tag} className="inline-flex items-center gap-2.5">
+                                {tIdx > 0 && <span aria-hidden="true">/</span>}
+                                <span>{tag}</span>
                               </span>
                             ))}
                           </div>
                         </div>
 
-                        {/* Clear ↗ Action Trigger Row */}
-                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1C1A]/8 pt-4">
-                          <span className="font-mono-index text-[10px] font-bold tracking-wider text-[#524B47] uppercase">
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#111111]/20 pt-4">
+                          <span className="font-mono-index text-[10px] font-medium tracking-[0.08em] text-[#42403C] uppercase">
                             {study.workflows.length} Workflows · {study.tools.length} Tools
-                            {study.image ? ' · Proof Collage' : ''}
+                            {visualPlates.length > 0
+                              ? ` · ${visualPlates.length} Proof ${
+                                  visualPlates.length === 1 ? 'Plate' : 'Plates'
+                                }`
+                              : ''}
                           </span>
                           <button
                             type="button"
                             onClick={() => openStudyStage(study.id)}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFDFB] shadow-[0_14px_28px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#DF6B4A]"
+                            className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-[#FFFFFF] uppercase shadow-[3px_3px_0_#2D3A8C] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#2D3A8C]"
                           >
                             <span>Open Case Study</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -353,26 +376,26 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                 );
               })}
             </div>
-            {/* Cross-Link: Interactive Microsites & Boutique Studio (Sidequests Showcase) */}
+
+            {/* Cross-Link Zine Poster Insert: Interactive Microsites / Tiny Internet Gifts */}
             <section
               aria-label="Interactive Microsites — Tiny Internet Gifts"
-              className="mt-10 overflow-hidden rounded-[36px] bg-gradient-to-br from-[#F9D8E4]/65 via-[#FAF2EE] to-[#F7DDD0]/60 p-3.5 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] ring-1 ring-[#1E1C1A]/8 sm:p-5"
+              className="riso-halftone-magenta mt-12 rounded-[2px] border-[1.5px] border-[#111111] p-3 shadow-[6px_6px_0_#111111] sm:p-5"
             >
-              <div className="flex flex-col justify-between gap-6 rounded-[26px] border border-[#1E1C1A]/10 bg-[#FFFCF8] p-6 sm:p-8 lg:flex-row lg:items-center">
+              <div className="flex flex-col justify-between gap-6 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-6 sm:p-8 lg:flex-row lg:items-center">
                 <div className="max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-index rounded-full bg-[#F9D8E4] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#7B2547] uppercase">
-                      Interactive Microsites · Studio
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-index text-[10px] font-bold tracking-[0.12em] uppercase">
+                    <span className="text-[#E02B7A]">INTERACTIVE MICROSITES · STUDIO</span>
+                    <span aria-hidden="true" className="text-[#111111]/30">
+                      /
                     </span>
-                    <span className="font-mono-index text-[10px] font-medium text-[#A63324] uppercase">
-                      Interactive Digital Keepsake Studio • PH ↔ FI
-                    </span>
+                    <span className="text-[#2D3A8C]">PH ↔ FI</span>
                   </div>
 
-                  <h2 className="mt-3 font-serif text-3xl leading-tight text-[#1E1C1A] sm:text-4xl">
+                  <h2 className="mt-2.5 font-serif text-4xl leading-[0.98] tracking-[-0.035em] text-[#111111] sm:text-5xl">
                     Tiny Internet Gifts
                   </h2>
-                  <p className="mt-2 text-sm leading-[1.78] text-[#524B47]">
+                  <p className="mt-3 max-w-[52ch] text-sm leading-[1.76] text-[#42403C]">
                     A boutique digital studio creating custom mini-websites, dual-timezone
                     postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a
                     long-distance relationship across Manila and Helsinki and built for partners,
@@ -385,7 +408,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                     href={TINY_INTERNET_GIFTS_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFCF8] shadow-[0_14px_28px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                    className="font-mono-index inline-flex items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-4 py-2.5 text-[11px] font-medium tracking-[0.08em] text-[#FFFFFF] uppercase shadow-[3px_3px_0_#E02B7A] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E02B7A]"
                   >
                     <span>Visit Tiny Internet Gifts</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -396,7 +419,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                       href={TINY_INTERNET_GIFTS_INSTAGRAM_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#7B2547]/20 bg-[#F9D8E4]/60 px-3.5 py-2 text-[11px] font-medium text-[#7B2547] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+                      className="font-mono-index inline-flex items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-3 py-2 text-[10.5px] font-medium text-[#111111] uppercase transition-colors hover:bg-[#E02B7A] hover:text-[#FFFFFF]"
                     >
                       <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Instagram {TINY_INTERNET_GIFTS_HANDLE}</span>
@@ -410,7 +433,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                         }
                         onSwitchSection('sidequests');
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium text-[#1E1C1A] transition-colors hover:bg-[#FAF2EE] hover:text-[#A63324]"
+                      className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3 py-2 text-[10.5px] font-medium text-[#111111] uppercase transition-colors hover:bg-[#111111] hover:text-[#FFFFFF]"
                     >
                       <span>Showcase in Sidequests</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -423,7 +446,6 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
         )}
       </div>
 
-      {/* Click-to-Zoom Artifact Lightbox */}
       {lightboxArtifact && activeStageStudy && (
         <ArtifactLightbox
           artifact={lightboxArtifact}

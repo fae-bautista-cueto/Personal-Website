@@ -243,7 +243,7 @@ export function NavBar({
         }`}
       />
 
-      {/* Full Curved Floating Navigation Strip */}
+      {/* Printed Zine Running Masthead Navigation Strip */}
       <header
         onPointerEnter={handleBarEnter}
         onPointerLeave={handleBarLeave}
@@ -253,16 +253,16 @@ export function NavBar({
             : 'translate3d(0, calc(-100% + 10px), 0)',
           transition: reducedMotion
             ? 'none'
-            : 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease',
+            : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease',
         }}
         className="pointer-events-auto relative mx-auto w-full max-w-[1380px] px-3 pt-3 sm:px-6 sm:pt-3.5"
       >
         <div
-          className={`flex flex-wrap items-center justify-between gap-2 rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFCF8]/98 px-3 py-2 shadow-[0_18px_46px_-22px_rgba(30,28,26,0.18)] transition-opacity duration-300 md:flex-nowrap md:rounded-full sm:px-4 ${
-            shouldShowExpanded ? 'opacity-100' : 'opacity-85'
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-3 py-2 shadow-[4px_4px_0_#111111] transition-opacity duration-300 md:flex-nowrap sm:px-4 ${
+            shouldShowExpanded ? 'opacity-100' : 'opacity-90'
           }`}
         >
-          {/* Left: Room Trigger + Editorial Wordmark & Active Mono Index */}
+          {/* Left: Room Trigger + Editorial Masthead Wordmark & Active Mono Index */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -272,10 +272,10 @@ export function NavBar({
                   ? 'Zoom back out to 3D Museum Room (Esc)'
                   : 'Reset camera to wide gallery view (Esc)'
               }
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
+              className={`font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#111111] px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] uppercase transition-all whitespace-nowrap shrink-0 ${
                 isInFullPage
-                  ? 'bg-[#1E1C1A] text-[#FFFCF8] hover:bg-[#D94E3B]'
-                  : 'border border-[#1E1C1A]/12 bg-[#FAF2EE] text-[#1E1C1A] hover:border-[#D94E3B] hover:bg-[#D94E3B] hover:text-[#FFFCF8]'
+                  ? 'bg-[#111111] text-[#F6F4EF] hover:bg-[#C81D25] hover:border-[#C81D25]'
+                  : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#111111] hover:text-[#F6F4EF]'
               }`}
             >
               {isInFullPage ? (
@@ -289,16 +289,16 @@ export function NavBar({
             <button
               type="button"
               onClick={handleRoomClick}
-              className="hidden cursor-pointer items-center gap-2 rounded-full px-2 py-1 text-left transition-colors hover:text-[#A63324] sm:inline-flex"
+              className="hidden cursor-pointer items-center gap-2.5 px-1.5 py-0.5 text-left transition-colors hover:text-[#C81D25] sm:inline-flex"
             >
-              <span className="font-serif text-[20px] leading-none tracking-tight text-[#1E1C1A]">
+              <span className="font-serif text-[22px] leading-none tracking-[-0.03em] text-[#111111]">
                 Faye Bautista
               </span>
               {activeMeta && (
                 <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D94E3B]" aria-hidden="true" />
-                  <span className="font-mono-index hidden text-[10px] font-medium tabular-nums text-[#524B47] uppercase lg:inline">
-                    [ {activeMeta.accession} · {activeMeta.label} ]
+                  <span className="h-3.5 w-[1.5px] bg-[#C81D25]" aria-hidden="true" />
+                  <span className="font-mono-index hidden text-[10px] font-medium tracking-[0.1em] tabular-nums text-[#C81D25] uppercase lg:inline">
+                    {activeMeta.accession} / {activeMeta.label}
                   </span>
                 </>
               )}
@@ -318,10 +318,10 @@ export function NavBar({
                   type="button"
                   onClick={() => handleSelectNavSection(exhibit.id)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 sm:px-3.5 ${
+                  className={`font-mono-index cursor-pointer rounded-[2px] px-3 py-1.5 text-[11px] font-medium tracking-[0.04em] uppercase transition-all whitespace-nowrap shrink-0 sm:px-3.5 ${
                     isCurrent
-                      ? 'bg-[#1E1C1A] text-[#FFFCF8] shadow-[0_8px_20px_-10px_rgba(30,28,26,0.5)]'
-                      : 'text-[#524B47] hover:bg-[#F9D8E4]/55 hover:text-[#1E1C1A]'
+                      ? 'border border-[#111111] bg-[#111111] text-[#FFFFFF] shadow-[2px_2px_0_#C81D25]'
+                      : 'border border-transparent text-[#42403C] hover:border-[#111111] hover:bg-[#FFFFFF] hover:text-[#111111]'
                   }`}
                 >
                   {exhibit.label}
@@ -332,7 +332,7 @@ export function NavBar({
         </div>
       </header>
 
-      {/* Slim Curved Peek Pill (visible when collapsed — shows Room + active section name only) */}
+      {/* Sharp Zine Stamp Peek Tab (visible when collapsed) */}
       <div
         className={`fixed inset-x-0 top-2.5 flex justify-center px-4 transition-all duration-300 ${
           shouldShowExpanded
@@ -350,22 +350,24 @@ export function NavBar({
           aria-expanded={shouldShowExpanded}
           aria-label={`Expand navigation bar — currently in ${peekLabel}`}
           tabIndex={shouldShowExpanded ? -1 : 0}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFCF8]/98 px-3.5 py-1.5 text-[11px] font-medium text-[#1E1C1A] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.22)] transition-colors hover:bg-[#FAF2EE] ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-1.5 text-[11px] font-medium text-[#111111] shadow-[3px_3px_0_#111111] transition-colors hover:bg-[#F6F4EF] ${
             shouldShowExpanded ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-[#D94E3B]"
+            className="h-2 w-2 bg-[#C81D25]"
           />
-          <span className="font-mono-index text-[10px] font-medium tracking-wider text-[#524B47] uppercase">
-            Room
+          <span className="font-mono-index text-[10px] font-medium tracking-[0.1em] text-[#42403C] uppercase">
+            INDEX
           </span>
-          <span aria-hidden="true" className="text-[#1E1C1A]/25">
+          <span aria-hidden="true" className="text-[#111111]/35">
             /
           </span>
-          <span className="font-serif text-[15px] leading-none text-[#1E1C1A]">{peekLabel}</span>
-          <ChevronDown className="h-3 w-3 text-[#D94E3B]" aria-hidden="true" />
+          <span className="font-serif text-[16px] leading-none tracking-[-0.02em] text-[#111111]">
+            {peekLabel}
+          </span>
+          <ChevronDown className="h-3 w-3 text-[#C81D25]" aria-hidden="true" />
         </button>
       </div>
     </div>

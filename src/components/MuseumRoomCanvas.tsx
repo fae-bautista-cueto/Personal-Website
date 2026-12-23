@@ -595,8 +595,10 @@ export function MuseumRoomCanvas({
         data-route="room"
         className="route-page-canvas flex h-full w-full flex-col items-center justify-center px-6 py-20"
       >
-        <p className="museum-caption text-[#9A3B20]">Interactive Studio Room</p>
-        <p className="mt-2 font-serif text-3xl text-[#1E1C1A]">Pick a Corner to Explore</p>
+        <p className="museum-caption text-[#C81D25]">ISSUE 01 · INTERACTIVE STUDIO ROOM</p>
+        <p className="mt-2 font-serif text-4xl tracking-[-0.03em] text-[#111111]">
+          Pick a Corner to Explore
+        </p>
         <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROOM_EXHIBITS.map((ex) => {
             const tagTheme = EXHIBIT_TAG_THEME[ex.id];
@@ -609,18 +611,17 @@ export function MuseumRoomCanvas({
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[26px] border border-[#1E1C1A]/15"
+                  className="pointer-events-none absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[2px] border-[1.5px] border-[#111111]"
                   style={{ backgroundColor: tagTheme.pastel }}
                 />
-                <span className="relative flex flex-col rounded-[26px] border border-[#1E1C1A]/15 bg-[#FFFCF8] p-6 transition-transform group-hover:-translate-y-0.5">
-                  <span
-                    className="font-mono-index w-fit rounded-full px-2.5 py-0.5 text-[10px] font-medium tabular-nums"
-                    style={{ backgroundColor: tagTheme.pastel, color: tagTheme.ink }}
-                  >
+                <span className="relative flex flex-col rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-5 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span className="font-mono-index text-[10px] font-medium tracking-[0.1em] tabular-nums text-[#C81D25] uppercase">
                     {ex.accession}
                   </span>
-                  <span className="mt-2.5 font-serif text-xl text-[#1E1C1A]">{ex.label}</span>
-                  <span className="mt-1 text-xs text-[#524B47]">{ex.subtitle}</span>
+                  <span className="mt-2 font-serif text-2xl tracking-[-0.02em] text-[#111111]">
+                    {ex.label}
+                  </span>
+                  <span className="mt-1 text-xs text-[#42403C]">{ex.subtitle}</span>
                 </span>
               </button>
             );
@@ -631,11 +632,17 @@ export function MuseumRoomCanvas({
   }
 
   const activeTagTheme = hoveredPlacard ? EXHIBIT_TAG_THEME[hoveredPlacard.id] : null;
+  const zineSpotAccent =
+    hoveredPlacard?.id === 'sidequests'
+      ? '#E02B7A'
+      : hoveredPlacard?.id === 'school' || hoveredPlacard?.id === 'my-work'
+        ? '#2D3A8C'
+        : '#C81D25';
 
   return (
     <div
       data-route="room"
-      className="relative h-full w-full overflow-hidden bg-[#FFFCF8]"
+      className="relative h-full w-full overflow-hidden bg-[#F6F4EF]"
     >
       {/* Dedicated WebGL Mount Container */}
       <div ref={mountRef} className="h-full w-full touch-none" />
@@ -646,21 +653,24 @@ export function MuseumRoomCanvas({
         className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            'radial-gradient(ellipse 80% 74% at 50% 48%, transparent 58%, rgba(120, 102, 82, 0.14) 100%)',
+            'radial-gradient(ellipse 80% 74% at 50% 48%, transparent 58%, rgba(17, 17, 17, 0.1) 100%)',
         }}
       />
 
-      {/* Subtle Non-Interactive Terracotta Zine Squiggle Accent at Bottom-Left Edge */}
+      {/* Printed Zine Running Corner Issue Stamp (Bottom-Left) */}
       {!activeSection && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-5 left-5 z-10 select-none opacity-80 sm:bottom-6 sm:left-7"
+          className="pointer-events-none absolute bottom-5 left-5 z-10 hidden select-none sm:bottom-6 sm:left-7 md:block"
         >
-          <SquiggleAccent variant="loop" className="w-24 sm:w-28" />
+          <p className="font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111]/75 uppercase">
+            ISSUE 01 / FAYE BAUTISTA
+          </p>
+          <SquiggleAccent variant="loop" color="#E02B7A" className="-mt-1 w-24" />
         </div>
       )}
 
-      {/* Tilted Paper/Zine Cut-Out Hover Tag with Offset Exhibit Pastel Backing (Zero backdrop-blur over WebGL) */}
+      {/* Sharp Printed Zine-Stamp Hover Tag (Zero backdrop-blur over WebGL) */}
       {hoveredPlacard && activeTagTheme && !activeSection && (
         <div
           aria-live="polite"
@@ -671,40 +681,26 @@ export function MuseumRoomCanvas({
           }}
         >
           <div className={`relative ${activeTagTheme.tiltClass}`}>
-            {/* Offset solid pastel backing card matching this exhibit's exact color */}
+            {/* Crisp hard offset riso plate backing */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 translate-x-[6px] translate-y-[6px] rounded-[20px] border border-[#1E1C1A]/15"
-              style={{ backgroundColor: activeTagTheme.pastel }}
+              className="absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[2px] border-[1.5px] border-[#111111]"
+              style={{ backgroundColor: zineSpotAccent }}
             />
-            {/* Crisp solid paper-white zine label card */}
-            <div className="relative rounded-[20px] border border-[#1E1C1A]/20 bg-[#FFFCF8] px-4 py-3 shadow-[0_8px_20px_rgba(30,28,26,0.08)]">
-              <div className="flex items-center gap-2 whitespace-nowrap">
+            {/* Sharp newsprint ink-bordered zine stamp card */}
+            <div className="relative rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-2.5">
+              <div className="flex items-center gap-2.5 whitespace-nowrap">
                 <span
-                  className="font-mono-index rounded-full px-2 py-0.5 text-[10px] font-medium tabular-nums"
-                  style={{
-                    backgroundColor: activeTagTheme.pastel,
-                    color: activeTagTheme.ink,
-                  }}
+                  className="font-mono-index px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] tabular-nums text-[#FFFFFF] uppercase"
+                  style={{ backgroundColor: zineSpotAccent }}
                 >
                   {hoveredPlacard.accession}
                 </span>
-                <span className="font-serif text-[19px] leading-none text-[#1E1C1A]">
+                <span className="font-serif text-[21px] leading-none tracking-[-0.025em] text-[#111111]">
                   {hoveredPlacard.label}
                 </span>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="ml-0.5 h-3.5 w-3.5 shrink-0"
-                  fill={activeTagTheme.pastel}
-                  stroke={activeTagTheme.ink}
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 2.4l2.85 6.08 6.65.83-4.9 4.58 1.26 6.61L12 17.25 6.14 20.5l1.26-6.61-4.9-4.58 6.65-.83L12 2.4z" />
-                </svg>
               </div>
-              <p className="font-mono-index mt-1.5 text-[10px] tracking-wide text-[#524B47] whitespace-nowrap">
+              <p className="font-mono-index mt-1.5 border-t border-[#111111]/20 pt-1 text-[10px] tracking-[0.06em] text-[#42403C] uppercase whitespace-nowrap">
                 {hoveredPlacard.subtitle}
               </p>
             </div>

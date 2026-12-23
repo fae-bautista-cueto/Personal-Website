@@ -6,147 +6,76 @@
   --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-script: "Caveat", cursive;
 
-  --color-paper: #FFFCF8;
-  --color-blush-ivory: #FAF2EE;
-  --color-ink: #1E1C1A;
-  --color-squiggle: #D94E3B;
+  --color-paper: #F6F4EF;
+  --color-sheet: #FFFFFF;
+  --color-ink: #111111;
+  --color-ink-muted: #42403C;
 
-  --color-cutout-sky: #CDE8F5;
-  --color-cutout-pink: #F9D8E4;
-  --color-cutout-butter: #F7F6B8;
-  --color-cutout-peach: #F7DDD0;
-  --color-cutout-lavender: #E5DCF7;
+  /* Spot-Color Risograph Ink Plates */
+  --color-zine-magenta: #E02B7A;
+  --color-riso-cobalt: #2D3A8C;
+  --color-crimson-ink: #C81D25;
 }
 
 /* ==========================================================================
-   CRISP EDITORIAL-ZINE + Y2K CUT-OUT SCRAPBOOK DESIGN SYSTEM
-   Base: warm paper-white (#FFFCF8), blush-ivory (#FAF2EE), deep charcoal ink (#1E1C1A)
-   Pastel cutouts: sky (#CDE8F5), blush pink (#F9D8E4), butter yellow (#F7F6B8),
-   soft peach (#F7DDD0), lavender (#E5DCF7).
-   Single hand-drawn accent stroke: terracotta-red squiggle (#D94E3B).
+   INDIE PRINTED ZINE & RISOGRAPH POETRY BOOKLET DESIGN SYSTEM
+   Base paper: crisp cool art-stock newsprint (#F6F4EF) + subtle paper grain
+   Primary ink: pitch charcoal/black (#111111)
+   Spot-color plates: Zine Magenta (#E02B7A), Cobalt Riso Blue (#2D3A8C),
+   Crimson Ink (#C81D25).
    ========================================================================== */
 :root {
-  --faye-paper: #FFFCF8;
-  --faye-blush: #FAF2EE;
-  --faye-white: #FFFFFF;
-  --faye-ink: #1E1C1A;
-  --faye-ink-secondary: #524B47;
-  --faye-squiggle: #D94E3B;
-  --faye-squiggle-ink: #A63324;
+  --faye-paper: #F6F4EF;
+  --faye-sheet: #FFFFFF;
+  --faye-ink: #111111;
+  --faye-ink-secondary: #42403C;
 
-  /* Intentional Pastel Cutout Tokens + Accessible WCAG AA+ Ink Pairs */
-  --cutout-sky: #CDE8F5;
-  --cutout-sky-ink: #174E6B;
-
-  --cutout-pink: #F9D8E4;
-  --cutout-pink-ink: #7B2547;
-
-  --cutout-butter: #F7F6B8;
-  --cutout-butter-ink: #5E5806;
-
-  --cutout-peach: #F7DDD0;
-  --cutout-peach-ink: #8C3820;
-
-  --cutout-lavender: #E5DCF7;
-  --cutout-lavender-ink: #4A337D;
+  --zine-magenta: #E02B7A;
+  --zine-cobalt: #2D3A8C;
+  --zine-crimson: #C81D25;
 
   /* Default route tokens */
-  --route-bg: #FFFCF8;
+  --route-bg: #F6F4EF;
   --route-surface: #FFFFFF;
-  --route-surface-subtle: #FAF2EE;
-  --route-mat: #FFFFFF;
-  --route-accent: #D94E3B;
-  --route-accent-ink: #A63324;
-  --route-accent-soft: #F7DDD0;
-  --route-wash:
-    radial-gradient(ellipse 58% 36% at 14% 6%, rgba(247, 221, 208, 0.36), transparent 64%),
-    radial-gradient(ellipse 52% 34% at 88% 12%, rgba(205, 232, 245, 0.32), transparent 62%);
+  --route-accent: #C81D25;
 }
 
-/* 3D Museum Room: crisp airy paper-white gallery with whisper peach/sky lift */
 [data-route="room"] {
-  --route-bg: #FFFCF8;
-  --route-accent: #D94E3B;
-  --route-accent-ink: #A63324;
-  --route-wash:
-    radial-gradient(ellipse 76% 70% at 50% 42%, #FFFCF8 0%, #FAF2EE 68%, #F7DDD0 100%);
+  --route-bg: #F6F4EF;
+  --route-accent: #C81D25;
 }
 
-/* About Me (Mobjournal Monograph / CV): ultra-clean paper-white + soft blush & lavender cues */
 [data-route="about-me"] {
-  --route-bg: #FFFCF8;
-  --route-surface: #FFFFFF;
-  --route-surface-subtle: #FAF2EE;
-  --route-mat: #FFFFFF;
-  --route-accent: #D94E3B;
-  --route-accent-ink: #A63324;
-  --route-accent-soft: #F9D8E4;
-  --route-wash:
-    radial-gradient(ellipse 56% 36% at 12% 6%, rgba(249, 216, 228, 0.28), transparent 62%),
-    radial-gradient(ellipse 48% 34% at 88% 12%, rgba(229, 220, 247, 0.28), transparent 62%);
+  --route-bg: #F6F4EF;
+  --route-accent: #C81D25;
 }
 
-/* My Work: crisp editorial paper-white + sky blue & peach accent bands */
 [data-route="my-work"] {
-  --route-bg: #FFFCF8;
-  --route-surface: #FFFFFF;
-  --route-surface-subtle: #FAF2EE;
-  --route-mat: #FFFFFF;
-  --route-accent: #D94E3B;
-  --route-accent-ink: #A63324;
-  --route-accent-soft: #CDE8F5;
-  --route-wash:
-    radial-gradient(ellipse 56% 36% at 10% 8%, rgba(205, 232, 245, 0.32), transparent 62%),
-    radial-gradient(ellipse 50% 36% at 88% 12%, rgba(247, 221, 208, 0.36), transparent 62%);
+  --route-bg: #F6F4EF;
+  --route-accent: #2D3A8C;
 }
 
-/* School (MMDC): airy blush-ivory & pastel index-card route */
 [data-route="school"] {
-  --route-bg: #FFFCF8;
-  --route-surface: #FFFFFF;
-  --route-surface-subtle: #FAF2EE;
-  --route-mat: #FFFFFF;
-  --route-accent: #4A337D;
-  --route-accent-ink: #4A337D;
-  --route-accent-soft: #E5DCF7;
-  --route-wash:
-    radial-gradient(ellipse 56% 38% at 14% 8%, rgba(205, 232, 245, 0.34), transparent 62%),
-    radial-gradient(ellipse 52% 38% at 86% 14%, rgba(247, 246, 184, 0.3), transparent 62%);
+  --route-bg: #F6F4EF;
+  --route-accent: #2D3A8C;
 }
 
-/* Sidequests: Pixxel & tearoom.world Y2K cut-out scrapbook on warm paper-white + blush */
 [data-route="sidequests"] {
-  --route-bg: #FAF2EE;
-  --route-surface: #FFFFFF;
-  --route-surface-subtle: #FFFCF8;
-  --route-mat: #FFFFFF;
-  --route-accent: #D94E3B;
-  --route-accent-ink: #A63324;
-  --route-accent-soft: #F9D8E4;
-  --route-wash:
-    radial-gradient(ellipse 62% 40% at 12% 8%, rgba(249, 216, 228, 0.45), transparent 62%),
-    radial-gradient(ellipse 54% 40% at 88% 16%, rgba(205, 232, 245, 0.42), transparent 64%),
-    radial-gradient(ellipse 56% 40% at 50% 96%, rgba(247, 246, 184, 0.35), transparent 64%);
+  --route-bg: #F6F4EF;
+  --route-accent: #E02B7A;
 }
 
-/* Contact: warm airy paper-white & soft peach reception cards */
 [data-route="contact"] {
-  --route-bg: #FAF2EE;
-  --route-surface: #FFFFFF;
-  --route-surface-subtle: #FFFCF8;
-  --route-mat: #FFFFFF;
-  --route-accent: #1E1C1A;
-  --route-accent-ink: #1E1C1A;
-  --route-accent-soft: #F7DDD0;
-  --route-wash:
-    radial-gradient(ellipse 62% 40% at 14% 10%, rgba(255, 252, 248, 0.8), transparent 62%),
-    radial-gradient(ellipse 54% 40% at 86% 14%, rgba(205, 232, 245, 0.32), transparent 64%),
-    radial-gradient(ellipse 56% 42% at 76% 90%, rgba(249, 216, 228, 0.36), transparent 68%);
+  --route-bg: #F6F4EF;
+  --route-accent: #E02B7A;
 }
 
+/* Crisp art-stock paper canvas with subtle SVG risograph/newsprint grain */
 .route-page-canvas {
   background-color: var(--route-bg);
-  background-image: var(--route-wash);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
+  background-repeat: repeat;
 }
 
 @layer base {
@@ -183,21 +112,22 @@
   }
 
   ::selection {
-    background-color: var(--cutout-butter);
-    color: var(--faye-ink);
+    background-color: #E02B7A;
+    color: #FFFFFF;
   }
 
   :focus-visible {
-    outline: 2px solid var(--faye-squiggle);
-    outline-offset: 3px;
+    outline: 2px solid #2D3A8C;
+    outline-offset: 2px;
   }
 }
 
+/* Crisp Running Headers, Page Indices & Zine Captions */
 .museum-caption {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -209,51 +139,121 @@
   font-family: var(--font-script);
 }
 
-/* Crisp Y2K sticker / paper cutout framing */
-.zine-sticker {
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 10px 24px -14px rgba(30, 28, 26, 0.2), 0 0 0 1px rgba(30, 28, 26, 0.08);
+/* Tactile Zine Print Surfaces & Hard Offset Shadows */
+.zine-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid #111111;
+  border-radius: 2px;
 }
 
-.iridescent-halo {
+.zine-shadow {
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.zine-shadow-lg {
+  box-shadow: 6px 6px 0 #111111;
+}
+
+.zine-shadow-sm {
+  box-shadow: 3px 3px 0 #111111;
+}
+
+.zine-shadow-magenta {
+  box-shadow: 4px 4px 0 #E02B7A;
+}
+
+.zine-shadow-cobalt {
+  box-shadow: 4px 4px 0 #2D3A8C;
+}
+
+.zine-shadow-crimson {
+  box-shadow: 4px 4px 0 #C81D25;
+}
+
+/* Risograph Halftone & Graph-Paper Pattern Plates (No Muddy Gradients) */
+.riso-halftone-cobalt {
+  background-color: #F6F4EF;
+  background-image: radial-gradient(rgba(45, 58, 140, 0.28) 1.1px, transparent 1.1px);
+  background-size: 8px 8px;
+}
+
+.riso-halftone-magenta {
+  background-color: #F6F4EF;
+  background-image: radial-gradient(rgba(224, 43, 122, 0.28) 1.1px, transparent 1.1px);
+  background-size: 8px 8px;
+}
+
+.riso-halftone-ink {
+  background-color: #F6F4EF;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.2) 1px, transparent 1px);
+  background-size: 7px 7px;
+}
+
+.riso-grid-paper {
+  background-color: #FFFFFF;
   background-image:
-    radial-gradient(circle at 18% 22%, rgba(247, 246, 184, 0.72), transparent 52%),
-    radial-gradient(circle at 82% 24%, rgba(205, 232, 245, 0.78), transparent 54%),
-    radial-gradient(circle at 52% 84%, rgba(249, 216, 228, 0.72), transparent 56%),
-    linear-gradient(135deg, rgba(229, 220, 247, 0.65), rgba(255, 252, 248, 0.94));
+    linear-gradient(to right, rgba(17, 17, 17, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-.cd-disc-sheen {
-  background-image: conic-gradient(
-    from 24deg,
-    #fffcf8 0deg,
-    #f9d8e4 60deg,
-    #cde8f5 124deg,
-    #e5dcf7 188deg,
-    #f7f6b8 250deg,
-    #f7ddd0 310deg,
-    #fffcf8 360deg
-  );
+/* Thin Crimson Poetry Thread Divider */
+.red-thread-rule {
+  position: relative;
+  height: 1px;
+  background-color: #C81D25;
+}
+
+.red-thread-rule::before,
+.red-thread-rule::after {
+  content: "";
+  position: absolute;
+  top: -2.5px;
+  width: 6px;
+  height: 6px;
+  background-color: #C81D25;
+}
+
+.red-thread-rule::before {
+  left: 0;
+}
+
+.red-thread-rule::after {
+  right: 0;
+}
+
+/* Crisp Indie Zine Sticker Stamp */
+.zine-sticker {
+  border: 1.5px solid #111111;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+/* Clean Riso Halftone Plate Replacement for Legacy Halo Container */
+.iridescent-halo {
+  background-color: #F6F4EF;
+  background-image: radial-gradient(rgba(45, 58, 140, 0.22) 1.1px, transparent 1.1px);
+  background-size: 8px 8px;
+  border: 1.5px solid #111111;
 }
 
 .editorial-dropcap::first-letter {
   font-family: var(--font-serif);
-  font-size: 3.5rem;
-  line-height: 0.84;
+  font-size: 3.75rem;
+  line-height: 0.8;
   float: left;
   padding-right: 0.55rem;
-  padding-top: 0.18rem;
-  color: var(--faye-ink);
+  padding-top: 0.16rem;
+  color: #111111;
 }
 
 .page-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(30, 28, 26, 0.2) transparent;
+  scrollbar-color: rgba(17, 17, 17, 0.35) transparent;
 }
 
 .page-scroll::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 .page-scroll::-webkit-scrollbar-track {
@@ -261,15 +261,15 @@
 }
 
 .page-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(30, 28, 26, 0.18);
-  border-radius: 9999px;
+  background-color: rgba(17, 17, 17, 0.3);
+  border-radius: 0px;
 }
 
-/* Shared Full-Page Cross-Fade + Gentle Vertical/Scale Settle (~540ms cubic-bezier) */
+/* Shared Full-Page Cross-Fade + Gentle Vertical/Scale Settle */
 @keyframes fullpage-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.985);
+    transform: translate3d(0, 22px, 0) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -284,14 +284,14 @@
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.988);
+    transform: translate3d(0, 14px, 0) scale(0.99);
   }
 }
 
 @keyframes modal-rise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, 16px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
@@ -302,42 +302,28 @@
 @keyframes card-settle {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.985);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes star-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0) rotate(8deg);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-fullpage-enter {
-  animation: fullpage-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fullpage-enter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fullpage-exit {
-  animation: fullpage-exit 360ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: fullpage-exit 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .animate-modal-rise {
-  animation: modal-rise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modal-rise 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-card-settle {
-  animation: card-settle 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-star-drift {
-  animation: star-drift 6.5s ease-in-out infinite;
+  animation: card-settle 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Clean print stylesheet for About Me Full-Page Editorial CV */
@@ -348,7 +334,7 @@
     height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
-    color: #1e1c1a !important;
+    color: #111111 !important;
   }
 
   .no-print {
@@ -371,7 +357,7 @@
 
   .print-card-flat {
     box-shadow: none !important;
-    border-color: #e5ddd6 !important;
+    border-color: #111111 !important;
     background: #ffffff !important;
     background-image: none !important;
     break-inside: avoid;
