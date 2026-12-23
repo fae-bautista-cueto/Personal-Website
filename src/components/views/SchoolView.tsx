@@ -12,6 +12,7 @@ import {
 import { SCHOOL_MMDC_DATA, type MmdcModule, type SectionId } from '../../data/exhibitionData';
 import { ExhibitImage } from '../ExhibitImage';
 import { FullPageShell } from '../FullPageShell';
+import { NextRoomFooter } from '../NextRoomFooter';
 import { SquiggleAccent } from '../SquiggleAccent';
 
 interface SchoolViewProps {
@@ -425,6 +426,9 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
             </p>
           </div>
         </aside>
+
+        {/* Booklet Footer: Next Room → Sidequests */}
+        <NextRoomFooter currentSection="school" onSwitchSection={onSwitchSection} />
       </div>
     </FullPageShell>
   );

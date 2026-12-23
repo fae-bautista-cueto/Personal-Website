@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight,
   Calendar,
@@ -10,7 +10,22 @@ import {
 } from 'lucide-react';
 import { CONTACT_DATA, type SectionId } from '../../data/exhibitionData';
 import { FullPageShell } from '../FullPageShell';
+import { NextRoomFooter } from '../NextRoomFooter';
 import { SquiggleAccent } from '../SquiggleAccent';
+
+function formatManilaTime(date: Date): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Manila',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    }).format(date);
+  } catch {
+    return 'GMT+8';
+  }
+}
 
 interface ContactViewProps {
   onBackToRoom: () => void;
@@ -26,6 +41,14 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [manilaTime, setManilaTime] = useState<string>(() => formatManilaTime(new Date()));
+
+  useEffect(() => {
+    const tick = () => setManilaTime(formatManilaTime(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleCopyValue = async (key: string, value: string) => {
     try {
@@ -65,10 +88,16 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
       onSwitchSection={onSwitchSection}
     >
       <div className="mx-auto max-w-[1220px] px-4 pt-20 pb-28 sm:px-8 sm:pt-24">
-        {/* Top Running Reception Header */}
+        {/* Top Running Reception Header + Live Manila Time */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] pb-2.5 font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111] uppercase">
           <span>ISSUE 01 · 05 / RECEPTION &amp; BOOKING</span>
-          <span className="text-[#E02B7A]">{CONTACT_DATA.location}</span>
+          <span className="flex flex-wrap items-center gap-2.5 tabular-nums">
+            <span className="text-[#2D3A8C]">MANILA · {manilaTime} (GMT+8)</span>
+            <span aria-hidden="true" className="text-[#111111]/30">
+              /
+            </span>
+            <span className="text-[#E02B7A]">{CONTACT_DATA.location}</span>
+          </span>
         </div>
 
         {/* Oversized Editorial Reception Masthead */}
@@ -129,7 +158,7 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  <span>{copiedKey === 'email' ? 'Email Copied' : 'Copy Email'}</span>
+                  <span>{copiedKey === 'email' ? 'copied ✓' : 'copy email'}</span>
                 </button>
                 <a
                   href={`mailto:${CONTACT_DATA.email}`}
@@ -195,9 +224,14 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
               <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#111111]">
                 <div className="flex items-start gap-3 border border-[#111111] bg-[#F6F4EF] px-4 py-3.5">
                   <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#2D3A8C]" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold text-[#111111]">{CONTACT_DATA.timezone}</p>
-                    <p className="mt-0.5 text-[#42403C]">{CONTACT_DATA.workingWindow}</p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-semibold text-[#111111]">{CONTACT_DATA.timezone}</p>
+                      <span className="font-mono-index rounded-[2px] border border-[#111111] bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#2D3A8C]">
+                        {manilaTime} · GMT+8
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[#42403C]">{CONTACT_DATA.workingWindow}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 border border-[#111111] bg-[#F6F4EF] px-4 py-3.5">
@@ -408,6 +442,13 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
             </div>
           </section>
         </div>
+
+        {/* Booklet Footer: Back to About Me / Return to 3D Room */}
+        <NextRoomFooter
+          currentSection="contact"
+          onSwitchSection={onSwitchSection}
+          onBackToRoom={onBackToRoom}
+        />
       </div>
     </FullPageShell>
   );

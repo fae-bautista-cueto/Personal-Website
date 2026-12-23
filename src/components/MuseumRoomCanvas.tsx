@@ -49,6 +49,7 @@ interface MuseumRoomCanvasProps {
   resetNonce: number;
   onSelectSection: (sectionId: SectionId) => void;
   onTweenArrived: (sectionId: SectionId | null) => void;
+  onSkipToIndex?: () => void;
 }
 
 interface HoverPlacardState {
@@ -91,6 +92,7 @@ export function MuseumRoomCanvas({
   resetNonce,
   onSelectSection,
   onTweenArrived,
+  onSkipToIndex,
 }: MuseumRoomCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const activeSectionRef = useRef<SectionId | null>(activeSection);
@@ -657,16 +659,29 @@ export function MuseumRoomCanvas({
         }}
       />
 
-      {/* Printed Zine Running Corner Issue Stamp (Bottom-Left) */}
+      {/* Warm Handmade Corner Stamp (Bottom-Left) */}
       {!activeSection && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-5 left-5 z-10 hidden select-none sm:bottom-6 sm:left-7 md:block"
         >
-          <p className="font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111]/75 uppercase">
-            ISSUE 01 / FAYE BAUTISTA
+          <p className="font-mono-index text-[11px] font-medium tracking-[0.04em] text-[#111111]/80 lowercase">
+            welcome to my brain · fae
           </p>
           <SquiggleAccent variant="loop" color="#E02B7A" className="-mt-1 w-24" />
+        </div>
+      )}
+
+      {/* Subtle Non-Intrusive Skip-to-Index Link for Mobile Visitors & Busy Recruiters (Bottom-Right) */}
+      {!activeSection && (
+        <div className="no-print absolute right-3 bottom-[72px] z-20 md:right-7 md:bottom-5">
+          <button
+            type="button"
+            onClick={() => (onSkipToIndex ? onSkipToIndex() : onSelectSection('my-work'))}
+            className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#111111] bg-[#F6F4EF]/95 px-3 py-1.5 text-[10.5px] font-medium tracking-[0.04em] text-[#111111] lowercase shadow-[2px_2px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+          >
+            <span>skip to index →</span>
+          </button>
         </div>
       )}
 
@@ -700,7 +715,7 @@ export function MuseumRoomCanvas({
                   {hoveredPlacard.label}
                 </span>
               </div>
-              <p className="font-mono-index mt-1.5 border-t border-[#111111]/20 pt-1 text-[10px] tracking-[0.06em] text-[#42403C] uppercase whitespace-nowrap">
+              <p className="font-mono-index mt-1.5 border-t border-[#111111]/20 pt-1 text-[10.5px] tracking-[0.03em] text-[#42403C] lowercase whitespace-nowrap">
                 {hoveredPlacard.subtitle}
               </p>
             </div>

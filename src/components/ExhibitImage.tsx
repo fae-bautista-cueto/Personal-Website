@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Award } from 'lucide-react';
 
 interface ExhibitImageProps {
@@ -10,6 +10,8 @@ interface ExhibitImageProps {
   badge?: string;
   variant?: 'editorial' | 'certificate' | 'artifact';
   fit?: 'cover' | 'contain';
+  loading?: 'lazy' | 'eager';
+  smoothTransition?: boolean;
   className?: string;
 }
 
@@ -22,9 +24,22 @@ export function ExhibitImage({
   badge,
   variant = 'editorial',
   fit = 'cover',
+  loading = 'lazy',
+  smoothTransition = false,
   className = '',
 }: ExhibitImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    setFailed(false);
+    if (src && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoadedSrc(src);
+    }
+  }, [src]);
+
+  const isLoaded = !smoothTransition || loadedSrc === src;
 
   if (!src || failed) {
     if (variant === 'certificate') {
@@ -125,12 +140,19 @@ export function ExhibitImage({
 
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      decoding="async"
+      loading={loading}
+      onLoad={() => setLoadedSrc(src)}
       onError={() => setFailed(true)}
-      className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
-      loading="lazy"
+      className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${
+        smoothTransition
+          ? `transition-opacity duration-200 ease-out ${isLoaded ? 'opacity-100' : 'opacity-0'}`
+          : ''
+      } ${className}`}
     />
   );
 }

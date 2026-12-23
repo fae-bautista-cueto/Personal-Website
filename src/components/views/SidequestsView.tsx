@@ -31,6 +31,7 @@ import {
 } from '../../data/exhibitionData';
 import { prefersReducedMotion } from '../../three/webglUtils';
 import { FullPageShell } from '../FullPageShell';
+import { NextRoomFooter } from '../NextRoomFooter';
 import { SquiggleAccent } from '../SquiggleAccent';
 import { TinyInternetGiftsArtifact } from '../TinyInternetGiftsArtifact';
 
@@ -1329,6 +1330,9 @@ export function SidequestsView({
             </div>
           </div>
         )}
+
+        {/* Booklet Footer: Next Room → Contact */}
+        <NextRoomFooter currentSection="sidequests" onSwitchSection={onSwitchSection} />
       </div>
     </FullPageShell>
   );

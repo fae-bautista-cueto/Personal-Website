@@ -245,7 +245,7 @@ export const ROOM_EXHIBITS: RoomExhibitMeta[] = [
     id: 'about-me',
     accession: '01',
     label: 'About Me',
-    subtitle: 'CV, Portrait, Ethos',
+    subtitle: 'Story, Portrait, Notes',
     objectName: 'Brass-Bound Monograph Plinth',
     worldPosition: [-3.85, 0, 1.25],
     rotationY: 0.46,
@@ -259,7 +259,7 @@ export const ROOM_EXHIBITS: RoomExhibitMeta[] = [
     id: 'my-work',
     accession: '02',
     label: 'My Work',
-    subtitle: 'Selected Case Studies',
+    subtitle: 'CV, Experience, Work',
     objectName: 'Architectural Case-Study Vitrine',
     worldPosition: [-1.85, 0, -1.65],
     rotationY: 0.2,
@@ -802,6 +802,92 @@ export const ABOUT_ME_DATA = {
     },
   ] as ToolProficiencyGroup[],
 };
+
+export interface PersonalStoryChapter {
+  index: string;
+  kicker: string;
+  title: string;
+  body: string;
+  marginNote: string;
+}
+
+export interface CurrentlyFactItem {
+  label: string;
+  value: string;
+  detail: string;
+}
+
+export const PERSONAL_STORY_DATA = {
+  displayName: 'fae',
+  headlineMain: 'hi, i’m fae.',
+  headlineAside: '(this is the room without the slide decks.)',
+  shortBio:
+    'pull up a chair—if we were talking over iced coffee, here’s the short version: i live in a renovated little house in sto. tomas, batangas (formerly my grandma’s storage unit, now somehow a functioning tiny home). by day i do remote ops and strategy for startups across time zones; by 2am i’m usually tinkering with tiny web apps just to see if an idea works. i write prose and poetry as one messy, unified body of work, and i’m in a ph ↔ fi long-distance relationship—so a lot of what i make starts as a small, handmade way to bridge nine thousand kilometers.',
+  locationLabel: 'fae · sto. tomas',
+  marginNoteLabel: 'margin note ✦',
+  marginNoteText:
+    'yes, i do actually enjoy spreadsheets and sop manuals. no, that does not stop me from writing dramatic poems in the notes app at midnight.',
+  chapters: [
+    {
+      index: '01',
+      kicker: 'home',
+      title: 'grandma’s old storage unit, turned tiny home',
+      body: 'home is a renovated little house in sto. tomas, batangas—which used to be my grandma’s storage unit before we gave it fresh walls, decent light, and a second life. working remotely across distant time zones can make you feel like you live inside a browser tab, so having a tiny, pieced-together place of my own keeps my feet on the floor.',
+      marginNote: 'my grandma’s old storage unit turned tiny home',
+    },
+    {
+      index: '02',
+      kicker: 'writing',
+      title: 'prose & poetry as one messy, unified body of work',
+      body: 'i’ve never really known where my prose ends and my poetry starts, so i stopped separating them. four chapbooks, half-finished essays, and late-night margins all live on the same shelf—just my running attempt to pay attention, keep honest records of grief and devotion, and catch small feelings before they evaporate.',
+      marginNote: 'one messy shelf, zero pretension',
+    },
+    {
+      index: '03',
+      kicker: 'rituals',
+      title: 'iced coffee afternoons & spontaneous staycations',
+      body: 'most of my best thinking happens at a corner café table with an iced coffee and no agenda for two hours. and whenever the week gets too loud, i am very easily convinced into a spontaneous staycation—pack a small bag, trade my usual four walls for a new view, and let my brain unclench.',
+      marginNote: 'iced coffee fixes at least 60% of problems',
+    },
+    {
+      index: '04',
+      kicker: '2am builds',
+      title: 'remote ops by day, tiny web apps at 2am',
+      body: 'during daylight hours i’m the person untangling workflows, writing copy, and keeping founder projects moving. after midnight, i tinker—building interactive reflection journals, scratch-off countdowns, and little websites that feel more like folded zines or handwritten notes than polite corporate software.',
+      marginNote: 'mildly feral sidequest energy',
+    },
+    {
+      index: '05',
+      kicker: 'ph ↔ fi',
+      title: 'building small things across two clocks',
+      body: 'being in a long-distance relationship between the philippines and finland turns ordinary affection into a timezone math problem—checking helsinki’s clock before saying good morning, mailing little digital postcards across continents, and accidentally turning our long-distance keepsakes into a whole boutique internet studio.',
+      marginNote: 'manila ↔ helsinki (gmt+8 / gmt+2)',
+    },
+  ] as PersonalStoryChapter[],
+  currently: [
+    {
+      label: 'location',
+      value: 'sto. tomas, ph',
+      detail: 'grandma’s old storage unit → tiny home',
+    },
+    {
+      label: 'time zone',
+      value: 'gmt+8',
+      detail: 'mentally converting to helsinki 24/7',
+    },
+    {
+      label: 'fuel',
+      value: 'iced coffee',
+      detail: 'non-negotiable afternoon ritual',
+    },
+    {
+      label: 'vibe',
+      value: 'a little obtuse, emotionally aware',
+      detail: 'ops brain by day · 2am tinkerer',
+    },
+  ] as CurrentlyFactItem[],
+};
+
 
 
 // ---------------------------------------------------------------------------
