@@ -38,10 +38,15 @@ export function CaseStudyFullPageStage({
   onBackToContactSheet,
 }: CaseStudyFullPageStageProps) {
   const [readerLens, setReaderLens] = useState<ReaderLens>('All');
+  const visualArtifacts = study.artifactsGallery.filter((a) => Boolean(a.image));
+  const hasVisualProof = visualArtifacts.length > 0;
+  const availableLenses = hasVisualProof
+    ? WORK_LENSES
+    : WORK_LENSES.filter((lens) => lens.id !== 'Proof');
 
   const showSystems = readerLens === 'All' || readerLens === 'Systems';
   const showImpact = readerLens === 'All' || readerLens === 'Impact';
-  const showProof = readerLens === 'All' || readerLens === 'Proof';
+  const showProof = hasVisualProof && (readerLens === 'All' || readerLens === 'Proof');
 
   return (
     <article
@@ -116,23 +121,25 @@ export function CaseStudyFullPageStage({
           <strong className="font-medium text-[#1E1C1A]">{study.role}</strong> — {study.scope}
         </p>
 
-        {/* Expansive Halo + Un-tinted White Cutout Visual Frame */}
-        <div className="iridescent-halo mt-8 rounded-[34px] p-3 sm:p-4">
-          <div className="overflow-hidden rounded-[26px] bg-[#FFFFFF] p-2.5 shadow-[0_22px_54px_-28px_rgba(30,28,26,0.22)] ring-1 ring-[#1E1C1A]/8">
-            <div className="aspect-[16/9] max-h-[540px] w-full overflow-hidden rounded-[18px] bg-[#FFFFFF]">
-              <ExhibitImage
-                src={study.image}
-                alt={study.imageAlt}
-                title={study.title}
-                caption={study.client}
-                subtitle={study.role}
-                badge={study.accession}
-                variant="artifact"
-                fit="contain"
-              />
+        {/* Expansive Halo + Un-tinted White Cutout Visual Frame (rendered only when a real image exists) */}
+        {study.image && (
+          <div className="iridescent-halo mt-8 rounded-[34px] p-3 sm:p-4">
+            <div className="overflow-hidden rounded-[26px] bg-[#FFFFFF] p-2.5 shadow-[0_22px_54px_-28px_rgba(30,28,26,0.22)] ring-1 ring-[#1E1C1A]/8">
+              <div className="aspect-[16/9] max-h-[540px] w-full overflow-hidden rounded-[18px] bg-[#FFFFFF]">
+                <ExhibitImage
+                  src={study.image}
+                  alt={study.imageAlt}
+                  title={study.title}
+                  caption={study.client}
+                  subtitle={study.role}
+                  badge={study.accession}
+                  variant="artifact"
+                  fit="contain"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* Proof / Systems / Impact Breakdown Switcher (Inside Case Study Reader) */}
@@ -155,7 +162,7 @@ export function CaseStudyFullPageStage({
           >
             Full Dossier
           </button>
-          {WORK_LENSES.map((lens) => {
+          {availableLenses.map((lens) => {
             const active = readerLens === lens.id;
             return (
               <button
@@ -181,7 +188,9 @@ export function CaseStudyFullPageStage({
         </div>
         <span className="font-mono-index text-[10px] tracking-wider text-[#524B47] uppercase">
           {readerLens === 'All'
-            ? 'Context · Systems · Impact · Proof'
+            ? hasVisualProof
+              ? 'Context · Systems · Impact · Proof'
+              : 'Context · Systems · Impact'
             : WORK_LENSES.find((l) => l.id === readerLens)?.hint}
         </span>
       </div>
@@ -291,15 +300,19 @@ export function CaseStudyFullPageStage({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {study.artifactsGallery.map((artifact) => (
+          <div
+            className={`grid grid-cols-1 gap-6 ${
+              visualArtifacts.length > 1 ? 'md:grid-cols-2' : ''
+            }`}
+          >
+            {visualArtifacts.map((artifact) => (
               <button
                 key={artifact.id}
                 type="button"
                 onClick={() => onInspectArtifact(artifact)}
                 className="group flex cursor-pointer flex-col overflow-hidden rounded-[30px] bg-[#FAF2EE] p-3.5 text-left transition-all duration-300 hover:-translate-y-1 hover:bg-[#F7DDD0]/60 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.2)]"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
                   <div className="h-full w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
                     <ExhibitImage
                       src={artifact.image}
@@ -309,7 +322,8 @@ export function CaseStudyFullPageStage({
                       subtitle={study.client}
                       badge={study.accession}
                       variant="artifact"
-                      className="transition-transform duration-500 group-hover:scale-[1.03]"
+                      fit="contain"
+                      className="transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
                   <span
@@ -515,18 +529,21 @@ export function CompareSheetModal({
                     </button>
                   </div>
 
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
-                    <div className="h-full w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
-                      <ExhibitImage
-                        src={study.image}
-                        alt={study.imageAlt}
-                        title={study.client}
-                        caption={study.accession}
-                        subtitle={study.role}
-                        variant="artifact"
-                      />
+                  {study.image && (
+                    <div className="aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
+                      <div className="h-full w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
+                        <ExhibitImage
+                          src={study.image}
+                          alt={study.imageAlt}
+                          title={study.client}
+                          caption={study.accession}
+                          subtitle={study.role}
+                          variant="artifact"
+                          fit="contain"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div>
                     <h3 className="font-serif text-2xl leading-snug text-[#1E1C1A]">

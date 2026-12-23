@@ -428,7 +428,7 @@ export const ABOUT_ME_DATA = {
         'Owned data governance for email campaigns, marketing research, B2B strategy development, organic social media content, brand tone of voice, content pillars, templates, and email analytics.',
       ],
       tools: ['SIPOC', 'APAC Campaign Playbook', 'Data Governance', 'Email Analytics'],
-      imageAlt: 'Artifact slot for Sprint Milestone Ltd. APAC partner campaign operations',
+      imageAlt: 'Sprint Milestone Ltd. APAC partner campaign operations',
       artifactCaption: 'Sprint Milestone Ltd. · Oct 2025 – Feb 2026',
     },
     {
@@ -443,7 +443,7 @@ export const ABOUT_ME_DATA = {
         'Created marketing assets: flyers, HTML landing pages, Facebook events, email newsletter sequences, and multi-channel social campaigns.',
       ],
       tools: ['ShulCloud', 'Google Sheets', 'Apps Script', 'HTML'],
-      imageAlt: 'Artifact slot for Bris Avrohom of Fair Lawn backend operations and marketing assets',
+      imageAlt: 'Bris Avrohom of Fair Lawn backend operations and marketing assets',
       artifactCaption: 'Bris Avrohom of Fair Lawn · March – June 2025',
     },
     {
@@ -550,70 +550,70 @@ export const ABOUT_ME_DATA = {
       issuer: 'Coursera',
       issuerGroup: 'Professional Certifications',
       dateLabel: 'Aug 18, 2026',
-      imageAlt: 'Certificate scan slot for Google AI Professional Certificate (Coursera)',
+      imageAlt: 'Google AI Professional Certificate (Coursera)',
     },
     {
       id: 'databricks-genai',
       title: 'Generative AI Fundamentals',
       issuer: 'Databricks',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for Databricks Generative AI Fundamentals',
+      imageAlt: 'Databricks Generative AI Fundamentals',
     },
     {
       id: 'skillquest-genai-literacy',
       title: 'SkillQuest – Generative AI Literacy',
       issuer: 'SkillQuest',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for SkillQuest Generative AI Literacy',
+      imageAlt: 'SkillQuest Generative AI Literacy',
     },
     {
       id: 'aigpe-lss-white-belt',
       title: 'Lean Six Sigma White Belt',
       issuer: 'AIGPE',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for AIGPE Lean Six Sigma White Belt',
+      imageAlt: 'AIGPE Lean Six Sigma White Belt',
     },
     {
       id: 'aigpe-lss-yellow-belt',
       title: 'Lean Six Sigma Yellow Belt',
       issuer: 'AIGPE',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for AIGPE Lean Six Sigma Yellow Belt',
+      imageAlt: 'AIGPE Lean Six Sigma Yellow Belt',
     },
     {
       id: 'aigpe-ai-prompting',
       title: 'AI-Powered Prompting Specialist',
       issuer: 'AIGPE',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for AIGPE AI-Powered Prompting Specialist',
+      imageAlt: 'AIGPE AI-Powered Prompting Specialist',
     },
     {
       id: 'hubspot-content-marketing',
       title: 'Content Marketing Certified',
       issuer: 'HubSpot',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for HubSpot Content Marketing Certified',
+      imageAlt: 'HubSpot Content Marketing Certified',
     },
     {
       id: 'hubspot-inbound',
       title: 'Inbound Certified',
       issuer: 'HubSpot',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for HubSpot Inbound Certified',
+      imageAlt: 'HubSpot Inbound Certified',
     },
     {
       id: 'hubspot-revops',
       title: 'Revenue Operations Certified',
       issuer: 'HubSpot',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for HubSpot Revenue Operations Certified',
+      imageAlt: 'HubSpot Revenue Operations Certified',
     },
     {
       id: 'hubspot-email-marketing',
       title: 'Email Marketing Certified',
       issuer: 'HubSpot',
       issuerGroup: 'Professional Certifications',
-      imageAlt: 'Certificate scan slot for HubSpot Email Marketing Certified',
+      imageAlt: 'HubSpot Email Marketing Certified',
     },
 
     // Smartsheet University (7 courses — Feb 2026, 2 PDUs each)
@@ -623,7 +623,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Collecting Information with Forms',
+      imageAlt: 'Smartsheet University Collecting Information with Forms',
     },
     {
       id: 'smartsheet-automating',
@@ -631,7 +631,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Automating Your Workflows',
+      imageAlt: 'Smartsheet University Automating Your Workflows',
     },
     {
       id: 'smartsheet-sheets',
@@ -639,7 +639,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Managing Your Work with Sheets',
+      imageAlt: 'Smartsheet University Managing Your Work with Sheets',
     },
     {
       id: 'smartsheet-dashboards',
@@ -647,7 +647,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Communicating with Dashboards',
+      imageAlt: 'Smartsheet University Communicating with Dashboards',
     },
     {
       id: 'smartsheet-collaborating',
@@ -655,7 +655,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Collaborating in Smartsheet',
+      imageAlt: 'Smartsheet University Collaborating in Smartsheet',
     },
     {
       id: 'smartsheet-reporting',
@@ -663,7 +663,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Reporting on Your Work',
+      imageAlt: 'Smartsheet University Reporting on Your Work',
     },
     {
       id: 'smartsheet-formulas',
@@ -671,7 +671,7 @@ export const ABOUT_ME_DATA = {
       issuer: 'Smartsheet University',
       issuerGroup: 'Smartsheet University',
       dateLabel: 'Feb 2026 · 2 PDUs',
-      imageAlt: 'Certificate scan slot for Smartsheet University Writing Formulas in Smartsheet',
+      imageAlt: 'Smartsheet University Writing Formulas in Smartsheet',
     },
   ] as CertificationItem[],
 
@@ -898,13 +898,6 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         image: '/assets/aistudio/for_contra_561deee0.png',
         imageAlt: 'Taotter Corp. & Leansprintr remote team, Miro strategy board, and Web Summit collage',
       },
-      {
-        id: 'ls-ai',
-        title: 'AI Social Content Production Workflow',
-        type: 'AI Marketing Pipeline',
-        caption: 'End-to-end automated social media workflow (ideation to publishing to engagement) built with Claude MCP, Notion, Canva AI, Gamma, and Buffer.',
-        imageAlt: 'Archival plate for Leansprintr AI social media workflow',
-      },
     ],
   },
   {
@@ -934,22 +927,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Email Campaign Data Governance, Content Pillars & Performance Analytics',
     ],
     tools: ['SIPOC', 'APAC Campaign Playbook', 'Data Governance', 'Email Analytics', 'B2B Strategy'],
-    artifactsGallery: [
-      {
-        id: 'sm-roadmap',
-        title: '8-Week SG/HK/MY Campaign Plan & SIPOC',
-        type: 'Campaign Operations',
-        caption: 'Partner campaign execution blueprint covering timeline, scope, roles, tasks, and SIPOC process flow for APAC.',
-        imageAlt: 'Archival plate for Sprint Milestone 8-week campaign plan and SIPOC',
-      },
-      {
-        id: 'sm-digest',
-        title: 'B2B Voice, Content Pillars & Email Governance',
-        type: 'Marketing Governance',
-        caption: 'Email campaign data governance, marketing research, brand tone of voice, reusable templates, and email analytics.',
-        imageAlt: 'Archival plate for Sprint Milestone email governance and B2B templates',
-      },
-    ],
+    artifactsGallery: [],
   },
   {
     id: 'bris-avrohom',
@@ -978,22 +956,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Multi-Channel Event Collateral (Flyers, HTML Landing Pages, Facebook Events & Newsletters)',
     ],
     tools: ['ShulCloud', 'Google Sheets', 'Apps Script', 'HTML', 'Facebook Events', 'Email Newsletters'],
-    artifactsGallery: [
-      {
-        id: 'ba-calendar',
-        title: 'ShulCloud Ops & Apps Script Trackers',
-        type: 'Backend & Automation',
-        caption: 'Registration workflows, SOPs, and semi-automated Google Sheets + Apps Script systems for payments, budgeting, and staffing.',
-        imageAlt: 'Archival plate for Bris Avrohom ShulCloud and Apps Script systems',
-      },
-      {
-        id: 'ba-checklist',
-        title: 'Community Flyers, HTML Pages & Campaigns',
-        type: 'Campaign Collateral',
-        caption: 'Flyers, HTML landing pages, Facebook events, email newsletter sequences, and social campaigns across preschool, day camp, and community programs.',
-        imageAlt: 'Archival plate for Bris Avrohom HTML landing pages and marketing collateral',
-      },
-    ],
+    artifactsGallery: [],
   },
   {
     id: 'meaningful-travels-greenland',
@@ -1031,13 +994,6 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         caption: 'General Operations Manual deck, Notion Company OS, 2025 seasonal cruise schedule mastersheet, organizational structure, website, and team photo.',
         image: '/assets/aistudio/for_contra__3__006f9da7.png',
         imageAlt: 'Meaningful Travels Greenland website, General Operations Manual, Company OS, and cruise schedule',
-      },
-      {
-        id: 'mtg-bank',
-        title: 'Institutional Funding Pitch & Excursion Trackers',
-        type: 'Executive Support',
-        caption: 'Vendor/supplier communications, operational trackers, SOPs, and funding pitch deck prepared for a Greenland-based institution.',
-        imageAlt: 'Archival plate for Meaningful Travels Greenland pitch deck and trackers',
       },
     ],
   },
@@ -1078,13 +1034,6 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         image: '/assets/aistudio/for_contra__2__4a5bed81.png',
         imageAlt: 'Eight Media Online Solutions PH multi-brand social growth metrics, Meta Business assets, and team photo',
       },
-      {
-        id: 'em-brief',
-        title: 'Content Calendars & Paid Ad Copy Suite',
-        type: 'Organic & Paid Copy',
-        caption: 'Social content calendars and Facebook/Google ad copy supporting 10+ local and US-based brands against 4–12% monthly ERR targets.',
-        imageAlt: 'Archival plate for Eight Media content calendars and ad copy',
-      },
     ],
   },
   {
@@ -1124,13 +1073,6 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         image: '/assets/aistudio/for_contra_561deee0.png',
         imageAlt: 'Taotter Corp. team, pre-seed funding presentation, and remote client operations collage',
       },
-      {
-        id: 'tc-kb',
-        title: 'US / UK / MENA Startup Client Delivery Record',
-        type: 'Client Success & Comms',
-        caption: 'High-touch client delivery and communications spanning PlanMySupps, SamurAI Innovations, Foodster Qatar, Rivage Qatar, and Bookandine Qatar.',
-        imageAlt: 'Archival plate for Taotter Corp. multi-region client delivery',
-      },
     ],
   },
   {
@@ -1160,22 +1102,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Daily E-Commerce Operational Initiatives',
     ],
     tools: ['OpusClip', 'AI Content Workflow', 'Instagram Reels', 'SEO Optimization', 'Flesch Readability'],
-    artifactsGallery: [
-      {
-        id: 'll-copy',
-        title: 'SEO Blog Revamp (~5k → ~17k Monthly Traffic)',
-        type: 'Organic Search Growth',
-        caption: 'Readability cleanup (Flesch), structured FAQs, backlinks, meta tags, and conversion CTAs driving top-post traffic growth.',
-        imageAlt: 'Archival plate for Luxury Leaf LLC SEO blog revamp',
-      },
-      {
-        id: 'll-assets',
-        title: 'AI + OpusClip Instagram Reels & Daily Ops',
-        type: 'Social & E-Commerce Ops',
-        caption: 'Repeatable short-form reels workflow paired with daily e-commerce operational execution.',
-        imageAlt: 'Archival plate for Luxury Leaf LLC AI + OpusClip reels workflow',
-      },
-    ],
+    artifactsGallery: [],
   },
 ];
 
@@ -1314,14 +1241,30 @@ export type SidequestCategory = 'All' | 'Projects' | 'Writings';
 export const WRITINGS_ARCHIVE_URL =
   'https://app.notion.com/p/fayebautista/my-writings-16b12f891f8280cc970dd7d11555826f';
 
+export const TINY_INTERNET_GIFTS_URL = 'https://tinyinternetgifts.com';
+export const TINY_INTERNET_GIFTS_INSTAGRAM_URL =
+  'https://www.instagram.com/tinyinternetgifts/';
+export const TINY_INTERNET_GIFTS_HANDLE = '@tinyinternetgifts';
+
+export interface SidequestExternalLink {
+  label: string;
+  href: string;
+  kind?: 'primary' | 'instagram' | 'secondary';
+}
+
 export interface SidequestEntry {
   id: string;
   category: Exclude<SidequestCategory, 'All'>;
+  featured?: boolean;
   tag: string;
+  subtitle?: string;
   title: string;
   excerpt: string;
   medium: string;
   url?: string;
+  primaryLinkLabel?: string;
+  secondaryLinks?: SidequestExternalLink[];
+  studioFormats?: string[];
   titles?: string[];
   image?: string;
   imageAlt?: string;
@@ -1594,6 +1537,38 @@ export const SIDEQUEST_CATEGORIES: SidequestCategory[] = [
 
 export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
   {
+    id: 'tiny-internet-gifts',
+    category: 'Projects',
+    featured: true,
+    tag: 'Interactive Digital Keepsake Studio • PH ↔ FI',
+    subtitle: 'Interactive Digital Keepsake Studio • PH ↔ FI',
+    title: 'Tiny Internet Gifts',
+    excerpt:
+      'A boutique digital studio creating custom mini-websites, dual-timezone postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a long-distance relationship across Manila and Helsinki and built for partners, kids, and holidays worldwide.',
+    medium: 'Boutique Digital Keepsake Studio',
+    url: TINY_INTERNET_GIFTS_URL,
+    primaryLinkLabel: 'Visit Tiny Internet Gifts',
+    secondaryLinks: [
+      {
+        label: 'Instagram @tinyinternetgifts',
+        href: TINY_INTERNET_GIFTS_INSTAGRAM_URL,
+        kind: 'instagram',
+      },
+    ],
+    studioFormats: [
+      'Custom Mini-Websites',
+      'Dual-Timezone Postcards',
+      'Scratch-Off Countdowns',
+      'Blocky Kid-Friendly Reveals',
+    ],
+    imageAlt: 'Tiny Internet Gifts framed postcard and postal ticket showcase artifact',
+    body: [
+      'A boutique digital studio creating custom mini-websites, dual-timezone postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a long-distance relationship across Manila and Helsinki and built for partners, kids, and holidays worldwide.',
+      'Rooted in tactile paper-and-stamp warmth, every piece turns a link into a small, personal keepsake built to travel smoothly across time zones.',
+    ],
+    footnote: 'Interactive Digital Keepsake Studio · PH ↔ FI · @tinyinternetgifts',
+  },
+  {
     id: 'holiday-keepsake-microsite',
     category: 'Projects',
     tag: 'Personal Microsite',
@@ -1766,24 +1741,48 @@ export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
 // ---------------------------------------------------------------------------
 
 export const CONTACT_DATA = {
-  email: 'hello@fayebautista.studio',
-  location: 'Batangas, Philippines · Working Globally (Remote)',
+  email: 'cuetofaemariam@gmail.com',
+  secondaryEmail: 'faecueto@proton.me',
+  location: 'Batangas, Philippines (Remote)',
   timezone: 'Philippine Time (UTC+8)',
-  workingWindow: 'Async-first with regular live overlap across US (EST / PST) and Europe (CET / GMT).',
-  responseCadence: 'Typically replies within 1 business day.',
-  availability: 'Open to fractional strategy, startup operations, content systems & AI workflow collaborations.',
-  calendlyUrl: 'https://calendly.com',
-  calendlyNote: 'Book a 25-minute introductory coffee chat to discuss your goals, workflows, or upcoming launch.',
+  workingWindow: 'Experienced working US MST (9am–5pm), MENA GMT+3 (9am–5pm), and AU dayshift (9am–5pm).',
+  engagementFormat: 'Open to full-time (Mon–Fri), part-time, and project-based work.',
+  availability:
+    'Open to full-time (Mon–Fri), part-time, and project-based remote work across operations, marketing, and content.',
+  calendlyUrl: 'https://calendly.com/fayebautistac/30-min-call',
+  calendlyNote:
+    'Book a 30-minute introductory call to talk through your operations, marketing, or content support needs.',
   scopes: [
-    'Fractional Startup Operations',
-    'Brand & Strategic Direction',
-    'AI Workflows & Playbooks',
-    'Content Engine & Advisory',
+    'Startup & Remote Operations',
+    'Marketing & Content Ops',
+    'AI Workflows & Automation',
+    'Fractional / Project Support',
   ],
   links: [
-    { label: 'LinkedIn', detail: 'Career history & recommendations', href: 'https://www.linkedin.com' },
-    { label: 'GitHub', detail: 'Experiments & digital builds', href: 'https://github.com' },
-    { label: 'Calendly', detail: 'Schedule a 25-min intro call', href: 'https://calendly.com' },
-    { label: 'Direct Email', detail: 'hello@fayebautista.studio', href: 'mailto:hello@fayebautista.studio' },
+    {
+      label: 'Framer Portfolio',
+      detail: 'faye-bautista.framer.website',
+      href: 'https://faye-bautista.framer.website',
+    },
+    {
+      label: 'Calendly (30-min Call)',
+      detail: 'calendly.com/fayebautistac/30-min-call',
+      href: 'https://calendly.com/fayebautistac/30-min-call',
+    },
+    {
+      label: 'Writings Archive (Notion)',
+      detail: 'Prose & poetry collections',
+      href: WRITINGS_ARCHIVE_URL,
+    },
+    {
+      label: 'Primary Email',
+      detail: 'cuetofaemariam@gmail.com',
+      href: 'mailto:cuetofaemariam@gmail.com',
+    },
+    {
+      label: 'Secondary Email',
+      detail: 'faecueto@proton.me',
+      href: 'mailto:faecueto@proton.me',
+    },
   ],
 };

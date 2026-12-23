@@ -25,8 +25,20 @@ import { CutoutCard, type CutoutPastel } from '../CutoutCard';
 import { ExhibitImage } from '../ExhibitImage';
 import { FullPageShell } from '../FullPageShell';
 import { SquiggleAccent } from '../SquiggleAccent';
+import { TinyInternetGiftsArtifact } from '../TinyInternetGiftsArtifact';
 
 const ALL_WRITING_PIECES = getAllWritingPieces();
+const FEATURED_STUDIO_ID = 'tiny-internet-gifts';
+
+function readShowcaseFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  const parts = raw.split('/').filter(Boolean);
+  if (parts[0] === 'sidequests' && parts.length === 2 && parts[1] === FEATURED_STUDIO_ID) {
+    return FEATURED_STUDIO_ID;
+  }
+  return null;
+}
 
 function readPoemFromHash(): { collectionId: string; slug: string } | null {
   if (typeof window === 'undefined') return null;
@@ -45,11 +57,9 @@ function readPoemFromHash(): { collectionId: string; slug: string } | null {
   return null;
 }
 
-function writePoemHash(piece: { collectionId: string; slug: string } | null) {
+function writeSidequestsSubHash(subPath: string | null) {
   if (typeof window === 'undefined') return;
-  const nextHash = piece
-    ? `#/sidequests/${piece.collectionId}/${piece.slug}`
-    : '#/sidequests';
+  const nextHash = subPath ? `#/sidequests/${subPath}` : '#/sidequests';
   if (window.location.hash !== nextHash) {
     window.history.replaceState(null, '', nextHash);
   }
@@ -83,10 +93,27 @@ export function SidequestsView({
   const [mode, setMode] = useState<GalleryMode>('grid');
   const [lastBrowseMode, setLastBrowseMode] = useState<'grid' | 'fan'>('grid');
   const [activeId, setActiveId] = useState<string>(SIDEQUEST_ENTRIES[0].id);
+  const [activeShowcaseId, setActiveShowcaseId] = useState<string | null>(() =>
+    readShowcaseFromHash(),
+  );
   const [activePoemKey, setActivePoemKey] = useState<{
     collectionId: string;
     slug: string;
   } | null>(() => readPoemFromHash());
+
+  const activeShowcaseEntry: SidequestEntry | null = useMemo(() => {
+    if (!activeShowcaseId) return null;
+    return SIDEQUEST_ENTRIES.find((e) => e.id === activeShowcaseId) ?? null;
+  }, [activeShowcaseId]);
+
+  const originKeepsakeEntries = useMemo(
+    () =>
+      SIDEQUEST_ENTRIES.filter(
+        (e) =>
+          e.id === 'holiday-keepsake-microsite' || e.id === 'birthday-keepsake-microsite',
+      ),
+    [],
+  );
 
   const activePoem: WritingPiece | null = useMemo(() => {
     if (!activePoemKey) return null;
@@ -117,6 +144,16 @@ export function SidequestsView({
     [filtered],
   );
 
+  const featuredProjects = useMemo(
+    () => projectEntries.filter((entry) => Boolean(entry.featured)),
+    [projectEntries],
+  );
+
+  const companionProjects = useMemo(
+    () => projectEntries.filter((entry) => !entry.featured),
+    [projectEntries],
+  );
+
   const writingCollections = useMemo(
     () => filtered.filter((entry) => entry.category === 'Writings'),
     [filtered],
@@ -135,11 +172,28 @@ export function SidequestsView({
     });
   }, []);
 
+  const openShowcasePage = useCallback(
+    (entryId: string) => {
+      setActivePoemKey(null);
+      setActiveShowcaseId(entryId);
+      writeSidequestsSubHash(entryId);
+      scrollTop();
+    },
+    [scrollTop],
+  );
+
+  const closeShowcasePage = useCallback(() => {
+    setActiveShowcaseId(null);
+    writeSidequestsSubHash(null);
+    scrollTop();
+  }, [scrollTop]);
+
   const openPoemPage = useCallback(
     (collectionId: string, slug: string) => {
       const next = { collectionId, slug };
+      setActiveShowcaseId(null);
       setActivePoemKey(next);
-      writePoemHash(next);
+      writeSidequestsSubHash(`${collectionId}/${slug}`);
       scrollTop();
     },
     [scrollTop],
@@ -147,7 +201,7 @@ export function SidequestsView({
 
   const closePoemPage = useCallback(() => {
     setActivePoemKey(null);
-    writePoemHash(null);
+    writeSidequestsSubHash(null);
     scrollTop();
   }, [scrollTop]);
 
@@ -208,18 +262,27 @@ export function SidequestsView({
     }
   };
 
-  // Sync direct hash changes when navigating directly to a poem URL
+  // Sync direct hash changes when navigating directly to a poem or studio showcase URL
   useEffect(() => {
     const onHashChange = () => {
+      setActiveShowcaseId(readShowcaseFromHash());
       setActivePoemKey(readPoemFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // Keyboard navigation: Escape exits Poem Page or Reader; Left/Right steps pieces or entries
+  // Keyboard navigation: Escape exits Showcase, Poem Page, or Reader; Left/Right steps pieces or entries
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (activeShowcaseEntry) {
+        if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
+          closeShowcasePage();
+        }
+        return;
+      }
+
       if (activePoem) {
         if (e.key === 'Escape') {
           e.stopImmediatePropagation();
@@ -258,7 +321,16 @@ export function SidequestsView({
 
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [activePoem, closePoemPage, stepPoem, mode, lastBrowseMode, stepActive]);
+  }, [
+    activeShowcaseEntry,
+    closeShowcasePage,
+    activePoem,
+    closePoemPage,
+    stepPoem,
+    mode,
+    lastBrowseMode,
+    stepActive,
+  ]);
 
   const renderProjectCard = (
     entry: SidequestEntry,
@@ -266,35 +338,101 @@ export function SidequestsView({
     compact = false,
     isCenter = true,
   ) => {
+    const badgeStyle = COLLECTION_BADGE_STYLES[idx % COLLECTION_BADGE_STYLES.length];
+    const domainLabel = entry.url ? entry.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+
+    if (entry.image) {
+      return (
+        <div className="flex h-full w-full flex-col">
+          <CutoutCard
+            image={entry.image}
+            alt={entry.imageAlt || entry.title}
+            pastel={CUTOUT_PASTEL_CYCLE[idx % CUTOUT_PASTEL_CYCLE.length]}
+            pattern={CUTOUT_PATTERNS[idx % CUTOUT_PATTERNS.length]}
+            indexCode={`0${idx + 1} · ${entry.tag}`}
+            title={entry.title}
+            caption={entry.excerpt}
+            meta={entry.tag}
+            compact={compact}
+            onOpen={isCenter ? () => openInReader(entry.id) : () => setActiveId(entry.id)}
+            className="h-full w-full"
+          />
+          {entry.url && !compact && (
+            <div className="mt-2.5 flex justify-end px-1">
+              <a
+                href={entry.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-1.5 text-[11px] font-medium text-[#FFFCF8] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+              >
+                <span>Open Live Build</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
-      <div className="flex h-full w-full flex-col">
-        <CutoutCard
-          image={entry.image}
-          alt={entry.imageAlt || entry.title}
-          pastel={CUTOUT_PASTEL_CYCLE[idx % CUTOUT_PASTEL_CYCLE.length]}
-          pattern={CUTOUT_PATTERNS[idx % CUTOUT_PATTERNS.length]}
-          indexCode={`0${idx + 1} · ${entry.tag}`}
-          title={entry.title}
-          caption={entry.excerpt}
-          meta={entry.tag}
-          compact={compact}
-          onOpen={isCenter ? () => openInReader(entry.id) : () => setActiveId(entry.id)}
-          className="h-full w-full"
-        />
-        {entry.url && !compact && (
-          <div className="mt-2.5 flex justify-end px-1">
+      <article
+        onClick={isCenter ? undefined : () => setActiveId(entry.id)}
+        className={`flex h-full w-full flex-col justify-between rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-6 shadow-[0_18px_44px_-28px_rgba(30,28,26,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_56px_-26px_rgba(30,28,26,0.2)] ${
+          compact ? 'min-h-[340px]' : ''
+        }`}
+      >
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`font-mono-index inline-flex items-center rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase ${badgeStyle}`}
+            >
+              0{idx + 1} · {entry.tag}
+            </span>
+          </div>
+
+          <h3 className="mt-4 font-serif text-2xl leading-[1.14] text-[#1E1C1A] sm:text-[1.7rem]">
+            {entry.title}
+          </h3>
+
+          <p className="mt-3 text-xs leading-[1.75] text-[#524B47]">{entry.excerpt}</p>
+
+          {domainLabel && (
+            <p className="font-mono-index mt-4 truncate rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] text-[#524B47]">
+              {domainLabel}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E1C1A]/8 pt-4">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isCenter) {
+                openInReader(entry.id);
+              } else {
+                setActiveId(entry.id);
+              }
+            }}
+            className="font-mono-index cursor-pointer rounded-full px-3 py-1.5 text-[10px] font-medium text-[#524B47] uppercase transition-colors hover:bg-[#FAF2EE] hover:text-[#1E1C1A]"
+          >
+            Details
+          </button>
+
+          {entry.url && (
             <a
               href={entry.url}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-1.5 text-[11px] font-medium text-[#FFFCF8] shadow-[0_10px_24px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
             >
-              <span>Open Live Build</span>
+              <span>Open Live</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </article>
     );
   };
 
@@ -419,9 +557,96 @@ export function SidequestsView({
     >
       <div className="mx-auto max-w-[1260px] overflow-x-clip px-5 pt-22 pb-28 sm:px-8 sm:pt-26">
         {/* ================================================================ */}
-        {/* DEDICATED FULL-PAGE POEM / PIECE VIEW                            */}
+        {/* DEDICATED FEATURED STUDIO SHOWCASE (TINY INTERNET GIFTS)         */}
         {/* ================================================================ */}
-        {activePoem ? (
+        {activeShowcaseEntry ? (
+          <div
+            key={`showcase-${activeShowcaseEntry.id}`}
+            className="animate-card-settle mx-auto max-w-5xl space-y-8"
+          >
+            {/* Top Navigation Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={closeShowcasePage}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#1E1C1A] shadow-[0_8px_22px_-16px_rgba(30,28,26,0.2)] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>All Writings &amp; Sidequests</span>
+              </button>
+
+              <span className="font-mono-index rounded-full bg-[#F9D8E4]/80 px-3.5 py-1.5 text-[10px] font-medium tracking-[0.08em] text-[#7B2547] uppercase">
+                Featured Studio Showcase · PH ↔ FI
+              </span>
+            </div>
+
+            {/* Framed Postcard & Ticket Display Artifact */}
+            <TinyInternetGiftsArtifact entry={activeShowcaseEntry} variant="showcase" />
+
+            {/* Studio Story & Origin Keepsake Microsites */}
+            <section className="rounded-[34px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-7 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] sm:p-10">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="museum-caption text-[#7B2547]">[ Origin Archive · PH ↔ FI ]</p>
+                  <h2 className="mt-1.5 font-serif text-3xl text-[#1E1C1A]">
+                    From Personal Keepsakes to a Boutique Studio
+                  </h2>
+                </div>
+                <span className="font-mono-index text-[10px] text-[#524B47] uppercase">
+                  Manila ↔ Helsinki
+                </span>
+              </div>
+
+              <div className="mt-4 max-w-3xl space-y-3 text-sm leading-[1.82] text-[#524B47]">
+                {activeShowcaseEntry.body.map((paragraph, pIdx) => (
+                  <p key={pIdx}>{paragraph}</p>
+                ))}
+              </div>
+
+              {originKeepsakeEntries.length > 0 && (
+                <div className="mt-7 border-t border-[#1E1C1A]/8 pt-6">
+                  <p className="font-mono-index text-[10px] font-semibold tracking-[0.1em] text-[#524B47] uppercase">
+                    Early Keepsake Prototypes in This Room
+                  </p>
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {originKeepsakeEntries.map((origin) => (
+                      <div
+                        key={origin.id}
+                        className="flex flex-col justify-between rounded-[24px] border border-[#1E1C1A]/8 bg-[#FAF2EE]/75 p-5"
+                      >
+                        <div>
+                          <span className="font-mono-index rounded-full bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-medium text-[#7B2547] ring-1 ring-[#1E1C1A]/8">
+                            {origin.tag}
+                          </span>
+                          <h3 className="mt-3 font-serif text-2xl text-[#1E1C1A]">
+                            {origin.title}
+                          </h3>
+                          <p className="mt-2 text-xs leading-relaxed text-[#524B47]">
+                            {origin.excerpt}
+                          </p>
+                        </div>
+
+                        {origin.url && (
+                          <div className="mt-4 flex justify-end">
+                            <a
+                              href={origin.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-1.5 text-[11px] font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
+                            >
+                              <span>Open Live Keepsake</span>
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+        ) : activePoem ? (
           <article
             key={`poem-${activePoem.collectionId}-${activePoem.slug}`}
             aria-label={activePoem.title}
@@ -679,28 +904,45 @@ export function SidequestsView({
         {/* ================================================================ */}
         {mode === 'grid' && (
           <div key={`grid-${category}`} className="space-y-12">
-            {/* Personal Projects Grid (4 Live Builds) */}
+            {/* Personal Projects & Featured Studio */}
             {projectEntries.length > 0 && (
-              <section aria-label="Personal Projects">
+              <section aria-label="Personal Projects" className="space-y-8">
                 {category === 'All' && (
-                  <div className="mb-5 flex items-center justify-between px-1">
-                    <span className="museum-caption text-[#524B47]">Personal Projects</span>
+                  <div className="flex items-center justify-between px-1">
+                    <span className="museum-caption text-[#524B47]">
+                      Featured Studio &amp; Personal Projects
+                    </span>
                     <span className="font-mono-index text-[10px] text-[#524B47] uppercase">
                       {projectEntries.length} live builds
                     </span>
                   </div>
                 )}
-                <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
-                  {projectEntries.map((entry, idx) => (
-                    <div
-                      key={entry.id}
-                      style={{ animationDelay: `${idx * 50}ms` }}
-                      className="animate-card-settle flex"
-                    >
-                      {renderProjectCard(entry, idx)}
-                    </div>
-                  ))}
-                </div>
+
+                {/* Featured Framed Postcard / Ticket Showcase Card */}
+                {featuredProjects.map((entry) => (
+                  <div key={entry.id} className="animate-card-settle">
+                    <TinyInternetGiftsArtifact
+                      entry={entry}
+                      variant="card"
+                      onOpenShowcase={() => openShowcasePage(entry.id)}
+                    />
+                  </div>
+                ))}
+
+                {/* Companion Personal Builds Grid */}
+                {companionProjects.length > 0 && (
+                  <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+                    {companionProjects.map((entry, idx) => (
+                      <div
+                        key={entry.id}
+                        style={{ animationDelay: `${(idx + 1) * 50}ms` }}
+                        className="animate-card-settle flex"
+                      >
+                        {renderProjectCard(entry, idx + 1)}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 
@@ -793,7 +1035,15 @@ export function SidequestsView({
                       transform: `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${rotZ}deg) scale(${scale})`,
                     }}
                   >
-                    {entry.category === 'Projects' ? (
+                    {entry.id === FEATURED_STUDIO_ID ? (
+                      <TinyInternetGiftsArtifact
+                        entry={entry}
+                        variant="compact"
+                        onOpenShowcase={
+                          isCenter ? () => openShowcasePage(entry.id) : () => setActiveId(entry.id)
+                        }
+                      />
+                    ) : entry.category === 'Projects' ? (
                       renderProjectCard(entry, idx, true, isCenter)
                     ) : (
                       <div className="min-h-[450px]">
@@ -834,7 +1084,7 @@ export function SidequestsView({
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-6 py-2.5 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B]"
                 >
-                  <span>Open Live Build</span>
+                  <span>{activeEntry.primaryLinkLabel || 'Open Live Build'}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               ) : (
@@ -953,6 +1203,8 @@ export function SidequestsView({
                     })}
                   </ul>
                 </div>
+              ) : activeEntry.id === FEATURED_STUDIO_ID ? (
+                <TinyInternetGiftsArtifact entry={activeEntry} variant="showcase" />
               ) : (
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -972,7 +1224,7 @@ export function SidequestsView({
                         rel="noreferrer"
                         className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2 text-xs font-medium text-[#FFFCF8] shadow-[0_12px_26px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
                       >
-                        <span>Visit Live Build</span>
+                        <span>{activeEntry.primaryLinkLabel || 'Visit Live Build'}</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
@@ -982,21 +1234,24 @@ export function SidequestsView({
                     {activeEntry.title}
                   </h2>
 
-                  <div className="mt-7 rounded-[28px] bg-[#FAF2EE] p-3">
-                    <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
-                      <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
-                        <ExhibitImage
-                          src={activeEntry.image}
-                          alt={activeEntry.imageAlt || activeEntry.title}
-                          title={activeEntry.title}
-                          caption={activeEntry.tag}
-                          subtitle="Personal Build"
-                          badge={activeEntry.category}
-                          variant="artifact"
-                        />
+                  {activeEntry.image && (
+                    <div className="mt-7 rounded-[28px] bg-[#FAF2EE] p-3">
+                      <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
+                        <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
+                          <ExhibitImage
+                            src={activeEntry.image}
+                            alt={activeEntry.imageAlt || activeEntry.title}
+                            title={activeEntry.title}
+                            caption={activeEntry.tag}
+                            subtitle="Personal Build"
+                            badge={activeEntry.category}
+                            variant="artifact"
+                            fit="contain"
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="mt-7 space-y-5 border-t border-[#1E1C1A]/8 pt-6">
                     {activeEntry.body.map((paragraph, idx) => (

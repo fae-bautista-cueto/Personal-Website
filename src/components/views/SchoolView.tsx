@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ChevronDown,
   ExternalLink,
   GraduationCap,
   Info,
@@ -32,6 +33,7 @@ const TAG_PILL_STYLES = [
 export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolViewProps) {
   const stops = SCHOOL_MMDC_DATA.modules;
   const [selectedCode, setSelectedCode] = useState<string>(stops[0].code);
+  const [isNoteOpenMobile, setIsNoteOpenMobile] = useState(false);
 
   const activeIdx = Math.max(
     0,
@@ -266,29 +268,32 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
                 </a>
               </div>
 
-              {/* Crisp Un-Tinted Artifact Frame Linked to Live Deployment */}
-              <a
-                href={activeStop.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group mt-6 block focus:outline-none"
-              >
-                <div className="iridescent-halo rounded-[30px] p-2.5 shadow-[0_18px_40px_-24px_rgba(30,28,26,0.16)] transition-transform duration-300 group-hover:-translate-y-0.5">
-                  <div className="overflow-hidden rounded-[23px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
-                    <div className="aspect-[16/9] w-full overflow-hidden rounded-[17px] bg-[#FFFFFF]">
-                      <ExhibitImage
-                        src={activeStop.image}
-                        alt={activeStop.imageAlt}
-                        title={activeStop.title}
-                        caption={`${activeStop.code} · ${activeStop.courseLabel}`}
-                        subtitle={activeStop.urlLabel}
-                        badge={`${activeStop.term} · 0${activeIdx + 1}`}
-                        variant="artifact"
-                      />
+              {/* Visual Preview Frame (rendered only when a screenshot is provided) */}
+              {activeStop.image && (
+                <a
+                  href={activeStop.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group mt-6 block focus:outline-none"
+                >
+                  <div className="iridescent-halo rounded-[30px] p-2.5 shadow-[0_18px_40px_-24px_rgba(30,28,26,0.16)] transition-transform duration-300 group-hover:-translate-y-0.5">
+                    <div className="overflow-hidden rounded-[23px] bg-[#FFFFFF] p-2 ring-1 ring-[#1E1C1A]/8">
+                      <div className="aspect-[16/9] w-full overflow-hidden rounded-[17px] bg-[#FFFFFF]">
+                        <ExhibitImage
+                          src={activeStop.image}
+                          alt={activeStop.imageAlt}
+                          title={activeStop.title}
+                          caption={`${activeStop.code} · ${activeStop.courseLabel}`}
+                          subtitle={activeStop.urlLabel}
+                          badge={`${activeStop.term} · 0${activeIdx + 1}`}
+                          variant="artifact"
+                          fit="contain"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </a>
+                </a>
+              )}
 
               {/* Guardrail / Status Notice (e.g., Seven Minutes non-clinical academic reflection) */}
               {activeStop.guardrailNote && (
@@ -411,6 +416,61 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
             </div>
           </article>
         </div>
+
+        {/* ================================================================ */}
+        {/* UNDERSTATED ACADEMIC ARCHIVE & ATTRIBUTION DISCLAIMER            */}
+        {/* ================================================================ */}
+        <aside
+          aria-label="Academic archive and attribution note"
+          className="mt-8 rounded-[26px] border border-[#1E1C1A]/10 bg-[#FFFDFB]/90 px-5 py-4 sm:px-7 sm:py-5"
+        >
+          {/* Mobile collapsible header */}
+          <button
+            type="button"
+            onClick={() => setIsNoteOpenMobile((prev) => !prev)}
+            aria-expanded={isNoteOpenMobile}
+            className="flex w-full cursor-pointer items-center justify-between gap-3 text-left sm:hidden"
+          >
+            <span className="font-mono-index text-[10px] font-medium tracking-[0.08em] text-[#524B47]">
+              [ note · academic archive &amp; attribution ]
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 shrink-0 text-[#524B47] transition-transform duration-200 ${
+                isNoteOpenMobile ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {/* Desktop header tag */}
+          <p className="font-mono-index hidden text-[10.5px] font-medium tracking-[0.08em] text-[#524B47] sm:block">
+            [ note · academic archive &amp; attribution ]
+          </p>
+
+          {/* Body & footer (collapsible on mobile, always visible on sm+) */}
+          <div className={isNoteOpenMobile ? 'mt-3 block' : 'mt-2.5 hidden sm:block'}>
+            <p className="text-[13.5px] leading-[1.72] text-[#524B47]">
+              this room archives actual coursework and creative outputs built for Term 1 (A.Y.
+              2026–2027) at Mapúa Malayan Digital College (MMDC). this website is a personal
+              portfolio and is not officially affiliated with, endorsed by, or maintained by MMDC.
+              course codes, prompts, and live builds are showcased strictly for educational and
+              portfolio purposes. collaborative projects (MO-HUM080 · Group 5 and MO-SS033 · Group
+              2) reflect shared group deliverables and are hosted with respect to all contributing
+              teammates. individual reflective work (MO-SS031 · Seven Minutes) is non-clinical and
+              stored locally in the browser.
+            </p>
+            <p className="font-mono-index mt-3 border-t border-[#1E1C1A]/8 pt-2.5 text-[11px] leading-relaxed text-[#524B47]/85">
+              for removal, credit updates, or academic inquiries →{' '}
+              <button
+                type="button"
+                onClick={() => onSwitchSection('contact')}
+                className="cursor-pointer text-[#1E1C1A]/85 underline decoration-[#1E1C1A]/25 underline-offset-4 transition-colors hover:text-[#A63324] hover:decoration-[#A63324]"
+              >
+                contact via the Contact room.
+              </button>
+            </p>
+          </div>
+        </aside>
       </div>
     </FullPageShell>
   );

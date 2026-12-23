@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Instagram } from 'lucide-react';
 import {
+  TINY_INTERNET_GIFTS_HANDLE,
+  TINY_INTERNET_GIFTS_INSTAGRAM_URL,
+  TINY_INTERNET_GIFTS_URL,
   WORK_CASE_STUDIES,
   WORK_TAGS,
   type SectionId,
@@ -221,7 +224,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                     className="animate-card-settle group relative overflow-hidden rounded-[36px] border border-[#1E1C1A]/8 bg-[#FFFFFF] p-5 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_68px_-28px_rgba(30,28,26,0.2)] sm:p-7 lg:p-8"
                   >
                     <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-9">
-                      {/* Pastel Cutout Mat + Crisp White Un-Tinted Visual Frame + Artifact Slips */}
+                      {/* Pastel Cutout Mat: Real Proof Collage OR Verified Highlights Summary (zero empty image placeholders) */}
                       <div
                         className={`lg:col-span-6 ${reverseMedia ? 'lg:order-2' : 'lg:order-1'}`}
                       >
@@ -231,30 +234,48 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                           className="relative block w-full cursor-pointer text-left focus:outline-none"
                         >
                           <div className={`rounded-[30px] p-3.5 sm:p-4 ${palette.matBg}`}>
-                            <div className="overflow-hidden rounded-[22px] bg-[#FFFFFF] p-2 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.2)] ring-1 ring-[#1E1C1A]/8">
-                              <div className="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
-                                <ExhibitImage
-                                  src={study.image}
-                                  alt={study.imageAlt}
-                                  title={study.client}
-                                  caption={study.accession}
-                                  subtitle={study.role}
-                                  badge={`${study.artifactsGallery.length} Artifacts`}
-                                  variant="artifact"
-                                  className="transition-transform duration-500 group-hover:scale-[1.03]"
-                                />
+                            {study.image ? (
+                              <div className="overflow-hidden rounded-[22px] bg-[#FFFFFF] p-2 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.2)] ring-1 ring-[#1E1C1A]/8">
+                                <div className="aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#FFFFFF]">
+                                  <ExhibitImage
+                                    src={study.image}
+                                    alt={study.imageAlt}
+                                    title={study.client}
+                                    caption={study.accession}
+                                    subtitle={study.role}
+                                    variant="artifact"
+                                    fit="contain"
+                                    className="transition-transform duration-500 group-hover:scale-[1.02]"
+                                  />
+                                </div>
                               </div>
-                            </div>
+                            ) : (
+                              <div className="rounded-[22px] bg-[#FFFFFF] p-5 shadow-[0_16px_38px_-20px_rgba(30,28,26,0.16)] ring-1 ring-[#1E1C1A]/8 sm:p-6">
+                                <p className="font-mono-index text-[10px] font-bold tracking-[0.08em] text-[#9A3B20] uppercase">
+                                  Key Outcomes &amp; Deliverables
+                                </p>
+                                <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-[#1E1C1A]/88">
+                                  {study.impactHighlights.map((highlight) => (
+                                    <li key={highlight} className="flex items-start gap-2.5">
+                                      <span
+                                        aria-hidden="true"
+                                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#DF6B4A]"
+                                      />
+                                      <span>{highlight}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
 
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                {study.artifactsGallery.slice(0, 2).map((art, aIdx) => (
+                                {study.tools.slice(0, 3).map((tool) => (
                                   <span
-                                    key={art.id}
-                                    className="font-mono-index inline-flex items-center gap-1 rounded-full bg-[#FFFFFF]/92 px-2.5 py-0.5 text-[10px] font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8"
+                                    key={tool}
+                                    className="font-mono-index inline-flex items-center rounded-full bg-[#FFFFFF]/92 px-2.5 py-0.5 text-[10px] font-medium text-[#1E1C1A] ring-1 ring-[#1E1C1A]/8"
                                   >
-                                    <span className="text-[#524B47]">0{aIdx + 1}</span>
-                                    <span className="max-w-[140px] truncate">{art.type}</span>
+                                    {tool}
                                   </span>
                                 ))}
                               </div>
@@ -314,8 +335,8 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                         {/* Clear ↗ Action Trigger Row */}
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1C1A]/8 pt-4">
                           <span className="font-mono-index text-[10px] font-bold tracking-wider text-[#524B47] uppercase">
-                            {study.artifactsGallery.length} Proof Frames · {study.tools.length}{' '}
-                            Tools
+                            {study.workflows.length} Workflows · {study.tools.length} Tools
+                            {study.image ? ' · Proof Collage' : ''}
                           </span>
                           <button
                             type="button"
@@ -332,6 +353,72 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                 );
               })}
             </div>
+            {/* Cross-Link: Interactive Microsites & Boutique Studio (Sidequests Showcase) */}
+            <section
+              aria-label="Interactive Microsites — Tiny Internet Gifts"
+              className="mt-10 overflow-hidden rounded-[36px] bg-gradient-to-br from-[#F9D8E4]/65 via-[#FAF2EE] to-[#F7DDD0]/60 p-3.5 shadow-[0_22px_56px_-30px_rgba(30,28,26,0.14)] ring-1 ring-[#1E1C1A]/8 sm:p-5"
+            >
+              <div className="flex flex-col justify-between gap-6 rounded-[26px] border border-[#1E1C1A]/10 bg-[#FFFCF8] p-6 sm:p-8 lg:flex-row lg:items-center">
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-index rounded-full bg-[#F9D8E4] px-3 py-1 text-[10px] font-medium tracking-[0.08em] text-[#7B2547] uppercase">
+                      Interactive Microsites · Studio
+                    </span>
+                    <span className="font-mono-index text-[10px] font-medium text-[#A63324] uppercase">
+                      Interactive Digital Keepsake Studio • PH ↔ FI
+                    </span>
+                  </div>
+
+                  <h2 className="mt-3 font-serif text-3xl leading-tight text-[#1E1C1A] sm:text-4xl">
+                    Tiny Internet Gifts
+                  </h2>
+                  <p className="mt-2 text-sm leading-[1.78] text-[#524B47]">
+                    A boutique digital studio creating custom mini-websites, dual-timezone
+                    postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a
+                    long-distance relationship across Manila and Helsinki and built for partners,
+                    kids, and holidays worldwide.
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-col lg:items-end">
+                  <a
+                    href={TINY_INTERNET_GIFTS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-2.5 text-xs font-medium text-[#FFFCF8] shadow-[0_14px_28px_-14px_rgba(30,28,26,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#D94E3B]"
+                  >
+                    <span>Visit Tiny Internet Gifts</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={TINY_INTERNET_GIFTS_INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#7B2547]/20 bg-[#F9D8E4]/60 px-3.5 py-2 text-[11px] font-medium text-[#7B2547] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8]"
+                    >
+                      <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Instagram {TINY_INTERNET_GIFTS_HANDLE}</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          window.history.replaceState(null, '', '#/sidequests/tiny-internet-gifts');
+                        }
+                        onSwitchSection('sidequests');
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium text-[#1E1C1A] transition-colors hover:bg-[#FAF2EE] hover:text-[#A63324]"
+                    >
+                      <span>Showcase in Sidequests</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
           </>
         )}
       </div>

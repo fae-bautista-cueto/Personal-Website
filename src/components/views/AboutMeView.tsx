@@ -183,11 +183,17 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
     window.print();
   };
 
+  const certsWithImages = useMemo(
+    () => filteredCerts.filter((cert) => Boolean(cert.image)),
+    [filteredCerts],
+  );
+
   const stepLightbox = (delta: -1 | 1) => {
-    if (!lightboxCert || filteredCerts.length <= 1) return;
-    const idx = filteredCerts.findIndex((c) => c.id === lightboxCert.id);
-    const nextIdx = (Math.max(0, idx) + delta + filteredCerts.length) % filteredCerts.length;
-    setLightboxCert(filteredCerts[nextIdx]);
+    if (!lightboxCert || certsWithImages.length <= 1) return;
+    const idx = certsWithImages.findIndex((c) => c.id === lightboxCert.id);
+    const nextIdx =
+      (Math.max(0, idx) + delta + certsWithImages.length) % certsWithImages.length;
+    setLightboxCert(certsWithImages[nextIdx]);
   };
 
   const totalRoles = ABOUT_ME_DATA.experience.length;
@@ -492,7 +498,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
 
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
                       {/* Main Verified Role Details */}
-                      <div className="lg:col-span-8">
+                      <div className={role.image ? 'lg:col-span-8' : 'lg:col-span-12'}>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono-index rounded-full bg-[#FAF2EE] px-3 py-1 text-[10px] font-medium tabular-nums text-[#1E1C1A]">
                             {role.period}
@@ -532,27 +538,30 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                         )}
                       </div>
 
-                      {/* Crisp White Un-tinted Artifact Slot */}
-                      <div className="lg:col-span-4">
-                        <figure className="flex h-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#FAF2EE] p-2.5">
-                          <div className="aspect-[16/11] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
-                            <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
-                              <ExhibitImage
-                                src={role.image}
-                                alt={role.imageAlt}
-                                title={role.organization}
-                                caption={role.period}
-                                subtitle={role.role}
-                                badge={role.period}
-                                variant="artifact"
-                              />
+                      {/* Real Uploaded Proof Frame (omitted when no image exists) */}
+                      {role.image && (
+                        <div className="lg:col-span-4">
+                          <figure className="flex h-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#FAF2EE] p-2.5">
+                            <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] p-1.5 ring-1 ring-[#1E1C1A]/8">
+                              <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#FFFFFF]">
+                                <ExhibitImage
+                                  src={role.image}
+                                  alt={role.imageAlt}
+                                  title={role.organization}
+                                  caption={role.period}
+                                  subtitle={role.role}
+                                  badge={role.period}
+                                  variant="artifact"
+                                  fit="contain"
+                                />
+                              </div>
                             </div>
-                          </div>
-                          <figcaption className="font-mono-index mt-2.5 px-2 pb-1 text-[10px] text-[#524B47]">
-                            {role.artifactCaption}
-                          </figcaption>
-                        </figure>
-                      </div>
+                            <figcaption className="font-mono-index mt-2.5 px-2 pb-1 text-[10px] text-[#524B47]">
+                              {role.artifactCaption}
+                            </figcaption>
+                          </figure>
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
@@ -688,8 +697,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                 Certifications &amp; Upskilling
               </h2>
               <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#524B47]">
-                Click any certificate card to inspect full-screen. Each plate includes a clean
-                un-tinted frame ready for certificate scans.
+                Verified professional certifications and completed Smartsheet University coursework.
               </p>
             </div>
 
@@ -721,61 +729,90 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
             </div>
           </div>
 
-          {/* Interactive Un-tinted White Certificate Cards Grid */}
-          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCerts.map((cert) => (
-              <button
-                key={cert.id}
-                type="button"
-                onClick={() => setLightboxCert(cert)}
-                className="print-card-flat group flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-3 text-left shadow-[0_16px_40px_-26px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-24px_rgba(30,28,26,0.2)]"
-              >
-                {/* Un-tinted Crisp White Certificate Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] ring-1 ring-[#1E1C1A]/10">
-                  <ExhibitImage
-                    src={cert.image}
-                    alt={cert.imageAlt}
-                    title={cert.title}
-                    caption={cert.issuer}
-                    subtitle={cert.issuerGroup}
-                    badge={cert.dateLabel}
-                    variant="certificate"
-                    className="transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="no-print absolute right-3 bottom-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1E1C1A]/88 text-[#FFFCF8] opacity-85 transition-all group-hover:scale-105 group-hover:bg-[#D94E3B] group-hover:opacity-100"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </span>
-                </div>
+          {/* Verified Editorial Credential Cards (with scan thumbnail only when uploaded) */}
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCerts.map((cert) =>
+              cert.image ? (
+                <button
+                  key={cert.id}
+                  type="button"
+                  onClick={() => setLightboxCert(cert)}
+                  className="print-card-flat group flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-3 text-left shadow-[0_16px_40px_-26px_rgba(30,28,26,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_58px_-24px_rgba(30,28,26,0.2)]"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[#FFFFFF] ring-1 ring-[#1E1C1A]/10">
+                    <ExhibitImage
+                      src={cert.image}
+                      alt={cert.imageAlt}
+                      title={cert.title}
+                      caption={cert.issuer}
+                      subtitle={cert.issuerGroup}
+                      badge={cert.dateLabel}
+                      variant="certificate"
+                      fit="contain"
+                      className="transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="no-print absolute right-3 bottom-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1E1C1A]/88 text-[#FFFCF8] opacity-85 transition-all group-hover:scale-105 group-hover:bg-[#D94E3B] group-hover:opacity-100"
+                    >
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
 
-                <div className="flex flex-1 flex-col justify-between px-2.5 pt-4 pb-1.5">
+                  <div className="flex flex-1 flex-col justify-between px-2.5 pt-4 pb-1.5">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span className="font-mono-index text-[10px] font-medium text-[#A63324] uppercase">
+                          {cert.issuer}
+                        </span>
+                        {cert.dateLabel && (
+                          <span className="font-mono-index rounded-full bg-[#FAF2EE] px-2.5 py-0.5 text-[10px] tabular-nums text-[#524B47]">
+                            {cert.dateLabel}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2 font-serif text-xl leading-snug text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
+                        {cert.title}
+                      </h3>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-3 text-[11px] text-[#524B47]">
+                      <span className="font-mono-index text-[10px]">{cert.issuerGroup}</span>
+                      <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A] uppercase group-hover:text-[#D94E3B]">
+                        Inspect ↗
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              ) : (
+                <article
+                  key={cert.id}
+                  className="print-card-flat flex flex-col justify-between rounded-[26px] border border-[#1E1C1A]/10 bg-[#FFFFFF] p-5 shadow-[0_14px_36px_-26px_rgba(30,28,26,0.12)]"
+                >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="font-mono-index text-[10px] font-medium text-[#A63324] uppercase">
+                      <span className="font-mono-index rounded-full bg-[#FAF2EE] px-2.5 py-0.5 text-[10px] font-medium text-[#A63324] uppercase">
                         {cert.issuer}
                       </span>
                       {cert.dateLabel && (
-                        <span className="font-mono-index rounded-full bg-[#FAF2EE] px-2.5 py-0.5 text-[10px] tabular-nums text-[#524B47]">
+                        <span className="font-mono-index rounded-full bg-[#E5DCF7]/70 px-2.5 py-0.5 text-[10px] tabular-nums text-[#4A337D]">
                           {cert.dateLabel}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 font-serif text-xl leading-snug text-[#1E1C1A] transition-colors group-hover:text-[#A63324]">
+                    <h3 className="mt-3 font-serif text-xl leading-snug text-[#1E1C1A]">
                       {cert.title}
                     </h3>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#1E1C1A]/8 pt-3 text-[11px] text-[#524B47]">
-                    <span className="font-mono-index text-[10px]">{cert.issuerGroup}</span>
-                    <span className="font-mono-index text-[10px] font-medium text-[#1E1C1A] uppercase group-hover:text-[#D94E3B]">
-                      Inspect ↗
+                  <div className="mt-4 border-t border-[#1E1C1A]/8 pt-3">
+                    <span className="font-mono-index text-[10px] text-[#524B47]">
+                      {cert.issuerGroup}
                     </span>
                   </div>
-                </div>
-              </button>
-            ))}
+                </article>
+              ),
+            )}
           </div>
 
           {/* Completed Upskilling Card (Exact Verified List) */}
@@ -935,7 +972,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                 <button
                   type="button"
                   onClick={() => stepLightbox(-1)}
-                  disabled={filteredCerts.length <= 1}
+                  disabled={certsWithImages.length <= 1}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1E1C1A]/12 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-[#FFFCF8] disabled:opacity-40"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -944,7 +981,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                 <button
                   type="button"
                   onClick={() => stepLightbox(1)}
-                  disabled={filteredCerts.length <= 1}
+                  disabled={certsWithImages.length <= 1}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1E1C1A] px-4 py-2 text-xs font-medium text-[#FFFCF8] transition-colors hover:bg-[#D94E3B] disabled:opacity-40"
                 >
                   <span>Next</span>

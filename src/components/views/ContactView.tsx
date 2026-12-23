@@ -111,6 +111,15 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
               >
                 {CONTACT_DATA.email}
               </a>
+              <p className="mt-1 text-xs text-[#524B47]">
+                Secondary:{' '}
+                <a
+                  href={`mailto:${CONTACT_DATA.secondaryEmail}`}
+                  className="underline decoration-[#1E1C1A]/25 underline-offset-2 transition-colors hover:text-[#9A3B20]"
+                >
+                  {CONTACT_DATA.secondaryEmail}
+                </a>
+              </p>
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
@@ -200,8 +209,8 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
                 <div className="flex items-start gap-3 rounded-[22px] bg-[#FEF1D2]/65 px-4 py-3.5">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#7F4D00]" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#1E1C1A]">Response Cadence</p>
-                    <p className="mt-0.5 text-[#524B47]">{CONTACT_DATA.responseCadence}</p>
+                    <p className="font-medium text-[#1E1C1A]">Availability</p>
+                    <p className="mt-0.5 text-[#524B47]">{CONTACT_DATA.engagementFormat}</p>
                   </div>
                 </div>
               </div>
@@ -352,7 +361,7 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Alex Rivera"
+                        placeholder="Your name"
                         className="mt-2 w-full rounded-[22px] bg-[#FAF2EE] px-4 py-3.5 text-sm text-[#1E1C1A] placeholder:text-[#524B47]/55 ring-1 ring-[#1E1C1A]/6 transition-all focus:bg-[#FFFFFF] focus:ring-[#DF6B4A]/50 focus:outline-none"
                       />
                     </div>
@@ -365,7 +374,7 @@ export function ContactView({ onBackToRoom, onSwitchSection, isExiting }: Contac
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="alex@studio.com"
+                        placeholder="your@email.com"
                         className="mt-2 w-full rounded-[22px] bg-[#FAF2EE] px-4 py-3.5 text-sm text-[#1E1C1A] placeholder:text-[#524B47]/55 ring-1 ring-[#1E1C1A]/6 transition-all focus:bg-[#FFFFFF] focus:ring-[#DF6B4A]/50 focus:outline-none"
                       />
                     </div>
