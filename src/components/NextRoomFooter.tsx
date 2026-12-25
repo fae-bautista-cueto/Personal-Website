@@ -25,17 +25,17 @@ export function NextRoomFooter({
   return (
     <footer
       aria-label="Next room booklet navigation"
-      className="no-print mt-14 border-t-[1.5px] border-[#111111] pt-6"
+      className="no-print mt-16 border-t border-[#1C1917]/12 pt-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 font-mono-index text-[10.5px] tracking-[0.12em] text-[#42403C] uppercase">
-          <span className="font-bold tabular-nums text-[#111111]">
-            FOLIO {currentMeta?.accession ?? '01'} / 0{ROOM_ORDER.length}
+        <div className="flex items-center gap-2.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
+          <span className="tabular-nums text-[#57534E]">
+            Folio {currentMeta?.accession ?? '01'} / 0{ROOM_ORDER.length}
           </span>
-          <span aria-hidden="true" className="text-[#111111]/30">
+          <span aria-hidden="true" className="text-[#1C1917]/25">
             ·
           </span>
-          <span>FAYE BAUTISTA ARCHIVE</span>
+          <span>Faye Bautista Archive</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -43,17 +43,19 @@ export function NextRoomFooter({
             <button
               type="button"
               onClick={() => onSwitchSection(nextMeta.id)}
-              className="group font-mono-index inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-4 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF] hover:shadow-[4px_4px_0_#C81D25]"
+              className="group font-mono-index inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-5 py-2.5 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_2px_10px_rgba(28,25,23,0.04)] transition-all duration-200 hover:border-[#1C1917]/32 hover:shadow-[0_6px_18px_rgba(28,25,23,0.07)]"
             >
-              <span className="text-[#C81D25] group-hover:text-[#F6F4EF]">Next Room</span>
-              <span aria-hidden="true" className="opacity-40">
+              <span className="text-[#78716C] transition-colors group-hover:text-[#1C1917]">
+                Next Room
+              </span>
+              <span aria-hidden="true" className="text-[#1C1917]/25">
                 /
               </span>
-              <span>
+              <span className="font-medium">
                 {nextMeta.accession} · {nextMeta.label}
               </span>
               <ArrowRight
-                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 text-[#57534E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#1C1917]"
                 aria-hidden="true"
               />
             </button>
@@ -62,7 +64,7 @@ export function NextRoomFooter({
               <button
                 type="button"
                 onClick={() => onSwitchSection('about-me')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-4 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase transition-all duration-200 hover:border-[#1C1917]/32"
               >
                 <span>Back to 01 · About Me</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -71,7 +73,7 @@ export function NextRoomFooter({
                 <button
                   type="button"
                   onClick={onBackToRoom}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-4 py-2 text-[11px] font-medium tracking-[0.06em] text-[#FFFFFF] uppercase shadow-[3px_3px_0_#E02B7A] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E02B7A]"
+                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-2 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity duration-200 hover:opacity-88"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Return to 3D Room</span>

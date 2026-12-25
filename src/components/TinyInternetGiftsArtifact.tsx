@@ -6,7 +6,6 @@ import {
   TINY_INTERNET_GIFTS_URL,
   type SidequestEntry,
 } from '../data/exhibitionData';
-import { SquiggleAccent } from './SquiggleAccent';
 
 interface TinyInternetGiftsArtifactProps {
   entry: SidequestEntry;
@@ -28,7 +27,7 @@ function formatZoneClock(timeZone: string, date: Date): string {
 }
 
 /**
- * Tactile risograph-printed postcard & perforated postal ticket artifact
+ * Tactile museum postcard & perforated postal ticket artifact
  * for Tiny Internet Gifts (@tinyinternetgifts).
  */
 export function TinyInternetGiftsArtifact({
@@ -64,56 +63,56 @@ export function TinyInternetGiftsArtifact({
 
   if (isCompact) {
     return (
-      <div className="riso-halftone-magenta rounded-[2px] border-[1.5px] border-[#111111] p-2.5 shadow-[5px_5px_0_#111111]">
-        <div className="relative flex min-h-[385px] flex-col justify-between overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-5 sm:min-h-[415px] sm:p-6">
+      <div className="rounded-[12px] border border-[#1C1917]/14 bg-[#E8D6D1]/35 p-2.5 shadow-[0_14px_36px_rgba(28,25,23,0.08)]">
+        <div className="relative flex min-h-[390px] flex-col justify-between overflow-hidden rounded-[8px] border border-[#1C1917]/10 bg-[#FAF8F5] p-6 sm:min-h-[420px] sm:p-7">
           <div>
-            <div className="flex items-start justify-between gap-3 border-b border-[#111111] pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#1C1917]/10 pb-3.5">
               <div>
-                <span className="font-mono-index block text-[10px] font-medium tracking-[0.12em] text-[#E02B7A] uppercase">
-                  02 · FEATURED STUDIO
+                <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
+                  02 · Featured Studio
                 </span>
-                <span className="font-mono-index mt-0.5 block text-[10px] tracking-[0.08em] text-[#42403C] uppercase">
+                <span className="font-mono-index mt-1 block text-[10px] tracking-[0.08em] text-[#78716C] uppercase">
                   PH ↔ FI · {TINY_INTERNET_GIFTS_HANDLE}
                 </span>
               </div>
 
-              {/* Crisp Serrated Risograph Postage Stamp */}
+              {/* Delicate Archival Postage Stamp */}
               <div
                 aria-hidden="true"
-                className="flex h-12 w-11 shrink-0 flex-col items-center justify-center border border-dashed border-[#E02B7A] bg-[#F6F4EF] text-center"
+                className="flex h-12 w-11 shrink-0 rotate-2 flex-col items-center justify-center rounded-[3px] border border-dashed border-[#1C1917]/22 bg-[#EFE7CE]/65 text-center"
               >
-                <span className="font-mono-index text-[7.5px] font-bold tracking-[0.1em] text-[#111111]">
+                <span className="font-mono-index text-[7px] tracking-[0.12em] text-[#6B5B35]">
                   POST
                 </span>
-                <span className="text-xs leading-none text-[#E02B7A]">★</span>
-                <span className="font-mono-index text-[7.5px] font-medium text-[#2D3A8C]">02</span>
+                <span className="text-[11px] leading-none text-[#7C4A42]">✦</span>
+                <span className="font-mono-index text-[7px] text-[#57534E]">02</span>
               </div>
             </div>
 
-            <h3 className="mt-4 font-serif text-4xl leading-[0.98] tracking-[-0.035em] text-[#111111]">
+            <h3 className="font-serif mt-5 text-[2.25rem] leading-[1.06] font-normal tracking-[-0.015em] text-[#1C1917] sm:text-[2.5rem]">
               {entry.title}
             </h3>
-            <p className="font-mono-index mt-2 text-[10px] font-medium tracking-[0.06em] text-[#E02B7A] uppercase">
+            <p className="font-mono-index mt-2 text-[10px] tracking-[0.12em] text-[#7C4A42] uppercase">
               {entry.subtitle || entry.tag}
             </p>
 
-            <p className="mt-3 line-clamp-4 text-[13px] leading-[1.68] text-[#42403C]">
+            <p className="mt-3.5 line-clamp-4 text-[13.5px] leading-[1.72] text-[#57534E]">
               {entry.excerpt}
             </p>
           </div>
 
           <div>
-            <div className="mt-4 flex items-center justify-between border border-dashed border-[#111111] bg-[#F6F4EF] px-3 py-2 text-[10px]">
-              <span className="font-mono-index font-medium tabular-nums text-[#111111]">
+            <div className="mt-4 flex items-center justify-between rounded-[6px] border border-dashed border-[#1C1917]/16 bg-[#EDE9E1]/50 px-3.5 py-2 text-[10px]">
+              <span className="font-mono-index tabular-nums text-[#1C1917]">
                 MNL {manilaTime}
               </span>
-              <span className="font-mono-index font-medium text-[#E02B7A]">PH ↔ FI</span>
-              <span className="font-mono-index font-medium tabular-nums text-[#2D3A8C]">
+              <span className="font-mono-index tracking-[0.1em] text-[#7C4A42]">PH ↔ FI</span>
+              <span className="font-mono-index tabular-nums text-[#395261]">
                 HEL {helsinkiTime}
               </span>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#111111]/20 pt-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1C1917]/10 pt-3.5">
               {onOpenShowcase && (
                 <button
                   type="button"
@@ -121,7 +120,7 @@ export function TinyInternetGiftsArtifact({
                     e.stopPropagation();
                     onOpenShowcase();
                   }}
-                  className="font-mono-index cursor-pointer text-[10px] font-medium tracking-[0.08em] text-[#111111] uppercase underline decoration-[#E02B7A] decoration-[1.5px] underline-offset-4 hover:text-[#E02B7A]"
+                  className="font-mono-index cursor-pointer text-[10px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
                 >
                   Open Showcase →
                 </button>
@@ -131,7 +130,7 @@ export function TinyInternetGiftsArtifact({
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="font-mono-index inline-flex items-center gap-1 rounded-[2px] border border-[#111111] bg-[#111111] px-3 py-1.5 text-[10px] font-medium tracking-[0.06em] text-[#FFFFFF] uppercase transition-colors hover:bg-[#E02B7A] hover:border-[#E02B7A]"
+                className="font-mono-index inline-flex items-center gap-1 rounded-full border border-[#1C1917] bg-[#1C1917] px-3.5 py-1.5 text-[10px] tracking-[0.1em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
               >
                 <span>Visit Storefront</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -146,80 +145,73 @@ export function TinyInternetGiftsArtifact({
   return (
     <article
       aria-label="Featured Studio — Tiny Internet Gifts"
-      className="riso-halftone-magenta relative overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] p-3 shadow-[6px_6px_0_#111111] sm:p-5"
+      className="relative overflow-hidden rounded-[12px] border border-[#1C1917]/12 bg-[#E8D6D1]/32 p-3.5 shadow-[0_8px_28px_rgba(28,25,23,0.05)] sm:p-5"
     >
       {/* Printed Plate Running Header */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#111111]/30 pb-2 px-1">
-        <span className="font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111] uppercase">
-          PLATE 02 / FRAMED POSTCARD &amp; POSTAL TICKET
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 px-1 pb-2.5">
+        <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#57534E] uppercase">
+          Plate 02 · Framed Postcard &amp; Postal Ticket
         </span>
-        <span className="font-mono-index text-[10px] font-medium tracking-[0.1em] text-[#E02B7A] uppercase">
+        <span className="font-mono-index text-[10px] tracking-[0.12em] text-[#7C4A42]">
           {TINY_INTERNET_GIFTS_HANDLE}
         </span>
       </div>
 
-      {/* Inner Crisp Postcard / Perforated Ticket Sheet */}
-      <div className="relative grid grid-cols-1 overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] lg:grid-cols-12">
+      {/* Inner Alabaster Postcard / Perforated Ticket Sheet */}
+      <div className="relative grid grid-cols-1 overflow-hidden rounded-[8px] border border-[#1C1917]/10 bg-[#FAF8F5] lg:grid-cols-12">
         {/* LEFT 8 COLS: Main Postcard Face */}
-        <div className="relative z-10 flex flex-col justify-between p-6 sm:p-9 lg:col-span-8 lg:p-10">
+        <div className="relative z-10 flex flex-col justify-between p-7 sm:p-10 lg:col-span-8 lg:p-11">
           <div>
-            {/* Top Row: Tag + Risograph Postage Stamp & Circular Cancellation Postmark */}
+            {/* Top Row: Tag + Postage Stamp & Circular Cancellation Postmark */}
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <p className="font-mono-index border-b border-[#E02B7A] pb-1 text-[10.5px] font-medium tracking-[0.1em] text-[#E02B7A] uppercase">
+              <p className="font-mono-index border-b border-[#7C4A42]/35 pb-1 text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
                 {entry.subtitle || entry.tag}
               </p>
 
-              {/* Tactile Postage Stamp + Circular Cancellation Postmark */}
+              {/* Delicate Postage Stamp + Circular Cancellation Postmark */}
               <div className="relative flex items-center gap-3 select-none" aria-hidden="true">
-                <div className="hidden h-14 w-14 flex-col items-center justify-center rounded-full border-[1.5px] border-[#2D3A8C] text-center sm:flex">
-                  <span className="font-mono-index text-[7px] font-bold tracking-[0.12em] text-[#2D3A8C] uppercase">
+                <div className="hidden h-14 w-14 flex-col items-center justify-center rounded-full border border-[#395261]/35 text-center sm:flex">
+                  <span className="font-mono-index text-[7px] tracking-[0.12em] text-[#395261] uppercase">
                     MNL↔HEL
                   </span>
-                  <span className="my-0.5 h-[1px] w-8 bg-[#2D3A8C]" />
-                  <span className="font-mono-index text-[7px] font-medium tracking-[0.08em] text-[#C81D25] uppercase">
+                  <span className="my-0.5 h-[1px] w-7 bg-[#395261]/35" />
+                  <span className="font-mono-index text-[7px] tracking-[0.1em] text-[#7C4A42] uppercase">
                     AIRMAIL
                   </span>
                 </div>
 
-                <div className="relative flex h-[64px] w-[56px] flex-col items-center justify-between border-[1.5px] border-dashed border-[#E02B7A] bg-[#F6F4EF] px-1.5 py-1.5 shadow-[2px_2px_0_#111111]">
-                  <span className="font-mono-index text-[7px] font-bold tracking-[0.12em] text-[#111111] uppercase">
+                <div className="relative flex h-[62px] w-[54px] rotate-2 flex-col items-center justify-between rounded-[3px] border border-dashed border-[#1C1917]/24 bg-[#EFE7CE]/65 px-1.5 py-1.5">
+                  <span className="font-mono-index text-[6.5px] tracking-[0.1em] text-[#6B5B35] uppercase">
                     TIG POST
                   </span>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#E02B7A]" fill="currentColor">
-                    <path d="M12 2.5l2.3 5.4 5.9.5-4.5 3.9 1.4 5.8-5.1-3.1-5.1 3.1 1.4-5.8-4.5-3.9 5.9-.5L12 2.5z" />
-                  </svg>
-                  <span className="font-mono-index text-[7px] font-bold text-[#2D3A8C]">
-                    PH · FI
-                  </span>
+                  <span className="text-sm leading-none text-[#7C4A42]">✦</span>
+                  <span className="font-mono-index text-[6.5px] text-[#57534E]">PH · FI</span>
                 </div>
               </div>
             </div>
 
-            {/* Oversized Zine Serif Display Title */}
-            <div className="relative mt-5 inline-block">
-              <h2
-                className={`font-serif leading-[0.95] tracking-[-0.04em] text-[#111111] ${
-                  isShowcase ? 'text-5xl sm:text-6xl lg:text-[4.25rem]' : 'text-4xl sm:text-5xl'
-                }`}
-              >
-                {entry.title}
-              </h2>
-              <SquiggleAccent variant="underline" color="#E02B7A" className="mt-1 h-3.5 w-36 sm:w-44" />
-            </div>
+            {/* Refined Editorial Title */}
+            <h2
+              className={`font-serif mt-6 leading-[1.04] font-normal tracking-[-0.02em] text-[#1C1917] ${
+                isShowcase ? 'text-4xl sm:text-5xl lg:text-[3.6rem]' : 'text-3xl sm:text-4xl'
+              }`}
+            >
+              {entry.title}
+            </h2>
 
-            {/* Narrow Magazine-Column Description */}
-            <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.75] text-[#111111]/88">
+            {/* Comfortable Reading Description */}
+            <p className="mt-4 max-w-[54ch] text-[15px] leading-[1.8] text-[#57534E]">
               {entry.excerpt}
             </p>
           </div>
 
           {/* Action Row */}
-          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-dashed border-[#111111]/35 pt-6">
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#1C1917]/10 pt-6">
             <a
               href={storefrontUrl}
               target="_blank"
               rel="noreferrer"
-              className="font-mono-index inline-flex items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-5 py-2.5 text-[11px] font-medium tracking-[0.08em] text-[#FFFFFF] uppercase shadow-[3px_3px_0_#E02B7A] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E02B7A] hover:shadow-[4px_4px_0_#111111]"
+              className="font-mono-index inline-flex items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2.5 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
             >
               <span>Visit Tiny Internet Gifts</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,7 +221,7 @@ export function TinyInternetGiftsArtifact({
               href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="font-mono-index inline-flex items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-2.5 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase transition-colors hover:bg-[#E02B7A] hover:text-[#FFFFFF]"
+              className="font-mono-index inline-flex items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2.5 text-[10.5px] tracking-[0.1em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1]/55"
             >
               <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Instagram {TINY_INTERNET_GIFTS_HANDLE}</span>
@@ -240,7 +232,7 @@ export function TinyInternetGiftsArtifact({
               <button
                 type="button"
                 onClick={onOpenShowcase}
-                className="font-mono-index ml-auto inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-[#111111] uppercase underline decoration-[#E02B7A] decoration-[1.5px] underline-offset-4 hover:text-[#E02B7A]"
+                className="font-mono-index ml-auto inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
               >
                 <span>Open Showcase Entry</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -250,49 +242,49 @@ export function TinyInternetGiftsArtifact({
         </div>
 
         {/* RIGHT 4 COLS: Perforated Dual-Timezone Ticket Stub */}
-        <aside className="relative z-10 flex flex-col justify-between border-t-[1.5px] border-dashed border-[#111111] bg-[#F6F4EF] p-6 sm:p-8 lg:col-span-4 lg:border-t-0 lg:border-l-[1.5px]">
+        <aside className="relative z-10 flex flex-col justify-between border-t border-dashed border-[#1C1917]/18 bg-[#EDE9E1]/45 p-6 sm:p-8 lg:col-span-4 lg:border-t-0 lg:border-l">
           <div>
-            <div className="flex items-center justify-between gap-2 border-b border-[#111111] pb-2">
-              <span className="font-mono-index text-[10px] font-bold tracking-[0.12em] text-[#111111] uppercase">
-                TICKET STUB · NO. 001
+            <div className="flex items-center justify-between gap-2 border-b border-[#1C1917]/10 pb-2.5">
+              <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#57534E] uppercase">
+                Ticket Stub · No. 001
               </span>
-              <span className="font-mono-index text-[9.5px] font-medium tracking-[0.1em] text-[#2D3A8C] uppercase">
-                WORLDWIDE
+              <span className="font-mono-index text-[9.5px] tracking-[0.12em] text-[#395261] uppercase">
+                Worldwide
               </span>
             </div>
 
             {/* Live Dual-Timezone Postcard Strip (Manila ↔ Helsinki) */}
-            <div className="mt-4 grid grid-cols-2 border-[1.5px] border-[#111111] bg-[#FFFFFF]">
-              <div className="border-r border-dashed border-[#111111] p-3">
-                <p className="font-mono-index text-[9px] font-medium tracking-[0.1em] text-[#E02B7A] uppercase">
+            <div className="mt-4 grid grid-cols-2 rounded-[8px] border border-[#1C1917]/10 bg-[#FAF8F5]">
+              <div className="border-r border-dashed border-[#1C1917]/14 p-3.5">
+                <p className="font-mono-index text-[9px] tracking-[0.12em] text-[#7C4A42] uppercase">
                   Manila · PH
                 </p>
-                <p className="mt-1 font-serif text-3xl leading-none tracking-[-0.03em] tabular-nums text-[#111111]">
+                <p className="font-serif mt-1.5 text-[1.85rem] leading-none font-normal tabular-nums text-[#1C1917]">
                   {manilaTime}
                 </p>
-                <p className="font-mono-index mt-1 text-[9px] text-[#42403C]">UTC+8</p>
+                <p className="font-mono-index mt-1.5 text-[9px] text-[#78716C]">UTC+8</p>
               </div>
-              <div className="p-3">
-                <p className="font-mono-index text-[9px] font-medium tracking-[0.1em] text-[#2D3A8C] uppercase">
+              <div className="p-3.5">
+                <p className="font-mono-index text-[9px] tracking-[0.12em] text-[#395261] uppercase">
                   Helsinki · FI
                 </p>
-                <p className="mt-1 font-serif text-3xl leading-none tracking-[-0.03em] tabular-nums text-[#111111]">
+                <p className="font-serif mt-1.5 text-[1.85rem] leading-none font-normal tabular-nums text-[#1C1917]">
                   {helsinkiTime}
                 </p>
-                <p className="font-mono-index mt-1 text-[9px] text-[#42403C]">EET / EEST</p>
+                <p className="font-mono-index mt-1.5 text-[9px] text-[#78716C]">EET / EEST</p>
               </div>
             </div>
 
             {/* Studio Craft Formats */}
             <div className="mt-5">
-              <p className="font-mono-index text-[9.5px] font-bold tracking-[0.14em] text-[#42403C] uppercase">
+              <p className="font-mono-index text-[9.5px] tracking-[0.14em] text-[#78716C] uppercase">
                 Studio Editions
               </p>
-              <ul className="mt-2.5 divide-y divide-dashed divide-[#111111]/30 border-y border-[#111111] text-xs text-[#111111]">
+              <ul className="mt-2.5 divide-y divide-[#1C1917]/10 border-y border-[#1C1917]/10 text-xs text-[#1C1917]">
                 {formats.map((format, idx) => (
-                  <li key={format} className="flex items-center justify-between gap-2 py-2">
-                    <span className="font-medium">{format}</span>
-                    <span className="font-mono-index text-[10px] font-medium tabular-nums text-[#E02B7A]">
+                  <li key={format} className="flex items-center justify-between gap-2 py-2.5">
+                    <span className="font-normal text-[#57534E]">{format}</span>
+                    <span className="font-mono-index text-[10px] tabular-nums text-[#7C4A42]">
                       0{idx + 1}
                     </span>
                   </li>
@@ -301,11 +293,11 @@ export function TinyInternetGiftsArtifact({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#111111]/20 pt-3 text-[10px] text-[#42403C]">
-            <span className="font-mono-index tracking-[0.06em] uppercase">
+          <div className="mt-6 flex items-center justify-between gap-2 border-t border-[#1C1917]/10 pt-3 text-[10px] text-[#78716C]">
+            <span className="font-mono-index tracking-[0.1em] uppercase">
               Partners · Kids · Holidays
             </span>
-            <span className="font-script text-base text-[#E02B7A]">signed &amp; stamped</span>
+            <span className="font-serif text-sm italic text-[#7C4A42]">signed &amp; stamped</span>
           </div>
         </aside>
       </div>

@@ -182,7 +182,7 @@ export function CutoutCard({
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group flex flex-col overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-3 shadow-[4px_4px_0_#111111] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#111111] ${className}`}
+      className={`museum-card-interactive group flex flex-col overflow-hidden p-3.5 ${className}`}
     >
       {/* Hidden preloader to cleanly catch broken image URLs */}
       {image && !imgFailed && (
@@ -195,9 +195,9 @@ export function CutoutCard({
         />
       )}
 
-      {/* Top zine running micro header bar */}
-      <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#111111]/15 pb-1.5 px-0.5">
-        <span className="font-mono-index text-[10px] font-medium tracking-[0.12em] text-[#111111] uppercase">
+      {/* Top quiet catalog micro header bar */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#1C1917]/10 px-0.5 pb-2">
+        <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">
           {indexCode ?? '01 PHOTO'}
         </span>
         <button
@@ -208,7 +208,7 @@ export function CutoutCard({
           }}
           aria-pressed={isPopped}
           title="Click to shift star cutouts"
-          className="font-mono-index cursor-pointer rounded-[2px] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.06em] text-[#E02B7A] transition-colors hover:bg-[#111111] hover:text-[#FFFFFF]"
+          className="font-mono-index cursor-pointer rounded-full border border-[#1C1917]/14 bg-[#EDE9E1]/60 px-2.5 py-0.5 text-[10px] tracking-[0.08em] text-[#57534E] transition-colors hover:border-[#1C1917]/30 hover:text-[#1C1917]"
         >
           {isPopped ? '[ re-punched ]' : '[ cut out ]'}
         </button>
@@ -229,7 +229,7 @@ export function CutoutCard({
             onOpen();
           }
         }}
-        className="cursor-pointer overflow-hidden rounded-[2px] border border-[#111111]"
+        className="cursor-pointer overflow-hidden rounded-[6px] border border-[#1C1917]/12"
       >
         {/* TOP HALF: Photograph with 5-point star holes revealing pastel tone */}
         <svg
@@ -358,35 +358,35 @@ export function CutoutCard({
       {(title || caption) && (
         <div
           className={`flex flex-1 flex-col justify-between px-1 ${
-            compact ? 'pt-3 pb-0.5' : 'pt-4 pb-1'
+            compact ? 'pt-3.5 pb-0.5' : 'pt-4 pb-1'
           }`}
         >
           <div>
             {title && (
-              <h3 className="font-serif text-[1.6rem] leading-[1.05] tracking-[-0.03em] text-[#111111] transition-colors group-hover:text-[#E02B7A]">
+              <h3 className="font-serif text-[1.5rem] leading-[1.15] font-medium tracking-[-0.01em] text-[#1C1917] transition-opacity group-hover:opacity-75">
                 {title}
               </h3>
             )}
             {caption && (
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#42403C]">
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
                 {caption}
               </p>
             )}
           </div>
 
           {(meta || onOpen) && (
-            <div className="mt-3.5 flex items-center justify-between border-t border-[#111111]/15 pt-2.5 text-[11px] text-[#42403C]">
-              <span className="font-mono-index text-[10px] tracking-[0.06em] uppercase">
+            <div className="mt-4 flex items-center justify-between border-t border-[#1C1917]/10 pt-3 text-[11px] text-[#78716C]">
+              <span className="font-mono-index text-[10px] tracking-[0.1em] uppercase">
                 {meta ?? ''}
               </span>
               {onOpen && (
                 <button
                   type="button"
                   onClick={onOpen}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium text-[#111111] uppercase transition-colors hover:text-[#E02B7A]"
+                  className="font-mono-index inline-flex cursor-pointer items-center gap-1 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-opacity hover:opacity-70"
                 >
                   <span>Open</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </button>
               )}
             </div>

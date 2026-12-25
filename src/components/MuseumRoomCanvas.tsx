@@ -31,18 +31,6 @@ import {
   createRoomExhibits,
   type RoomExhibitObject,
 } from '../three/sculptures';
-import { SquiggleAccent } from './SquiggleAccent';
-
-const EXHIBIT_TAG_THEME: Record<
-  SectionId,
-  { pastel: string; ink: string; tiltClass: string }
-> = {
-  'about-me': { pastel: '#F9D8E4', ink: '#7B2547', tiltClass: '-rotate-2' },
-  'my-work': { pastel: '#CDE8F5', ink: '#174E6B', tiltClass: 'rotate-[1.5deg]' },
-  school: { pastel: '#F7F6B8', ink: '#5E5806', tiltClass: '-rotate-[1.5deg]' },
-  sidequests: { pastel: '#E5DCF7', ink: '#4A337D', tiltClass: 'rotate-2' },
-  contact: { pastel: '#F7DDD0', ink: '#8C3820', tiltClass: '-rotate-1' },
-};
 
 interface MuseumRoomCanvasProps {
   activeSection: SectionId | null;
@@ -595,35 +583,38 @@ export function MuseumRoomCanvas({
     return (
       <div
         data-route="room"
-        className="route-page-canvas flex h-full w-full flex-col items-center justify-center px-6 py-20"
+        className="route-page-canvas flex h-full w-full flex-col items-center justify-center px-6 py-24"
       >
-        <p className="museum-caption text-[#C81D25]">ISSUE 01 · INTERACTIVE STUDIO ROOM</p>
-        <p className="mt-2 font-serif text-4xl tracking-[-0.03em] text-[#111111]">
-          Pick a Corner to Explore
+        <p className="font-mono-index text-[10.5px] tracking-[0.16em] text-[#78716C] uppercase">
+          Exhibition Directory · Five Rooms
         </p>
-        <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ROOM_EXHIBITS.map((ex) => {
-            const tagTheme = EXHIBIT_TAG_THEME[ex.id];
+        <h1 className="font-serif mt-3 text-4xl font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
+          Choose a room to step inside
+        </h1>
+        <div className="mt-10 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ROOM_EXHIBITS.map((ex, idx) => {
+            const swatchColors = ['#E8D6D1', '#D9E2D5', '#D7E2E8', '#EFE7CE', '#E8D6D1'];
+            const swatch = swatchColors[idx % swatchColors.length];
             return (
               <button
                 key={ex.id}
                 type="button"
                 onClick={() => onSelectSection(ex.id)}
-                className="group relative cursor-pointer text-left"
+                className="museum-card-interactive group flex cursor-pointer flex-col overflow-hidden p-5 text-left"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[2px] border-[1.5px] border-[#111111]"
-                  style={{ backgroundColor: tagTheme.pastel }}
+                  className="mb-4 block h-1 w-8 rounded-full"
+                  style={{ backgroundColor: swatch }}
                 />
-                <span className="relative flex flex-col rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-5 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-                  <span className="font-mono-index text-[10px] font-medium tracking-[0.1em] tabular-nums text-[#C81D25] uppercase">
-                    {ex.accession}
-                  </span>
-                  <span className="mt-2 font-serif text-2xl tracking-[-0.02em] text-[#111111]">
-                    {ex.label}
-                  </span>
-                  <span className="mt-1 text-xs text-[#42403C]">{ex.subtitle}</span>
+                <span className="font-mono-index text-[10px] tracking-[0.14em] tabular-nums text-[#78716C] uppercase">
+                  {ex.accession}
+                </span>
+                <span className="font-serif mt-1.5 text-[26px] leading-tight font-medium text-[#1C1917] transition-opacity group-hover:opacity-75">
+                  {ex.label}
+                </span>
+                <span className="mt-1 text-xs leading-relaxed text-[#57534E]">
+                  {ex.subtitle}
                 </span>
               </button>
             );
@@ -633,60 +624,64 @@ export function MuseumRoomCanvas({
     );
   }
 
-  const activeTagTheme = hoveredPlacard ? EXHIBIT_TAG_THEME[hoveredPlacard.id] : null;
-  const zineSpotAccent =
-    hoveredPlacard?.id === 'sidequests'
-      ? '#E02B7A'
-      : hoveredPlacard?.id === 'school' || hoveredPlacard?.id === 'my-work'
-        ? '#2D3A8C'
-        : '#C81D25';
+  const placardAccent =
+    hoveredPlacard?.id === 'about-me'
+      ? '#E8D6D1'
+      : hoveredPlacard?.id === 'my-work'
+        ? '#D9E2D5'
+        : hoveredPlacard?.id === 'school'
+          ? '#D7E2E8'
+          : hoveredPlacard?.id === 'sidequests'
+            ? '#EFE7CE'
+            : '#E8D6D1';
 
   return (
     <div
       data-route="room"
-      className="relative h-full w-full overflow-hidden bg-[#F6F4EF]"
+      className="relative h-full w-full overflow-hidden bg-[#EDE9E1]"
     >
       {/* Dedicated WebGL Mount Container */}
       <div ref={mountRef} className="h-full w-full touch-none" />
 
-      {/* Subtle Warm Gallery Perimeter Falloff */}
+      {/* Whisper Warm Gallery Perimeter Falloff */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            'radial-gradient(ellipse 80% 74% at 50% 48%, transparent 58%, rgba(17, 17, 17, 0.1) 100%)',
+            'radial-gradient(ellipse 82% 76% at 50% 48%, transparent 60%, rgba(28, 25, 23, 0.08) 100%)',
         }}
       />
 
-      {/* Warm Handmade Corner Stamp (Bottom-Left) */}
+      {/* Quiet Personal Handwritten Signature (Bottom-Left) */}
       {!activeSection && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-5 left-5 z-10 hidden select-none sm:bottom-6 sm:left-7 md:block"
+          className="pointer-events-none absolute bottom-5 left-5 z-20 hidden select-none sm:bottom-5 sm:left-7 md:block"
         >
-          <p className="font-mono-index text-[11px] font-medium tracking-[0.04em] text-[#111111]/80 lowercase">
-            welcome to my brain · fae
-          </p>
-          <SquiggleAccent variant="loop" color="#E02B7A" className="-mt-1 w-24" />
+          <div className="museum-glass rounded-full border border-[#1C1917]/10 px-4 py-1.5 shadow-[0_6px_22px_rgba(28,25,23,0.05)]">
+            <p className="font-script text-[21px] leading-none font-medium text-[#1C1917]/80">
+              welcome to my brain · fae
+            </p>
+          </div>
         </div>
       )}
 
-      {/* Subtle Non-Intrusive Skip-to-Index Link for Mobile Visitors & Busy Recruiters (Bottom-Right) */}
+      {/* Minimal Frosted Skip-to-Index Pill (Bottom-Right) */}
       {!activeSection && (
-        <div className="no-print absolute right-3 bottom-[72px] z-20 md:right-7 md:bottom-5">
+        <div className="no-print absolute right-3 bottom-[74px] z-20 md:right-7 md:bottom-5">
           <button
             type="button"
             onClick={() => (onSkipToIndex ? onSkipToIndex() : onSelectSection('my-work'))}
-            className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#111111] bg-[#F6F4EF]/95 px-3 py-1.5 text-[10.5px] font-medium tracking-[0.04em] text-[#111111] lowercase shadow-[2px_2px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+            className="museum-glass font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/12 px-4 py-2 text-[10.5px] font-normal tracking-[0.1em] text-[#57534E] lowercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/28 hover:bg-[#FAF8F5]/95 hover:text-[#1C1917]"
           >
             <span>skip to index →</span>
           </button>
         </div>
       )}
 
-      {/* Sharp Printed Zine-Stamp Hover Tag (Zero backdrop-blur over WebGL) */}
-      {hoveredPlacard && activeTagTheme && !activeSection && (
+      {/* Refined Museum Wall-Label Hover Placard */}
+      {hoveredPlacard && !activeSection && (
         <div
           aria-live="polite"
           className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full"
@@ -695,28 +690,19 @@ export function MuseumRoomCanvas({
             top: `${hoveredPlacard.y}px`,
           }}
         >
-          <div className={`relative ${activeTagTheme.tiltClass}`}>
-            {/* Crisp hard offset riso plate backing */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[2px] border-[1.5px] border-[#111111]"
-              style={{ backgroundColor: zineSpotAccent }}
-            />
-            {/* Sharp newsprint ink-bordered zine stamp card */}
-            <div className="relative rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-2.5">
-              <div className="flex items-center gap-2.5 whitespace-nowrap">
-                <span
-                  className="font-mono-index px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] tabular-nums text-[#FFFFFF] uppercase"
-                  style={{ backgroundColor: zineSpotAccent }}
-                >
+          <div className="overflow-hidden rounded-[8px] border border-[#1C1917]/14 bg-[#FAF8F5]/96 shadow-[0_14px_34px_rgba(28,25,23,0.10)]">
+            <div className="h-[3px] w-full" style={{ backgroundColor: placardAccent }} />
+            <div className="px-4 py-2.5">
+              <div className="flex items-baseline gap-2.5 whitespace-nowrap">
+                <span className="font-mono-index text-[10px] tracking-[0.14em] tabular-nums text-[#78716C] uppercase">
                   {hoveredPlacard.accession}
                 </span>
-                <span className="font-serif text-[21px] leading-none tracking-[-0.025em] text-[#111111]">
+                <span className="font-serif text-[22px] leading-none font-medium text-[#1C1917]">
                   {hoveredPlacard.label}
                 </span>
               </div>
-              <p className="font-mono-index mt-1.5 border-t border-[#111111]/20 pt-1 text-[10.5px] tracking-[0.03em] text-[#42403C] lowercase whitespace-nowrap">
-                {hoveredPlacard.subtitle}
+              <p className="font-mono-index mt-1.5 border-t border-[#1C1917]/10 pt-1.5 text-[10px] tracking-[0.06em] text-[#57534E] lowercase whitespace-nowrap">
+                {hoveredPlacard.subtitle} ↗
               </p>
             </div>
           </div>

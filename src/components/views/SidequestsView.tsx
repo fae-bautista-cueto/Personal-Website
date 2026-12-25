@@ -32,7 +32,6 @@ import {
 import { prefersReducedMotion } from '../../three/webglUtils';
 import { FullPageShell } from '../FullPageShell';
 import { NextRoomFooter } from '../NextRoomFooter';
-import { SquiggleAccent } from '../SquiggleAccent';
 import { TinyInternetGiftsArtifact } from '../TinyInternetGiftsArtifact';
 
 interface SidequestsViewProps {
@@ -52,11 +51,22 @@ const VALID_DECK_IDS = new Set<SidequestDeckId>(SIDEQUEST_DECK_CARDS.map((c) => 
 const TOTAL_PIECES = PROSE_POETRY_COLLECTIONS.reduce((sum, c) => sum + c.pieces.length, 0);
 const DRAG_THRESHOLD_PX = 58;
 
-const BOOKLET_SPOT_COLORS: Record<SidequestDeckId, { ink: string; label: string }> = {
-  selah: { ink: '#2D3A8C', label: 'FOLIO 01 / PRODUCT' },
-  'tiny-internet-gifts': { ink: '#E02B7A', label: 'FOLIO 02 / STUDIO' },
-  ldr: { ink: '#E02B7A', label: 'FOLIO 03 / ARCHIVE' },
-  'prose-and-poetry': { ink: '#C81D25', label: 'FOLIO 04 / CHAPBOOK' },
+const BOOKLET_SWATCHES: Record<
+  SidequestDeckId,
+  { swatch: string; ink: string; label: string }
+> = {
+  selah: { swatch: '#D9E2D5', ink: '#3F5240', label: 'Folio 01 · Product' },
+  'tiny-internet-gifts': {
+    swatch: '#E8D6D1',
+    ink: '#7C4A42',
+    label: 'Folio 02 · Studio',
+  },
+  ldr: { swatch: '#D7E2E8', ink: '#395261', label: 'Folio 03 · Archive' },
+  'prose-and-poetry': {
+    swatch: '#E8D6D1',
+    ink: '#E8D6D1',
+    label: 'Folio 04 · Chapbook',
+  },
 };
 
 function parseSidequestsHash(): { route: SidequestRouteState; deckIndex: number } {
@@ -337,7 +347,6 @@ export function SidequestsView({
   };
 
   const renderDeckCardFace = (card: SidequestDeckCardMeta, isFront: boolean) => {
-    // Card 02: Tiny Internet Gifts embeds TinyInternetGiftsArtifact
     if (card.id === 'tiny-internet-gifts') {
       return (
         <div
@@ -361,10 +370,9 @@ export function SidequestsView({
       );
     }
 
-    const spot = BOOKLET_SPOT_COLORS[card.id];
+    const swatch = BOOKLET_SWATCHES[card.id];
     const isPoetryBooklet = card.id === 'prose-and-poetry';
 
-    // Folded Indie Zine Cover / Stitched Poetry Booklet
     return (
       <article
         onClick={() => {
@@ -376,57 +384,61 @@ export function SidequestsView({
             if (idx >= 0) setActiveIndex(idx);
           }
         }}
-        className={`relative flex min-h-[410px] cursor-pointer flex-col justify-between overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] shadow-[6px_6px_0_#111111] transition-shadow duration-200 select-none sm:min-h-[440px] ${
-          isPoetryBooklet ? 'bg-[#111111] text-[#F6F4EF]' : 'bg-[#FFFFFF] text-[#111111]'
+        className={`relative flex min-h-[415px] cursor-pointer flex-col justify-between overflow-hidden rounded-[12px] border shadow-[0_14px_36px_rgba(28,25,23,0.09)] transition-shadow duration-200 select-none sm:min-h-[445px] ${
+          isPoetryBooklet
+            ? 'border-[#1C1917]/20 bg-[#1C1917] text-[#FAF8F5]'
+            : 'border-[#1C1917]/12 bg-[#FAF8F5] text-[#1C1917]'
         }`}
       >
-        {/* Subtle Stitched Zine Fold Spine Line along left edge */}
+        {/* Subtle Stitched Folio Spine Line along left edge */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-3 w-[1px] border-l border-dashed ${
-            isPoetryBooklet ? 'border-[#C81D25]/80' : 'border-[#111111]/25'
+          className={`pointer-events-none absolute inset-y-0 left-3.5 w-[1px] border-l border-dashed ${
+            isPoetryBooklet ? 'border-[#E8D6D1]/45' : 'border-[#1C1917]/14'
           }`}
         />
 
-        <div className="p-6 pl-7 sm:p-8 sm:pl-9">
+        <div className="p-7 pl-9 sm:p-8 sm:pl-10">
           {/* Running Folio Header */}
           <div
             className={`flex items-center justify-between gap-3 border-b pb-3 ${
-              isPoetryBooklet ? 'border-[#F6F4EF]/20' : 'border-[#111111]'
+              isPoetryBooklet ? 'border-[#FAF8F5]/14' : 'border-[#1C1917]/10'
             }`}
           >
-            <span
-              className="font-mono-index text-[10px] font-medium tracking-[0.12em] uppercase"
-              style={{ color: isPoetryBooklet ? '#E02B7A' : spot.ink }}
-            >
-              {spot.label}
+            <span className="flex items-center gap-2 font-mono-index text-[10px] tracking-[0.14em] uppercase">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: swatch.swatch }}
+              />
+              <span style={{ color: swatch.ink }}>{swatch.label}</span>
             </span>
             <span
-              className={`font-mono-index text-[10px] font-medium tabular-nums ${
-                isPoetryBooklet ? 'text-[#F6F4EF]/70' : 'text-[#42403C]'
+              className={`font-mono-index text-[10px] tabular-nums ${
+                isPoetryBooklet ? 'text-[#FAF8F5]/55' : 'text-[#78716C]'
               }`}
             >
-              NO. {card.index}
+              No. {card.index}
             </span>
           </div>
 
-          {/* Oversized Cover Headline */}
-          <h2 className="mt-5 font-serif text-[2.65rem] leading-[0.94] tracking-[-0.04em] sm:text-[3rem]">
+          {/* Editorial Serif Cover Headline */}
+          <h2 className="font-serif mt-5 text-[2.35rem] leading-[1.06] font-normal tracking-[-0.015em] sm:text-[2.65rem]">
             {card.title}
           </h2>
           <p
-            className={`font-mono-index mt-2 text-[10px] tracking-[0.08em] uppercase ${
-              isPoetryBooklet ? 'text-[#F6F4EF]/70' : 'text-[#42403C]'
+            className={`font-mono-index mt-2 text-[10px] tracking-[0.12em] uppercase ${
+              isPoetryBooklet ? 'text-[#E8D6D1]/85' : 'text-[#78716C]'
             }`}
           >
             {card.subtitle}
           </p>
 
-          {isPoetryBooklet && <div className="red-thread-rule mt-4" aria-hidden="true" />}
+          {isPoetryBooklet && <div className="red-thread-rule mt-5" aria-hidden="true" />}
 
           <p
-            className={`mt-4 max-w-[44ch] text-[13.5px] leading-[1.68] ${
-              isPoetryBooklet ? 'text-[#F6F4EF]/85' : 'text-[#42403C]'
+            className={`mt-4 max-w-[44ch] text-[13.5px] leading-[1.72] ${
+              isPoetryBooklet ? 'text-[#FAF8F5]/75' : 'text-[#57534E]'
             }`}
           >
             {card.overview}
@@ -434,8 +446,8 @@ export function SidequestsView({
 
           {/* Card-specific preview index */}
           {card.id === 'selah' && (
-            <div className="mt-5 border-t border-[#111111]/15 pt-4">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 border-t border-[#1C1917]/10 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
                 {SELAH_DECK_DATA.actions.map((action) => (
                   <a
                     key={action.label}
@@ -443,10 +455,10 @@ export function SidequestsView({
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className={`font-mono-index inline-flex items-center gap-1.5 rounded-[2px] border border-[#111111] px-3 py-1.5 text-[10.5px] font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                    className={`font-mono-index inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.1em] uppercase transition-colors whitespace-nowrap shrink-0 ${
                       action.role === 'primary'
-                        ? 'bg-[#2D3A8C] text-[#FFFFFF] border-[#2D3A8C] hover:bg-[#111111] hover:border-[#111111]'
-                        : 'bg-[#F6F4EF] text-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF]'
+                        ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] hover:opacity-88'
+                        : 'border-[#1C1917]/15 bg-[#D9E2D5]/55 text-[#1C1917] hover:border-[#1C1917]/32'
                     }`}
                   >
                     <span>{action.label}</span>
@@ -458,16 +470,16 @@ export function SidequestsView({
           )}
 
           {card.id === 'ldr' && (
-            <div className="mt-5 divide-y divide-[#111111]/15 border-y border-[#111111]/20 text-xs">
+            <div className="mt-5 divide-y divide-[#1C1917]/10 border-y border-[#1C1917]/10 text-xs">
               {LDR_DECK_DATA.items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between gap-2 py-2">
-                  <span className="truncate font-medium text-[#111111]">
-                    <span className="font-mono-index mr-2 text-[10px] text-[#E02B7A]">
+                <div key={item.id} className="flex items-center justify-between gap-2 py-2.5">
+                  <span className="truncate text-[#1C1917]">
+                    <span className="font-mono-index mr-2 text-[10px] text-[#395261]">
                       {item.index}
                     </span>
                     {item.title}
                   </span>
-                  <span className="font-mono-index shrink-0 text-[9.5px] tracking-[0.06em] text-[#42403C] uppercase">
+                  <span className="font-mono-index shrink-0 text-[9.5px] tracking-[0.1em] text-[#78716C] uppercase">
                     {item.tag}
                   </span>
                 </div>
@@ -476,13 +488,13 @@ export function SidequestsView({
           )}
 
           {card.id === 'prose-and-poetry' && (
-            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#F6F4EF]/20 pt-4 text-xs">
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#FAF8F5]/14 pt-4 text-xs">
               {PROSE_POETRY_COLLECTIONS.map((col) => (
                 <div key={col.id} className="flex items-baseline justify-between gap-2 truncate">
-                  <span className="truncate font-serif text-[16px] text-[#F6F4EF]">
+                  <span className="truncate font-serif text-[17px] italic text-[#FAF8F5]/90">
                     {col.title}
                   </span>
-                  <span className="font-mono-index shrink-0 text-[10px] tabular-nums text-[#C81D25]">
+                  <span className="font-mono-index shrink-0 text-[10px] tabular-nums text-[#E8D6D1]">
                     {col.pieces.length}
                   </span>
                 </div>
@@ -493,18 +505,18 @@ export function SidequestsView({
 
         {/* Bottom Booklet Footer Strip */}
         <div
-          className={`flex items-center justify-between gap-3 border-t px-6 py-3.5 pl-7 sm:px-8 sm:pl-9 ${
+          className={`flex items-center justify-between gap-3 border-t px-7 py-3.5 pl-9 sm:px-8 sm:pl-10 ${
             isPoetryBooklet
-              ? 'border-[#F6F4EF]/20 bg-[#1A1918]'
-              : 'border-[#111111] bg-[#F6F4EF]'
+              ? 'border-[#FAF8F5]/12 bg-[#FAF8F5]/[0.03]'
+              : 'border-[#1C1917]/10 bg-[#EDE9E1]/40'
           }`}
         >
           <span
-            className={`font-mono-index text-[10px] tracking-[0.08em] uppercase ${
-              isPoetryBooklet ? 'text-[#F6F4EF]/65' : 'text-[#42403C]'
+            className={`font-mono-index text-[9.5px] tracking-[0.12em] uppercase ${
+              isPoetryBooklet ? 'text-[#FAF8F5]/55' : 'text-[#78716C]'
             }`}
           >
-            {isFront ? 'CLICK COVER TO OPEN' : 'CLICK TO BRING FORWARD'}
+            {isFront ? 'Click cover to open' : 'Click to bring forward'}
           </span>
           <button
             type="button"
@@ -512,10 +524,10 @@ export function SidequestsView({
               e.stopPropagation();
               openDeckCard(card.id);
             }}
-            className={`font-mono-index inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+            className={`font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] tracking-[0.1em] uppercase transition-colors whitespace-nowrap shrink-0 ${
               isPoetryBooklet
-                ? 'text-[#FFFFFF] hover:text-[#E02B7A]'
-                : 'text-[#111111] hover:text-[#E02B7A]'
+                ? 'border-[#E8D6D1]/35 text-[#E8D6D1] hover:border-[#E8D6D1] hover:bg-[#E8D6D1] hover:text-[#1C1917]'
+                : 'border-[#1C1917]/16 bg-[#FAF8F5] text-[#1C1917] hover:border-[#1C1917]/35'
             }`}
           >
             <span>{card.actionLabel}</span>
@@ -534,11 +546,11 @@ export function SidequestsView({
       onSwitchSection={onSwitchSection}
       scrollContainerRef={scrollRef}
     >
-      <div className="mx-auto max-w-[1160px] overflow-x-clip px-4 pt-20 pb-24 sm:px-8 sm:pt-24">
-        {/* Top Running Zine Issue Strip */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] pb-2.5 font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111] uppercase">
-          <span>ISSUE 01 · 04 / SIDEQUESTS</span>
-          <span className="text-[#E02B7A]">ZINE ARCHIVE &amp; POETRY BOOKLETS</span>
+      <div className="mx-auto max-w-[1140px] overflow-x-clip px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+        {/* Top Running Archive Strip */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
+          <span>04 / Sidequests</span>
+          <span className="text-[#7C4A42]">Loose Notes &amp; Poetry Chapbooks</span>
         </div>
 
         {/* ================================================================ */}
@@ -550,31 +562,28 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'stack' }, 'selah')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to Card Stack</span>
               </button>
-              <span className="font-mono-index text-[11px] tracking-[0.06em] tabular-nums text-[#42403C] uppercase">
-                SIDEQUESTS / 01 SELAH
+              <span className="font-mono-index text-[10.5px] tracking-[0.12em] tabular-nums text-[#78716C] uppercase">
+                Sidequests / 01 Selah
               </span>
             </div>
 
-            <article className="overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] shadow-[6px_6px_0_#2D3A8C]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] bg-[#2D3A8C] px-6 py-2.5 font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#FFFFFF] uppercase sm:px-10">
-                <span>FOLIO 01 · {SELAH_DECK_DATA.kicker}</span>
-                <span>LOVABLE BUILD</span>
+            <article className="museum-card overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/10 bg-[#D9E2D5]/42 px-7 py-3.5 font-mono-index text-[10px] tracking-[0.14em] text-[#3F5240] uppercase sm:px-11">
+                <span>Folio 01 · {SELAH_DECK_DATA.kicker}</span>
+                <span>Lovable Build</span>
               </div>
 
               <div className="p-7 sm:p-11">
-                <div className="relative inline-block">
-                  <h1 className="font-serif text-5xl leading-[0.95] tracking-[-0.04em] text-[#111111] sm:text-6xl lg:text-[4.5rem]">
-                    {SELAH_DECK_DATA.title}
-                  </h1>
-                  <SquiggleAccent variant="underline" color="#2D3A8C" className="mt-1 h-3.5 w-32" />
-                </div>
+                <h1 className="font-serif text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.6rem]">
+                  {SELAH_DECK_DATA.title}
+                </h1>
 
-                <p className="mt-5 max-w-[52ch] text-[15px] leading-[1.78] text-[#111111]/88">
+                <p className="mt-5 max-w-[56ch] text-[15px] leading-[1.82] text-[#57534E]">
                   {SELAH_DECK_DATA.overview}
                 </p>
 
@@ -585,10 +594,10 @@ export function SidequestsView({
                       href={action.href}
                       target="_blank"
                       rel="noreferrer"
-                      className={`font-mono-index inline-flex items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] px-5 py-2.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 whitespace-nowrap shrink-0 ${
+                      className={`font-mono-index inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[10.5px] tracking-[0.12em] uppercase transition-all whitespace-nowrap shrink-0 ${
                         action.role === 'primary'
-                          ? 'bg-[#111111] text-[#FFFFFF] shadow-[3px_3px_0_#2D3A8C] hover:bg-[#2D3A8C]'
-                          : 'bg-[#F6F4EF] text-[#111111] shadow-[3px_3px_0_#111111] hover:bg-[#111111] hover:text-[#FFFFFF]'
+                          ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] hover:opacity-88'
+                          : 'border-[#1C1917]/16 bg-[#D9E2D5]/55 text-[#1C1917] hover:border-[#1C1917]/32'
                       }`}
                     >
                       <span>{action.label}</span>
@@ -597,16 +606,16 @@ export function SidequestsView({
                   ))}
                 </div>
 
-                <div className="mt-9 border-t-[1.5px] border-[#111111] pt-7">
-                  <p className="font-mono-index text-[10px] font-bold tracking-[0.14em] text-[#2D3A8C] uppercase">
+                <div className="mt-9 border-t border-[#1C1917]/10 pt-7">
+                  <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#3F5240] uppercase">
                     Key Highlights
                   </p>
-                  <ul className="mt-4 max-w-[52ch] space-y-2.5 text-sm leading-relaxed text-[#111111]/90">
+                  <ul className="mt-4 max-w-[56ch] space-y-2.5 text-sm leading-relaxed text-[#57534E]">
                     {SELAH_DECK_DATA.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-3">
                         <span
                           aria-hidden="true"
-                          className="font-mono-index mt-0.5 text-[11px] font-bold text-[#2D3A8C]"
+                          className="font-mono-index mt-0.5 text-[11px] text-[#78716C]"
                         >
                           —
                         </span>
@@ -616,29 +625,29 @@ export function SidequestsView({
                   </ul>
                 </div>
 
-                <div className="mt-9 border-t-[1.5px] border-[#111111] pt-7">
-                  <p className="font-mono-index text-[10px] font-bold tracking-[0.14em] text-[#111111] uppercase">
+                <div className="mt-9 border-t border-[#1C1917]/10 pt-7">
+                  <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#78716C] uppercase">
                     Included in Selah
                   </p>
-                  <div className="mt-4 divide-y divide-[#111111]/20 border-y border-[#111111]">
+                  <div className="mt-4 divide-y divide-[#1C1917]/10 border-y border-[#1C1917]/10">
                     {SELAH_DECK_DATA.facets.map((facet, idx) => (
                       <div
                         key={facet.name}
-                        className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-3 py-4.5 sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                            <span className="font-mono-index text-[11px] font-bold tabular-nums text-[#2D3A8C]">
+                            <span className="font-mono-index text-[10.5px] tabular-nums text-[#3F5240]">
                               0{idx + 1}
                             </span>
-                            <h2 className="font-serif text-2xl tracking-[-0.025em] text-[#111111]">
+                            <h2 className="font-serif text-[1.5rem] font-medium text-[#1C1917]">
                               {facet.name}
                             </h2>
-                            <span className="font-mono-index text-[10px] tracking-[0.06em] text-[#42403C] uppercase">
-                              / {facet.role}
+                            <span className="font-mono-index text-[10px] tracking-[0.1em] text-[#78716C] uppercase">
+                              · {facet.role}
                             </span>
                           </div>
-                          <p className="mt-1 max-w-[52ch] text-sm leading-relaxed text-[#42403C]">
+                          <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[#57534E]">
                             {facet.description}
                           </p>
                         </div>
@@ -646,7 +655,7 @@ export function SidequestsView({
                           href={facet.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono-index inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-[#111111] bg-[#F6F4EF] px-3 py-1.5 text-[10.5px] font-medium tracking-[0.08em] text-[#111111] uppercase transition-colors hover:bg-[#2D3A8C] hover:text-[#FFFFFF] hover:border-[#2D3A8C]"
+                          className="font-mono-index inline-flex shrink-0 items-center gap-1 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
                         >
                           <span>open</span>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -669,38 +678,38 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'stack' }, 'tiny-internet-gifts')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to Card Stack</span>
               </button>
-              <span className="font-mono-index text-[11px] tracking-[0.06em] text-[#E02B7A] uppercase">
-                SIDEQUESTS / 02 TINY INTERNET GIFTS · {TINY_INTERNET_GIFTS_HANDLE}
+              <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#7C4A42] uppercase">
+                Sidequests / 02 Tiny Internet Gifts · {TINY_INTERNET_GIFTS_HANDLE}
               </span>
             </div>
 
             <TinyInternetGiftsArtifact entry={TINY_INTERNET_GIFTS_ENTRY} variant="showcase" />
 
-            <section className="rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-7 shadow-[4px_4px_0_#111111] sm:p-10">
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#111111] pb-4">
+            <section className="museum-card p-7 sm:p-10">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#1C1917]/10 pb-4">
                 <div>
-                  <p className="font-mono-index text-[10px] font-bold tracking-[0.12em] text-[#E02B7A] uppercase">
-                    BOUTIQUE DIGITAL KEEPSAKE STUDIO · PH ↔ FI
+                  <p className="font-mono-index text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
+                    Boutique Digital Keepsake Studio · PH ↔ FI
                   </p>
-                  <h2 className="mt-1.5 font-serif text-3xl tracking-[-0.03em] text-[#111111] sm:text-4xl">
+                  <h2 className="font-serif mt-1.5 text-3xl font-normal tracking-[-0.015em] text-[#1C1917] sm:text-4xl">
                     Seasonal Skins &amp; Custom Editions
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => openDeckCard('ldr')}
-                  className="font-mono-index cursor-pointer text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase underline decoration-[#E02B7A] decoration-[1.5px] underline-offset-4 transition-colors hover:text-[#E02B7A]"
+                  className="font-mono-index cursor-pointer text-[10.5px] tracking-[0.1em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
                 >
                   See early PH ↔ FI prototypes in 03 LDR →
                 </button>
               </div>
 
-              <div className="mt-5 max-w-[52ch] space-y-3 text-sm leading-[1.78] text-[#42403C]">
+              <div className="mt-5 max-w-[56ch] space-y-3.5 text-sm leading-[1.82] text-[#57534E]">
                 {TINY_INTERNET_GIFTS_ENTRY.body.map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
@@ -718,56 +727,53 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'stack' }, 'ldr')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to Card Stack</span>
               </button>
-              <span className="font-mono-index text-[11px] tracking-[0.06em] text-[#42403C] uppercase">
-                SIDEQUESTS / 03 LDR · {LDR_DECK_DATA.corridorLabel}
+              <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
+                Sidequests / 03 LDR · {LDR_DECK_DATA.corridorLabel}
               </span>
             </div>
 
-            <article className="overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] shadow-[6px_6px_0_#111111]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#111111] bg-[#F6F4EF] px-6 py-2.5 font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#111111] uppercase sm:px-10">
-                <span className="text-[#E02B7A]">FOLIO 03 · {LDR_DECK_DATA.kicker}</span>
-                <span>{LDR_DECK_DATA.items.length} PERSONAL BUILDS</span>
+            <article className="museum-card overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/10 bg-[#D7E2E8]/42 px-7 py-3.5 font-mono-index text-[10px] tracking-[0.14em] text-[#395261] uppercase sm:px-11">
+                <span>Folio 03 · {LDR_DECK_DATA.kicker}</span>
+                <span>{LDR_DECK_DATA.items.length} Personal Builds</span>
               </div>
 
               <div className="p-7 sm:p-11">
-                <div className="relative inline-block">
-                  <h1 className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] text-[#111111] sm:text-5xl lg:text-[4rem]">
-                    {LDR_DECK_DATA.title}
-                  </h1>
-                  <SquiggleAccent variant="underline" color="#E02B7A" className="mt-1 h-3.5 w-40" />
-                </div>
+                <h1 className="font-serif text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
+                  {LDR_DECK_DATA.title}
+                </h1>
 
-                <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.78] text-[#42403C]">
+                <p className="mt-4 max-w-[56ch] text-[15px] leading-[1.82] text-[#57534E]">
                   {LDR_DECK_DATA.overview}
                 </p>
 
-                <div className="mt-8 divide-y divide-[#111111]/20 border-y-[1.5px] border-[#111111]">
+                <div className="mt-8 divide-y divide-[#1C1917]/10 border-y border-[#1C1917]/10">
                   {LDR_DECK_DATA.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-4 py-5.5 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                          <span className="font-mono-index text-xs font-bold tabular-nums text-[#E02B7A]">
+                          <span className="font-mono-index text-[11px] tabular-nums text-[#395261]">
                             {item.index}
                           </span>
-                          <h2 className="font-serif text-2xl leading-snug tracking-[-0.025em] text-[#111111]">
+                          <h2 className="font-serif text-[1.6rem] leading-snug font-medium text-[#1C1917]">
                             {item.title}
                           </h2>
-                          <span className="font-mono-index text-[10px] tracking-[0.08em] text-[#42403C] uppercase">
-                            / {item.tag}
+                          <span className="font-mono-index text-[10px] tracking-[0.1em] text-[#78716C] uppercase">
+                            · {item.tag}
                           </span>
                         </div>
-                        <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-[#42403C]">
+                        <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[#57534E]">
                           {item.description}
                         </p>
-                        <p className="font-mono-index mt-1.5 truncate text-[10px] text-[#42403C]/80">
+                        <p className="font-mono-index mt-1.5 truncate text-[10px] text-[#78716C]">
                           {item.urlLabel} · {item.footnote}
                         </p>
                       </div>
@@ -776,7 +782,7 @@ export function SidequestsView({
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-mono-index inline-flex shrink-0 items-center gap-1.5 self-start rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-[#111111] uppercase shadow-[2px_2px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E02B7A] hover:text-[#FFFFFF] sm:self-center whitespace-nowrap"
+                        className="font-mono-index inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/35 sm:self-center whitespace-nowrap"
                       >
                         <span>open</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -785,15 +791,15 @@ export function SidequestsView({
                   ))}
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 text-xs text-[#42403C]">
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E]">
                   <span>
                     These personal keepsakes grew into{' '}
-                    <strong className="font-semibold text-[#111111]">Tiny Internet Gifts</strong>.
+                    <strong className="font-medium text-[#1C1917]">Tiny Internet Gifts</strong>.
                   </span>
                   <button
                     type="button"
                     onClick={() => openDeckCard('tiny-internet-gifts')}
-                    className="font-mono-index cursor-pointer text-[11px] font-medium tracking-[0.06em] text-[#E02B7A] uppercase underline decoration-[#E02B7A]/40 underline-offset-4 transition-colors hover:text-[#111111]"
+                    className="font-mono-index cursor-pointer text-[10.5px] tracking-[0.1em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
                   >
                     Open 02 Tiny Internet Gifts →
                   </button>
@@ -815,7 +821,7 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'stack' }, 'prose-and-poetry')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Back to Card Stack</span>
@@ -823,32 +829,32 @@ export function SidequestsView({
 
               <nav
                 aria-label="Breadcrumb"
-                className="font-mono-index flex flex-wrap items-center gap-1.5 text-[11px] tracking-[0.04em] text-[#42403C] uppercase"
+                className="font-mono-index flex flex-wrap items-center gap-1.5 text-[10.5px] tracking-[0.08em] text-[#78716C] lowercase"
               >
                 <button
                   type="button"
                   onClick={() => navigateRoute({ view: 'stack' }, 'prose-and-poetry')}
-                  className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                  className="cursor-pointer transition-colors hover:text-[#1C1917]"
                 >
                   sidequests
                 </button>
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-[#111111]">prose &amp; poetry</span>
+                <span className="text-[#1C1917]">prose &amp; poetry</span>
               </nav>
             </div>
 
-            {/* High-Contrast Black & White Poetry Booklet Cover Spread */}
-            <header className="rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] p-7 text-[#F6F4EF] shadow-[6px_6px_0_#C81D25] sm:p-10">
-              <div className="flex flex-wrap items-end justify-between gap-4">
+            {/* Quiet Deep Charcoal Poetry Monograph Header */}
+            <header className="rounded-[12px] border border-[#1C1917]/16 bg-[#1C1917] p-8 text-[#FAF8F5] shadow-[0_14px_36px_rgba(28,25,23,0.12)] sm:p-11">
+              <div className="flex flex-wrap items-end justify-between gap-5">
                 <div>
-                  <p className="font-mono-index text-[10px] font-medium tracking-[0.14em] text-[#C81D25] uppercase">
-                    FOLIO 04 · POETRY &amp; PROSE BOOKLET
+                  <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#E8D6D1] uppercase">
+                    Folio 04 · Poetry &amp; Prose Chapbooks
                   </p>
-                  <h1 className="mt-2 font-serif text-5xl leading-[0.95] tracking-[-0.04em] text-[#FFFFFF] sm:text-6xl">
+                  <h1 className="font-serif mt-3 text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#FAF8F5] sm:text-5xl lg:text-[3.5rem]">
                     Four Collections
                   </h1>
-                  <div className="red-thread-rule mt-4 max-w-xs" aria-hidden="true" />
-                  <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-[#F6F4EF]/80">
+                  <div className="red-thread-rule mt-5 max-w-xs" aria-hidden="true" />
+                  <p className="mt-4 max-w-[54ch] text-sm leading-relaxed text-[#FAF8F5]/75">
                     {PROSE_POETRY_COLLECTIONS.length} chapbooks · {TOTAL_PIECES} titled pieces.
                     Open any booklet below to read individual pages directly inside this room.
                   </p>
@@ -858,7 +864,7 @@ export function SidequestsView({
                   href={WRITINGS_ARCHIVE_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono-index inline-flex items-center gap-1.5 rounded-[2px] border border-[#F6F4EF]/40 px-3.5 py-2 text-[10.5px] font-medium tracking-[0.08em] text-[#F6F4EF] uppercase transition-colors hover:border-[#C81D25] hover:bg-[#C81D25]"
+                  className="font-mono-index inline-flex items-center gap-1.5 rounded-full border border-[#E8D6D1]/35 bg-[#FAF8F5]/5 px-4 py-2 text-[10px] tracking-[0.12em] text-[#E8D6D1] uppercase transition-colors hover:border-[#E8D6D1] hover:bg-[#E8D6D1] hover:text-[#1C1917]"
                 >
                   <span>Full archive on Notion</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -866,52 +872,61 @@ export function SidequestsView({
               </div>
             </header>
 
-            {/* 2x2 Folded Chapbook Covers Grid */}
+            {/* 2x2 Chapbook Covers Grid */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {PROSE_POETRY_COLLECTIONS.map((col) => (
-                <button
-                  key={col.id}
-                  type="button"
-                  onClick={() =>
-                    navigateRoute({ view: 'poetry-collection', collectionId: col.id })
-                  }
-                  className="group relative flex cursor-pointer flex-col justify-between rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-6 pl-7 text-left shadow-[4px_4px_0_#111111] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#C81D25] sm:p-7 sm:pl-8"
-                >
-                  {/* Stitched Crimson Spine Thread */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-3 w-[1px] border-l border-dashed border-[#C81D25]/65"
-                  />
+              {PROSE_POETRY_COLLECTIONS.map((col, idx) => {
+                const swatches = ['#E8D6D1', '#D9E2D5', '#D7E2E8', '#EFE7CE'];
+                const swatch = swatches[idx % swatches.length];
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() =>
+                      navigateRoute({ view: 'poetry-collection', collectionId: col.id })
+                    }
+                    className="museum-card-interactive group relative flex cursor-pointer flex-col justify-between p-7 pl-9 text-left sm:p-8 sm:pl-10"
+                  >
+                    {/* Delicate Stitched Spine Thread */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-3.5 w-[1px] border-l border-dashed border-[#7C4A42]/35"
+                    />
 
-                  <div>
-                    <div className="flex items-center justify-between gap-2 border-b border-[#111111]/15 pb-2.5 text-[10px]">
-                      <span className="font-mono-index font-bold tracking-[0.12em] tabular-nums text-[#C81D25] uppercase">
-                        CHAPBOOK {col.index}
-                      </span>
-                      <span className="font-mono-index tabular-nums text-[#42403C]">
-                        {col.pieces.length} pieces
-                        {col.publishedCount > 0 ? ` · ${col.publishedCount} in gallery` : ''}
-                      </span>
+                    <div>
+                      <div className="flex items-center justify-between gap-2 border-b border-[#1C1917]/10 pb-3 text-[10px]">
+                        <span className="flex items-center gap-2 font-mono-index tracking-[0.14em] tabular-nums text-[#7C4A42] uppercase">
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: swatch }}
+                          />
+                          <span>Chapbook {col.index}</span>
+                        </span>
+                        <span className="font-mono-index tabular-nums text-[#78716C]">
+                          {col.pieces.length} pieces
+                          {col.publishedCount > 0 ? ` · ${col.publishedCount} in gallery` : ''}
+                        </span>
+                      </div>
+
+                      <h2 className="font-serif mt-5 text-[2rem] leading-[1.1] font-normal tracking-[-0.015em] text-[#1C1917] transition-opacity group-hover:opacity-75">
+                        {col.title}
+                      </h2>
+
+                      <p className="mt-2.5 max-w-[44ch] text-sm leading-relaxed text-[#57534E]">
+                        {col.moodLine}
+                      </p>
                     </div>
 
-                    <h2 className="mt-4 font-serif text-3xl leading-[1.02] tracking-[-0.03em] text-[#111111] transition-colors group-hover:text-[#C81D25]">
-                      {col.title}
-                    </h2>
-
-                    <p className="mt-2.5 max-w-[44ch] text-sm leading-relaxed text-[#42403C]">
-                      {col.moodLine}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-[#111111] pt-3.5 font-mono-index text-[10.5px] font-medium tracking-[0.08em] text-[#111111] uppercase">
-                    <span>Open Chapbook</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 text-[#C81D25] transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </button>
-              ))}
+                    <div className="mt-7 flex items-center justify-between border-t border-[#1C1917]/10 pt-4 font-mono-index text-[10px] tracking-[0.14em] text-[#57534E] uppercase transition-colors group-hover:text-[#1C1917]">
+                      <span>Open Chapbook</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -928,7 +943,7 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'poetry-collections' })}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>All Collections</span>
@@ -936,12 +951,12 @@ export function SidequestsView({
 
               <nav
                 aria-label="Breadcrumb"
-                className="font-mono-index flex flex-wrap items-center gap-1.5 text-[11px] text-[#42403C]"
+                className="font-mono-index flex flex-wrap items-center gap-1.5 text-[10.5px] tracking-[0.06em] text-[#78716C] lowercase"
               >
                 <button
                   type="button"
                   onClick={() => navigateRoute({ view: 'stack' }, 'prose-and-poetry')}
-                  className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                  className="cursor-pointer transition-colors hover:text-[#1C1917]"
                 >
                   sidequests
                 </button>
@@ -949,26 +964,26 @@ export function SidequestsView({
                 <button
                   type="button"
                   onClick={() => navigateRoute({ view: 'poetry-collections' })}
-                  className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                  className="cursor-pointer transition-colors hover:text-[#1C1917]"
                 >
                   prose &amp; poetry
                 </button>
                 <span aria-hidden="true">/</span>
-                <span className="font-medium text-[#111111]">{activeCollection.title}</span>
+                <span className="text-[#1C1917]">{activeCollection.title}</span>
               </nav>
             </div>
 
-            <article className="relative overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-7 pl-8 shadow-[6px_6px_0_#111111] sm:p-11 sm:pl-12">
+            <article className="museum-card relative overflow-hidden p-8 pl-10 sm:p-12 sm:pl-14">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-3.5 w-[1px] border-l border-dashed border-[#C81D25]/70"
+                className="pointer-events-none absolute inset-y-0 left-4 w-[1px] border-l border-dashed border-[#7C4A42]/35"
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.12em] uppercase">
-                <span className="font-bold text-[#C81D25]">
-                  CHAPBOOK {activeCollection.index} · CONTENTS
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.14em] uppercase">
+                <span className="text-[#7C4A42]">
+                  Chapbook {activeCollection.index} · Contents
                 </span>
-                <span className="tabular-nums text-[#42403C]">
+                <span className="tabular-nums text-[#78716C]">
                   {activeCollection.pieces.length} pieces
                   {activeCollection.publishedCount > 0
                     ? ` · ${activeCollection.publishedCount} full text in gallery`
@@ -976,17 +991,17 @@ export function SidequestsView({
                 </span>
               </div>
 
-              <h1 className="mt-3 font-serif text-4xl leading-[0.98] tracking-[-0.035em] text-[#111111] sm:text-5xl">
+              <h1 className="font-serif mt-4 text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
                 {activeCollection.title}
               </h1>
-              <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-[#42403C]">
+              <p className="mt-2.5 max-w-[54ch] text-sm leading-relaxed text-[#57534E]">
                 {activeCollection.moodLine}
               </p>
 
               <div className="red-thread-rule mt-6" aria-hidden="true" />
 
               {/* Crisp Printed Booklet Table of Contents */}
-              <ol className="mt-4 divide-y divide-[#111111]/15 border-b border-[#111111]">
+              <ol className="mt-4 divide-y divide-[#1C1917]/10 border-b border-[#1C1917]/10">
                 {activeCollection.pieces.map((piece) => {
                   const hasFullText = Boolean(piece.stanzas?.length);
                   return (
@@ -1000,27 +1015,27 @@ export function SidequestsView({
                             slug: piece.slug,
                           })
                         }
-                        className="group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F6F4EF] sm:px-2"
+                        className="group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#EDE9E1]/35 sm:px-2"
                       >
                         <div className="flex min-w-0 items-baseline gap-4">
-                          <span className="font-mono-index w-6 shrink-0 text-[11px] font-bold tabular-nums text-[#C81D25]">
+                          <span className="font-mono-index w-6 shrink-0 text-[10.5px] tabular-nums text-[#7C4A42]">
                             {String(piece.indexInCollection + 1).padStart(2, '0')}
                           </span>
-                          <span className="truncate font-serif text-2xl tracking-[-0.02em] text-[#111111] transition-colors group-hover:text-[#C81D25]">
+                          <span className="truncate font-serif text-[1.45rem] tracking-[-0.01em] text-[#1C1917] transition-opacity group-hover:opacity-75">
                             {piece.title}
                           </span>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2.5">
                           <span
-                            className={`font-mono-index hidden text-[10px] tracking-[0.08em] uppercase sm:inline ${
-                              hasFullText ? 'font-medium text-[#C81D25]' : 'text-[#42403C]'
+                            className={`font-mono-index hidden text-[9.5px] tracking-[0.12em] uppercase sm:inline ${
+                              hasFullText ? 'text-[#3F5240]' : 'text-[#78716C]'
                             }`}
                           >
                             {hasFullText ? 'full text' : 'notion'}
                           </span>
                           <ChevronRight
-                            className="h-4 w-4 text-[#111111] transition-transform group-hover:translate-x-0.5 group-hover:text-[#C81D25]"
+                            className="h-4 w-4 text-[#78716C] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#1C1917]"
                             aria-hidden="true"
                           />
                         </div>
@@ -1030,15 +1045,15 @@ export function SidequestsView({
                 })}
               </ol>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#42403C]">
-                <span className="font-mono-index text-[10.5px] uppercase">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#78716C]">
+                <span className="font-mono-index text-[10px] tracking-[0.1em] uppercase">
                   Select any title to open its reading page
                 </span>
                 <a
                   href={activeCollection.archiveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono-index inline-flex items-center gap-1 text-[11px] font-medium text-[#111111] underline decoration-[#C81D25] underline-offset-4 transition-colors hover:text-[#C81D25]"
+                  className="font-mono-index inline-flex items-center gap-1 text-[10.5px] text-[#1C1917] underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
                 >
                   <span>Read full Notion archive</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1060,12 +1075,12 @@ export function SidequestsView({
             {/* Breadcrumb Navigation */}
             <nav
               aria-label="Breadcrumb"
-              className="mb-6 flex flex-wrap items-center gap-1.5 font-mono-index text-[11px] leading-relaxed text-[#42403C]"
+              className="mb-6 flex flex-wrap items-center gap-1.5 font-mono-index text-[10.5px] tracking-[0.06em] leading-relaxed text-[#78716C] lowercase"
             >
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'stack' }, 'prose-and-poetry')}
-                className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                className="cursor-pointer transition-colors hover:text-[#1C1917]"
               >
                 sidequests
               </button>
@@ -1073,7 +1088,7 @@ export function SidequestsView({
               <button
                 type="button"
                 onClick={() => navigateRoute({ view: 'poetry-collections' })}
-                className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                className="cursor-pointer transition-colors hover:text-[#1C1917]"
               >
                 prose &amp; poetry
               </button>
@@ -1086,47 +1101,47 @@ export function SidequestsView({
                     collectionId: activeCollection.id,
                   })
                 }
-                className="cursor-pointer transition-colors hover:text-[#C81D25]"
+                className="cursor-pointer transition-colors hover:text-[#1C1917]"
               >
                 {activeCollection.title}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-[#111111]">{activePiece.title}</span>
+              <span className="text-[#1C1917]">{activePiece.title}</span>
             </nav>
 
-            {/* Stitched Black-and-White Poetry Booklet Sheet with Crimson Thread */}
-            <div className="relative overflow-hidden rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-6 py-9 pl-8 shadow-[6px_6px_0_#111111] sm:px-14 sm:py-14 sm:pl-16">
-              {/* Thin vertical crimson binding stitch */}
+            {/* Stitched Archival Poetry Sheet */}
+            <div className="museum-card relative overflow-hidden px-7 py-10 pl-10 sm:px-14 sm:py-14 sm:pl-16">
+              {/* Thin vertical dusty-blush binding stitch */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-3.5 w-[1px] border-l border-dashed border-[#C81D25]"
+                className="pointer-events-none absolute inset-y-0 left-4 w-[1px] border-l border-dashed border-[#7C4A42]/35"
               />
 
-              {/* Crisp Running Page Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.12em] uppercase">
-                <span className="font-bold tabular-nums text-[#C81D25]">
+              {/* Quiet Running Page Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.14em] uppercase">
+                <span className="tabular-nums text-[#7C4A42]">
                   P. {String(activePiece.indexInCollection + 1).padStart(2, '0')} /{' '}
                   {String(activePiece.totalInCollection).padStart(2, '0')} ·{' '}
                   {activePiece.collectionTitle}
                 </span>
-                <span className="text-[#42403C]">
-                  {activePiece.stanzas?.length ? 'IN PRINT' : 'NOTION ARCHIVE'}
+                <span className="text-[#78716C]">
+                  {activePiece.stanzas?.length ? 'In Print' : 'Notion Archive'}
                 </span>
               </div>
 
               <div className="mt-6">
-                <h1 className="font-serif text-5xl leading-[0.96] tracking-[-0.04em] text-[#111111] sm:text-[3.6rem]">
+                <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-[3.1rem]">
                   {activePiece.title}
                 </h1>
               </div>
 
-              {/* Thin Crimson Ink Thread Divider */}
+              {/* Delicate Editorial Thread Divider */}
               <div className="red-thread-rule mt-6" aria-hidden="true" />
 
               {/* Full Piece Text preserving line breaks and stanzas */}
-              <div className="mt-9">
+              <div className="mt-10">
                 {activePiece.stanzas && activePiece.stanzas.length > 0 ? (
-                  <div className="max-w-[52ch] space-y-7 font-serif text-[21px] leading-[1.7] tracking-[-0.005em] text-[#111111] sm:text-[24px]">
+                  <div className="max-w-[54ch] space-y-7 font-serif text-[21px] leading-[1.74] tracking-[-0.004em] text-[#1C1917] sm:text-[23px]">
                     {activePiece.stanzas.map((stanza, sIdx) => (
                       <p key={sIdx} className="m-0">
                         {stanza.map((line, lIdx) => (
@@ -1138,20 +1153,20 @@ export function SidequestsView({
                     ))}
                   </div>
                 ) : (
-                  <div className="border-[1.5px] border-dashed border-[#111111] bg-[#F6F4EF] px-6 py-8 text-center sm:px-8">
-                    <p className="font-serif text-2xl tracking-[-0.02em] text-[#111111]">
+                  <div className="rounded-[8px] border border-dashed border-[#1C1917]/18 bg-[#EDE9E1]/40 px-6 py-9 text-center sm:px-8">
+                    <p className="font-serif text-2xl font-normal text-[#1C1917]">
                       Archived in Notion
                     </p>
-                    <p className="mx-auto mt-2 max-w-[44ch] text-sm leading-relaxed text-[#42403C]">
+                    <p className="mx-auto mt-2 max-w-[44ch] text-sm leading-relaxed text-[#57534E]">
                       The full text for{' '}
-                      <span className="font-semibold text-[#111111]">{activePiece.title}</span>{' '}
+                      <span className="font-medium text-[#1C1917]">{activePiece.title}</span>{' '}
                       currently lives in Faye&apos;s Notion writings archive.
                     </p>
                     <a
                       href={WRITINGS_ARCHIVE_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono-index mt-5 inline-flex items-center gap-2 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-5 py-2.5 text-[11px] font-medium tracking-[0.08em] text-[#FFFFFF] uppercase shadow-[3px_3px_0_#C81D25] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#C81D25]"
+                      className="font-mono-index mt-5 inline-flex items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2.5 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
                     >
                       <span>Read full archive on Notion</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1161,7 +1176,7 @@ export function SidequestsView({
               </div>
 
               {/* Piece Footer Controls: Back to Collection + Prev / Next Piece */}
-              <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#111111] pt-6">
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-[#1C1917]/10 pt-6">
                 <button
                   type="button"
                   onClick={() =>
@@ -1170,7 +1185,7 @@ export function SidequestsView({
                       collectionId: activeCollection.id,
                     })
                   }
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase transition-colors hover:text-[#C81D25] whitespace-nowrap shrink-0"
+                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#57534E] uppercase transition-colors hover:text-[#1C1917] whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Back to Collection</span>
@@ -1181,7 +1196,7 @@ export function SidequestsView({
                     type="button"
                     onClick={() => stepPiece(-1)}
                     disabled={activeCollection.pieces.length <= 1}
-                    className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#111111] uppercase transition-colors hover:bg-[#111111] hover:text-[#FFFFFF] disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 disabled:opacity-35 whitespace-nowrap shrink-0"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Prev Piece</span>
@@ -1190,7 +1205,7 @@ export function SidequestsView({
                     type="button"
                     onClick={() => stepPiece(1)}
                     disabled={activeCollection.pieces.length <= 1}
-                    className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#111111] px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] text-[#FFFFFF] uppercase shadow-[2px_2px_0_#C81D25] transition-colors hover:bg-[#C81D25] hover:border-[#C81D25] disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:opacity-35 whitespace-nowrap shrink-0"
                   >
                     <span>Next Piece</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1202,28 +1217,26 @@ export function SidequestsView({
         )}
 
         {/* ================================================================ */}
-        {/* DEFAULT VIEW: AUTOMATIC 4-CARD FOLDED ZINE STACK                 */}
+        {/* DEFAULT VIEW: AUTOMATIC 4-CARD FOLDED EDITORIAL FOLIO STACK      */}
         {/* ================================================================ */}
         {route.view === 'stack' && (
           <div key="sidequests-stack" className="animate-card-settle">
-            {/* Oversized Editorial Zine Masthead */}
+            {/* Refined Editorial Masthead */}
             <header className="mx-auto max-w-2xl text-center">
-              <div className="relative inline-block">
-                <h1 className="font-serif text-5xl leading-[0.94] tracking-[-0.04em] text-[#111111] sm:text-6xl lg:text-[4.25rem]">
-                  Sidequests &amp; <em className="italic text-[#E02B7A]">Loose Notes</em>
-                </h1>
-                <SquiggleAccent variant="loop" color="#E02B7A" className="mx-auto -mt-1 h-7 w-36" />
-              </div>
+              <h1 className="font-serif text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.6rem]">
+                Sidequests &amp;{' '}
+                <em className="italic text-[#7C4A42]">Loose Notes</em>
+              </h1>
 
-              <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-[#42403C]">
+              <p className="mx-auto mt-3 max-w-[48ch] text-sm leading-relaxed text-[#57534E]">
                 Four folded folios — drag, click, or step through the deck to open each booklet
                 inside.
               </p>
             </header>
 
-            {/* Crisp Printed Direct Jump Tab Bar */}
-            <nav aria-label="Jump to sidequest card" className="mt-6 flex justify-center">
-              <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] p-1 shadow-[3px_3px_0_#111111]">
+            {/* Clean Segmented Direct Jump Bar */}
+            <nav aria-label="Jump to sidequest card" className="mt-7 flex justify-center">
+              <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-[#1C1917]/12 bg-[#FAF8F5] p-1 shadow-[0_2px_10px_rgba(28,25,23,0.03)]">
                 {SIDEQUEST_DECK_CARDS.map((card, idx) => {
                   const isActive = idx === activeIndex;
                   return (
@@ -1232,14 +1245,16 @@ export function SidequestsView({
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`font-mono-index cursor-pointer rounded-[2px] px-3 py-1.5 text-[10.5px] tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                      className={`font-mono-index cursor-pointer rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 ${
                         isActive
-                          ? 'bg-[#111111] font-medium text-[#FFFFFF]'
-                          : 'text-[#42403C] hover:bg-[#F6F4EF] hover:text-[#111111]'
+                          ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
+                          : 'text-[#57534E] hover:text-[#1C1917]'
                       }`}
                     >
                       <span
-                        className={`tabular-nums ${isActive ? 'text-[#E02B7A]' : 'text-[#42403C]'}`}
+                        className={`tabular-nums ${
+                          isActive ? 'text-[#E8D6D1]' : 'text-[#78716C]'
+                        }`}
                       >
                         {card.index}
                       </span>{' '}
@@ -1250,14 +1265,14 @@ export function SidequestsView({
               </div>
             </nav>
 
-            {/* Interactive Stacked Zine Deck Stage */}
+            {/* Interactive Stacked Folio Deck Stage */}
             <section
               aria-label="Sidequests card stack"
               onPointerDown={handleDeckPointerDown}
               onPointerMove={handleDeckPointerMove}
               onPointerUp={finishDrag}
               onPointerCancel={finishDrag}
-              className="relative mx-auto mt-6 flex min-h-[470px] w-full max-w-[920px] touch-pan-y items-center justify-center sm:min-h-[505px]"
+              className="relative mx-auto mt-7 flex min-h-[475px] w-full max-w-[920px] touch-pan-y items-center justify-center sm:min-h-[510px]"
             >
               {SIDEQUEST_DECK_CARDS.map((card, idx) => {
                 const len = SIDEQUEST_DECK_CARDS.length;
@@ -1276,12 +1291,12 @@ export function SidequestsView({
                 const rotZ = isFront
                   ? dragX * 0.035
                   : offset === 1
-                    ? 4
+                    ? 3.5
                     : offset === -1
-                      ? -4
-                      : 7;
+                      ? -3.5
+                      : 6;
                 const scale = isFront ? 1 : absOffset === 1 ? 0.92 : 0.84;
-                const opacity = isFront ? 1 : absOffset === 1 ? 0.86 : 0.48;
+                const opacity = isFront ? 1 : absOffset === 1 ? 0.85 : 0.45;
                 const zIndex = isFront ? 30 : absOffset === 1 ? 20 : 10;
 
                 return (
@@ -1304,25 +1319,25 @@ export function SidequestsView({
               })}
             </section>
 
-            {/* Crisp Prev / Counter / Next Print Controls */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {/* Quiet Prev / Counter / Next Controls */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => stepDeck(-1)}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF] whitespace-nowrap shrink-0"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-5 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Prev</span>
               </button>
 
-              <span className="font-mono-index min-w-[82px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-3 py-2 text-center text-[11px] font-bold tabular-nums text-[#111111]">
+              <span className="font-mono-index min-w-[74px] text-center text-[10.5px] tracking-[0.14em] tabular-nums text-[#78716C]">
                 {activeDeckCard.index} / 0{SIDEQUEST_DECK_CARDS.length}
               </span>
 
               <button
                 type="button"
                 onClick={() => stepDeck(1)}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#111111] bg-[#FFFFFF] px-4 py-2 text-[11px] font-medium tracking-[0.08em] text-[#111111] uppercase shadow-[3px_3px_0_#111111] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#FFFFFF] whitespace-nowrap shrink-0"
+                className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 whitespace-nowrap shrink-0"
               >
                 <span>Next</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

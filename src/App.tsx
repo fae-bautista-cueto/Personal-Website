@@ -133,9 +133,9 @@ export default function App() {
   return (
     <div
       data-route="room"
-      className="relative h-[100dvh] w-full overflow-hidden bg-[#F6F4EF] text-[#111111]"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#EDE9E1] text-[#1C1917]"
     >
-      {/* Unified Hover-Revealed Floating NavBar (shared across 3D room & all 5 full-page views) */}
+      {/* Full-Width Horizontal Top Navigation Bar (shared across 3D room & all 5 full-page views) */}
       <NavBar
         activeSection={openPageSection ?? activeSection}
         isInFullPage={Boolean(openPageSection || unknownRoutePath)}
@@ -154,20 +154,21 @@ export default function App() {
         />
       </main>
 
-      {/* Sharp Zine-Stamp Room Orientation Hint */}
+      {/* Quiet Editorial Frosted Room Orientation Pill */}
       {!activeSection && !openPageSection && !unknownRoutePath && (
         <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
-          <p className="font-mono-index rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] px-4 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#111111] uppercase shadow-[3px_3px_0_#111111]">
-            [ DRAG TO ORBIT · SCROLL TO ZOOM · CLICK ANY EXHIBIT TO STEP INSIDE ]
+          <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
+            <span className="text-[#1C1917]/35">[</span> DRAG TO ORBIT · SCROLL TO ZOOM · CLICK ANY
+            EXHIBIT TO STEP INSIDE <span className="text-[#1C1917]/35">]</span>
           </p>
         </div>
       )}
 
-      {/* Mobile Sharp Zine 5-Item Quick-Jump Bar (only when in 3D room) */}
+      {/* Mobile Frosted 5-Item Quick-Jump Dock (only when in 3D room) */}
       {!openPageSection && !unknownRoutePath && (
         <nav
           aria-label="Mobile exhibit quick jump"
-          className="no-print fixed inset-x-3 bottom-3 z-20 rounded-[2px] border-[1.5px] border-[#111111] bg-[#F6F4EF] p-1.5 shadow-[4px_4px_0_#111111] md:hidden"
+          className="no-print museum-glass fixed inset-x-3 bottom-3 z-20 rounded-full border border-[#1C1917]/12 p-1.5 shadow-[0_8px_28px_rgba(28,25,23,0.08)] md:hidden"
         >
           <div className="page-scroll flex items-center justify-between gap-1 overflow-x-auto">
             {ROOM_EXHIBITS.map((exhibit) => {
@@ -177,10 +178,10 @@ export default function App() {
                   key={exhibit.id}
                   type="button"
                   onClick={() => handleSelectSectionFromRoom(exhibit.id)}
-                  className={`font-mono-index flex-1 cursor-pointer rounded-[2px] px-2.5 py-2 text-center text-[10px] font-medium tracking-[0.04em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                  className={`font-mono-index flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 ${
                     isSelected
-                      ? 'bg-[#111111] text-[#FFFFFF]'
-                      : 'text-[#111111] hover:bg-[#FFFFFF]'
+                      ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
+                      : 'text-[#57534E] hover:bg-[#EDE9E1]/80 hover:text-[#1C1917]'
                   }`}
                 >
                   {exhibit.label}
