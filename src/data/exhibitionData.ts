@@ -1,3 +1,5 @@
+import fayeEditorialPortrait from '../assets/images/faye_editorial_portrait_1797591157460.jpg';
+
 export type SectionId = 'about-me' | 'my-work' | 'school' | 'sidequests' | 'contact';
 
 export interface CameraPreset {
@@ -17,8 +19,7 @@ export interface RoomExhibitMeta {
   cameraPreset: CameraPreset;
 }
 
-export const PORTRAIT_IMAGE =
-  '/src/assets/images/faye_editorial_portrait_1797591157460.jpg';
+export const PORTRAIT_IMAGE = fayeEditorialPortrait;
 
 export const CV_PORTRAIT_STORAGE_KEY = 'faye_experience_cv_portrait';
 
@@ -83,7 +84,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- LEFT SALON WALL (3 framed works receding toward corner) ---
   {
     id: 'left-front',
-    slotLabel: 'Left Wall — Front Matted Print',
+    slotLabel: 'Left Wall — Front Frame',
     wall: 'left',
     wallPos: [-2.15, 2.55],
     width: 1.05,
@@ -94,7 +95,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'left-center-upper',
-    slotLabel: 'Left Wall — Center Landscape',
+    slotLabel: 'Left Wall — Center Gilded Frame',
     wall: 'left',
     wallPos: [0.05, 2.68],
     width: 1.38,
@@ -104,7 +105,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'left-back-lower',
-    slotLabel: 'Left Wall — Corner Study',
+    slotLabel: 'Left Wall — Back Frame',
     wall: 'left',
     wallPos: [2.05, 2.42],
     width: 1.02,
@@ -117,7 +118,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- BACK GALLERY WALL — LEFT BAY (Salon cluster flanking the pilaster) ---
   {
     id: 'back-left-top',
-    slotLabel: 'Back Wall Left — Upper Horizontal Painting',
+    slotLabel: 'Back Wall Left — Upper Gilded Frame',
     wall: 'back',
     wallPos: [-4.55, 3.02],
     width: 1.48,
@@ -127,7 +128,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'back-left-bottom',
-    slotLabel: 'Back Wall Left — Lower Landscape',
+    slotLabel: 'Back Wall Left — Lower Gilded Frame',
     wall: 'back',
     wallPos: [-4.55, 1.82],
     width: 1.44,
@@ -137,7 +138,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'back-left-upper-mini',
-    slotLabel: 'Back Wall — Upper Matted Etching',
+    slotLabel: 'Back Wall — Upper Mini Frame',
     wall: 'back',
     wallPos: [-3.04, 3.05],
     width: 0.84,
@@ -148,7 +149,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'back-left-lower-mini',
-    slotLabel: 'Back Wall — Lower Matted Sketch',
+    slotLabel: 'Back Wall — Lower Mini Frame',
     wall: 'back',
     wallPos: [-3.04, 1.92],
     width: 0.84,
@@ -173,7 +174,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- REAR SUNLIT ALCOVE CHAMBER (Visible through the open gallery archway) ---
   {
     id: 'rear-alcove-center',
-    slotLabel: 'Rear Gallery Room — Distant Framed Work',
+    slotLabel: 'Rear Gallery Room — Alcove Frame',
     wall: 'rear-alcove',
     wallPos: [0, 2.45],
     width: 1.32,
@@ -185,7 +186,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- BACK GALLERY WALL — RIGHT BAY (Right of archway) ---
   {
     id: 'back-right-main',
-    slotLabel: 'Back Wall Right — Main Landscape',
+    slotLabel: 'Back Wall Right — Main Gilded Frame',
     wall: 'back',
     wallPos: [4.42, 2.86],
     width: 1.56,
@@ -195,7 +196,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'back-right-lower',
-    slotLabel: 'Back Wall Right — Lower Matted Print',
+    slotLabel: 'Back Wall Right — Lower Matted Frame',
     wall: 'back',
     wallPos: [4.42, 1.72],
     width: 0.96,
@@ -208,7 +209,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- RIGHT SALON WALL (3 framed works coming forward along right side) ---
   {
     id: 'right-back',
-    slotLabel: 'Right Wall — Rear Study',
+    slotLabel: 'Right Wall — Back Frame',
     wall: 'right',
     wallPos: [-2.15, 2.58],
     width: 1.12,
@@ -219,7 +220,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'right-center',
-    slotLabel: 'Right Wall — Center Classical Painting',
+    slotLabel: 'Right Wall — Center Gilded Frame',
     wall: 'right',
     wallPos: [-0.05, 2.66],
     width: 1.46,
@@ -229,7 +230,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   },
   {
     id: 'right-front',
-    slotLabel: 'Right Wall — Front Matted Etching',
+    slotLabel: 'Right Wall — Front Frame',
     wall: 'right',
     wallPos: [2.1, 2.52],
     width: 1.08,
