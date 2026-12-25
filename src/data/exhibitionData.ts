@@ -1,5 +1,3 @@
-import fayeEditorialPortrait from '../assets/images/faye_editorial_portrait_1797591157460.jpg';
-
 export type SectionId = 'about-me' | 'my-work' | 'school' | 'sidequests' | 'contact';
 
 export interface CameraPreset {
@@ -19,7 +17,7 @@ export interface RoomExhibitMeta {
   cameraPreset: CameraPreset;
 }
 
-export const PORTRAIT_IMAGE = fayeEditorialPortrait;
+export const PORTRAIT_IMAGE = '/assets/aistudio/Selfie_Photo_bbb6ac00.jpg';
 
 export const CV_PORTRAIT_STORAGE_KEY = 'faye_experience_cv_portrait';
 
@@ -159,7 +157,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     fallbackArt: 'still-life-vessel',
   },
 
-  // --- BACK GALLERY WALL — HERO CENTER PORTRAIT (Left of archway, defaults to Faye's portrait) ---
+  // --- BACK GALLERY WALL — HERO CENTER PORTRAIT (Left of archway, Faye's portrait) ---
   {
     id: 'back-center-portrait',
     slotLabel: 'Back Wall — Hero Vertical Portrait',
@@ -168,6 +166,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.3,
     height: 2.04,
     frameStyle: 'walnut-gold',
+    imageUrl: PORTRAIT_IMAGE,
     fallbackArt: 'portrait-editorial',
   },
 

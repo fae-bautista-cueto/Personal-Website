@@ -72,7 +72,7 @@ export function AboutMeView({ onBackToRoom, onSwitchSection, isExiting }: AboutM
                       title="fae"
                       caption="fae · sto. tomas"
                       loading="eager"
-                      className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
                   <figcaption className="mt-3 flex items-center justify-between px-0.5 font-mono-index text-[10px] tracking-[0.08em] text-[#57534E] lowercase">
