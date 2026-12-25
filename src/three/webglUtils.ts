@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
+import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 
 let cachedSoftwareGl: boolean | null = null;
 let cachedWebGlAvailable: boolean | null = null;
@@ -46,15 +47,81 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Generates a physically balanced museum studio PMREM environment map using
- * Three.js RoomEnvironment for realistic marble, alabaster, glass, and metal reflections.
+ * Generates a realistic sunlit European apartment / museum interior PMREM
+ * environment map with directional tall side windows, warm plaster walls,
+ * honey oak floor bounce, and architectural shadow bays so brass, glass,
+ * glazed porcelain, and oiled walnut reflect believable room contrast.
  */
 export function createGalleryEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   pmremGenerator.compileEquirectangularShader();
-  const roomEnv = new RoomEnvironment();
-  const target = pmremGenerator.fromScene(roomEnv, 0.04);
-  roomEnv.dispose();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x2a241e);
+
+  // Architectural room shell (matte plaster + oak floor + soft dark shadow walls for crisp metal contrast)
+  const shellGeo = new THREE.BoxGeometry(24, 14, 24);
+  const shellMats = [
+    new THREE.MeshBasicMaterial({ color: 0x3b342c, side: THREE.BackSide }), // +X right shadow wall
+    new THREE.MeshBasicMaterial({ color: 0x564c40, side: THREE.BackSide }), // -X left window wall
+    new THREE.MeshBasicMaterial({ color: 0x8e8373, side: THREE.BackSide }), // +Y ceiling
+    new THREE.MeshBasicMaterial({ color: 0x4b3b2c, side: THREE.BackSide }), // -Y warm oak floor bounce
+    new THREE.MeshBasicMaterial({ color: 0x453d34, side: THREE.BackSide }), // +Z front wall
+    new THREE.MeshBasicMaterial({ color: 0x595045, side: THREE.BackSide }), // -Z gallery back wall
+  ];
+  const shell = new THREE.Mesh(shellGeo, shellMats);
+  envScene.add(shell);
+
+  // Tall sunlit European apartment windows on left side (-X) casting bright warm specular highlights
+  const winMatMain = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 3.8, 3.15) });
+  const winMatSoft = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.38, 2.0) });
+
+  const leftWin1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 7.6), winMatMain);
+  leftWin1.position.set(-11.6, 1.4, 2.4);
+  leftWin1.rotation.y = Math.PI / 2;
+  envScene.add(leftWin1);
+
+  const leftWin2 = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 7.2), winMatSoft);
+  leftWin2.position.set(-11.6, 1.2, -3.6);
+  leftWin2.rotation.y = Math.PI / 2;
+  envScene.add(leftWin2);
+
+  // Soft overhead skylight diffuser strip + warm track-light specular accents
+  const skylightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.9, 1.72) });
+  const skylight = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 6.2), skylightMat);
+  skylight.position.set(0, 6.85, -1.0);
+  skylight.rotation.x = Math.PI / 2;
+  envScene.add(skylight);
+
+  const trackBulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.8, 4.05, 3.1) });
+  [
+    [-2.8, 6.6, 2.0],
+    [0.0, 6.6, -1.6],
+    [2.6, 6.6, 2.0],
+  ].forEach(([tx, ty, tz]) => {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), trackBulbMat);
+    bulb.position.set(tx, ty, tz);
+    envScene.add(bulb);
+  });
+
+  // Subtle cool architectural window bounce panel on the opposite side for realistic metal color variation
+  const coolBouncePanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.0, 5.0),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 1.05, 1.18) }),
+  );
+  coolBouncePanel.position.set(11.6, 1.2, 2.2);
+  coolBouncePanel.rotation.y = -Math.PI / 2;
+  envScene.add(coolBouncePanel);
+
+  // Dark walnut architectural mullions/bands so polished metal & glass get crisp dark-light edge definition
+  const darkBandMat = new THREE.MeshBasicMaterial({ color: 0x16120e });
+  const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.35, 8.2, 0.35), darkBandMat);
+  mullion.position.set(-11.4, 1.4, 2.4);
+  envScene.add(mullion);
+
+  const target = pmremGenerator.fromScene(envScene, 0.035);
+
+  disposeObject3D(envScene);
   pmremGenerator.dispose();
   return target;
 }
@@ -485,7 +552,7 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
   ctx.fillStyle = '#C7A984';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#707070'; // Warm hand-waxed satin oak finish
+  rCtx.fillStyle = '#B8B8B8'; // Satin-waxed oak roughness baseline (multiplied with material roughness 0.65 -> ~0.47-0.64)
   rCtx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#8C8C8C';
@@ -556,25 +623,68 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
       ctx.fill();
       ctx.clip();
 
-      // Rich directional oak grain fibers + cathedral growth rings
+      // Pronounced plank-to-plank satin vs oiled-matte roughness base (0.70..0.95 -> 0.45..0.62 when scaled by 0.65)
+      const rv = Math.round(180 + (paletteIdx % 5) * 11 + rand() * 14);
+      rCtx.save();
+      drawPlankPath(rCtx);
+      rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      rCtx.fill();
+      rCtx.clip();
+
+      // Subtle plank-height variation in bump map
+      const bh = Math.round(132 + (paletteIdx % 4) * 6);
+      bCtx.save();
+      drawPlankPath(bCtx);
+      bCtx.fillStyle = `rgb(${bh},${bh},${bh})`;
+      bCtx.fill();
+      bCtx.clip();
+
+      // Rich directional oak grain fibers synchronized across albedo, roughness, and bump maps
       ctx.translate(x0, yLeft);
       ctx.rotate(angle);
+      rCtx.translate(x0, yLeft);
+      rCtx.rotate(angle);
+      bCtx.translate(x0, yLeft);
+      bCtx.rotate(angle);
+
       const grainFreq = 0.025 + rand() * 0.03;
       const grainPhase = rand() * Math.PI * 2;
-      for (let g = 0; g < 22; g++) {
-        const gy = (g / 22) * plankH;
+      for (let g = 0; g < 24; g++) {
+        const gy = (g / 24) * plankH;
         const dark = g % 2 === 0;
+        const lineW = 1.0 + rand() * 1.9;
+        const alpha = dark ? 0.09 + rand() * 0.1 : 0.06 + rand() * 0.06;
+
         ctx.strokeStyle = dark
-          ? `rgba(104, 76, 46, ${0.08 + rand() * 0.09})`
-          : `rgba(255, 244, 224, ${0.06 + rand() * 0.06})`;
-        ctx.lineWidth = 1.1 + rand() * 1.9;
+          ? `rgba(98, 70, 42, ${alpha})`
+          : `rgba(255, 244, 224, ${alpha})`;
+        ctx.lineWidth = lineW;
+
+        // Open wood grain pores are rougher (brighter in roughnessMap) & recessed (darker in bumpMap)
+        rCtx.strokeStyle = dark ? 'rgba(244, 244, 244, 0.36)' : 'rgba(150, 150, 150, 0.28)';
+        rCtx.lineWidth = lineW * 1.1;
+
+        bCtx.strokeStyle = dark ? 'rgba(92, 92, 92, 0.38)' : 'rgba(164, 164, 164, 0.24)';
+        bCtx.lineWidth = lineW;
+
         ctx.beginPath();
+        rCtx.beginPath();
+        bCtx.beginPath();
         for (let sx = -8; sx <= plankLen + 12; sx += 24) {
           const wy = gy + Math.sin(sx * grainFreq + grainPhase + g * 0.35) * 3.2;
-          if (sx === -8) ctx.moveTo(sx, wy);
-          else ctx.lineTo(sx, wy);
+          if (sx === -8) {
+            ctx.moveTo(sx, wy);
+            rCtx.moveTo(sx, wy);
+            bCtx.moveTo(sx, wy);
+          } else {
+            ctx.lineTo(sx, wy);
+            rCtx.lineTo(sx, wy);
+            bCtx.lineTo(sx, wy);
+          }
         }
         ctx.stroke();
+        rCtx.stroke();
+        bCtx.stroke();
       }
 
       // Occasional subtle oak medullary flecks / tiny pin knot
@@ -585,32 +695,30 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
         ctx.beginPath();
         ctx.ellipse(kx, ky, 5 + rand() * 5, 2.2 + rand() * 1.8, 0.06, 0, Math.PI * 2);
         ctx.fill();
+
+        bCtx.fillStyle = 'rgba(72, 72, 72, 0.45)';
+        bCtx.beginPath();
+        bCtx.ellipse(kx, ky, 5, 2.2, 0.06, 0, Math.PI * 2);
+        bCtx.fill();
       }
       ctx.restore();
-
-      // Pronounced plank-to-plank satin vs waxed-matte roughness variation
-      const rv = Math.round(76 + (paletteIdx % 5) * 16 + rand() * 20);
-      drawPlankPath(rCtx);
-      rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
-      rCtx.fill();
+      rCtx.restore();
+      bCtx.restore();
 
       // Matte dark V-groove bevel seams between chevron planks
       drawPlankPath(rCtx);
-      rCtx.strokeStyle = '#E0E0E0'; // Rough matte inside plank bevels
+      rCtx.strokeStyle = '#F5F5F5'; // Matte inside plank bevels
       rCtx.lineWidth = 3.2;
       rCtx.stroke();
 
       drawPlankPath(ctx);
-      ctx.strokeStyle = 'rgba(84, 60, 36, 0.44)';
+      ctx.strokeStyle = 'rgba(78, 56, 34, 0.46)';
       ctx.lineWidth = 2.0;
       ctx.stroke();
 
-      // Deep V-groove bump seam + subtle plank-height variation
-      const bh = Math.round(132 + (paletteIdx % 4) * 6);
+      // Deep V-groove bump seam
       drawPlankPath(bCtx);
-      bCtx.fillStyle = `rgb(${bh},${bh},${bh})`;
-      bCtx.fill();
-      bCtx.strokeStyle = '#2A2A2A';
+      bCtx.strokeStyle = '#262626';
       bCtx.lineWidth = 3.4;
       bCtx.stroke();
     }
@@ -620,8 +728,107 @@ export function createParquetFloorTextures(maxAnisotropy: number): PbrTextureSet
 }
 
 /**
- * Procedural warm cream-limestone museum wall plaster with tactile limewash clouding,
- * subtle mineral trowel marks, and matte plaster bump relief.
+ * Procedural dark oiled American walnut wood for museum pedestal tops and framed
+ * portrait moldings with organic cathedral wood grain and rich satin oil sheen.
+ */
+export function createOiledWalnutTextures(maxAnisotropy: number): PbrTextureSet {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#382416';
+  ctx.fillRect(0, 0, size, size);
+
+  rCtx.fillStyle = '#D8D8D8'; // Multiplied by roughness: 0.38 -> subtle 0.32–0.44 grain sheen
+  rCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#828282';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 4877;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Warm espresso-to-chestnut walnut heartwood tonal bands
+  for (let i = 0; i < 24; i++) {
+    const y = (i / 24) * size;
+    const h = 14 + rand() * 34;
+    ctx.fillStyle =
+      i % 2 === 0 ? 'rgba(84, 52, 31, 0.26)' : 'rgba(26, 15, 9, 0.28)';
+    ctx.fillRect(0, y, size, h);
+  }
+
+  // Flowing cathedral walnut grain lines across albedo, roughness, and fine wood-pore bump
+  for (let g = 0; g < 110; g++) {
+    const baseY = (g / 110) * size;
+    const freq = 0.012 + rand() * 0.018;
+    const amp = 4 + rand() * 14;
+    const phase = rand() * Math.PI * 2;
+    const dark = g % 3 !== 0;
+    const lw = 0.9 + rand() * 2.1;
+
+    ctx.strokeStyle = dark
+      ? `rgba(22, 12, 7, ${0.22 + rand() * 0.24})`
+      : `rgba(116, 76, 46, ${0.14 + rand() * 0.16})`;
+    ctx.lineWidth = lw;
+
+    rCtx.strokeStyle = dark ? 'rgba(250, 250, 250, 0.32)' : 'rgba(182, 182, 182, 0.26)';
+    rCtx.lineWidth = lw;
+
+    bCtx.strokeStyle = dark ? 'rgba(92, 92, 92, 0.34)' : 'rgba(154, 154, 154, 0.22)';
+    bCtx.lineWidth = lw * 0.85;
+
+    ctx.beginPath();
+    rCtx.beginPath();
+    bCtx.beginPath();
+    for (let x = 0; x <= size; x += 16) {
+      const y = baseY + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 2.1 - phase) * 2.5;
+      if (x === 0) {
+        ctx.moveTo(x, y);
+        rCtx.moveTo(x, y);
+        bCtx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+        rCtx.lineTo(x, y);
+        bCtx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+    rCtx.stroke();
+    bCtx.stroke();
+  }
+
+  // Fine open-grain walnut wood pores
+  for (let i = 0; i < 1400; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const len = 4 + rand() * 14;
+    ctx.fillStyle = 'rgba(16, 9, 5, 0.22)';
+    ctx.fillRect(px, py, len, 0.9);
+    bCtx.fillStyle = 'rgba(78, 78, 78, 0.35)';
+    bCtx.fillRect(px, py, len, 0.9);
+  }
+
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 1.4, 1.4);
+}
+
+/**
+ * Procedural warm off-white museum wall plaster (#ebe5da) with delicate limewash
+ * tonal variation, subtle trowel movement, and fine matte plaster noise bump.
  */
 export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet {
   const size = 512;
@@ -640,10 +847,10 @@ export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet 
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#E6DCCB';
+  ctx.fillStyle = '#EBE5DA';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#DCDCDC'; // ~0.86 matte museum lime plaster
+  rCtx.fillStyle = '#ECECEC'; // ~0.92 matte museum plaster when paired with material roughness 0.92
   rCtx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#808080';
@@ -655,52 +862,53 @@ export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet 
     return (seed - 1) / 2147483646;
   };
 
-  // Multi-scale Venetian limewash plaster clouding & trowel sheen variation
-  for (let i = 0; i < 64; i++) {
+  // Multi-scale subtle Venetian limewash clouding
+  for (let i = 0; i < 56; i++) {
     const cx = rand() * size;
     const cy = rand() * size;
-    const rad = 45 + rand() * 145;
+    const rad = 50 + rand() * 145;
     const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
     const warm = i % 2 === 0;
-    grad.addColorStop(0, warm ? 'rgba(252, 245, 232, 0.2)' : 'rgba(182, 165, 140, 0.16)');
-    grad.addColorStop(1, 'rgba(230, 220, 203, 0)');
+    grad.addColorStop(0, warm ? 'rgba(248, 243, 234, 0.16)' : 'rgba(202, 192, 176, 0.13)');
+    grad.addColorStop(1, 'rgba(235, 229, 218, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
     const rGrad = rCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
-    rGrad.addColorStop(0, warm ? 'rgba(195, 195, 195, 0.24)' : 'rgba(240, 240, 240, 0.24)');
-    rGrad.addColorStop(1, 'rgba(220, 220, 220, 0)');
+    rGrad.addColorStop(0, warm ? 'rgba(222, 222, 222, 0.22)' : 'rgba(250, 250, 250, 0.22)');
+    rGrad.addColorStop(1, 'rgba(236, 236, 236, 0)');
     rCtx.fillStyle = rGrad;
     rCtx.fillRect(0, 0, size, size);
   }
 
-  // Broad subtle plaster trowel sweep arcs in bump map
-  for (let i = 0; i < 36; i++) {
+  // Soft plaster trowel arcs in bump map
+  for (let i = 0; i < 32; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    bCtx.strokeStyle = i % 2 === 0 ? 'rgba(154, 154, 154, 0.22)' : 'rgba(104, 104, 104, 0.22)';
+    bCtx.strokeStyle = i % 2 === 0 ? 'rgba(146, 146, 146, 0.2)' : 'rgba(112, 112, 112, 0.2)';
     bCtx.lineWidth = 8 + rand() * 14;
     bCtx.beginPath();
     bCtx.arc(x, y, 28 + rand() * 54, rand() * Math.PI, rand() * Math.PI + 1.2);
     bCtx.stroke();
   }
 
-  // Fine mineral sand-plaster grain
-  for (let i = 0; i < 3600; i++) {
+  // Fine mineral plaster micro-noise
+  for (let i = 0; i < 4200; i++) {
     const px = rand() * size;
     const py = rand() * size;
     const bright = rand() > 0.5;
-    ctx.fillStyle = bright ? 'rgba(255, 250, 240, 0.16)' : 'rgba(146, 130, 110, 0.095)';
-    ctx.fillRect(px, py, 2, 2);
-    bCtx.fillStyle = bright ? 'rgba(152, 152, 152, 0.34)' : 'rgba(106, 106, 106, 0.34)';
-    bCtx.fillRect(px, py, 2, 2);
+    ctx.fillStyle = bright ? 'rgba(255, 252, 246, 0.14)' : 'rgba(162, 150, 134, 0.08)';
+    ctx.fillRect(px, py, 1.8, 1.8);
+    bCtx.fillStyle = bright ? 'rgba(148, 148, 148, 0.34)' : 'rgba(110, 110, 110, 0.34)';
+    bCtx.fillRect(px, py, 1.8, 1.8);
   }
 
-  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 2.2, 1.8);
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 2.4, 2.0);
 }
 
 /**
- * Procedural woven cream wool boucle rug texture with tactile yarn pile & warp-weft relief.
+ * Procedural woven cream wool boucle rug texture with tactile yarn pile,
+ * crisp warp-weft fabric bump relief, and dead-matte zero-shine roughness.
  */
 export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
   const size = 512;
@@ -722,7 +930,7 @@ export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
   ctx.fillStyle = '#E6DDD0';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#EFEFEF';
+  rCtx.fillStyle = '#FAFAFA'; // ~0.98 zero-shine woven matte wool
   rCtx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#808080';
@@ -734,31 +942,34 @@ export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
     return (seed - 1) / 2147483646;
   };
 
-  // Woven boucle wool warp & weft threads
+  // Tactile basketweave wool warp & weft threads
   const step = 4;
   for (let y = 0; y < size; y += step) {
     for (let x = 0; x < size; x += step) {
       const alt = ((x / step) + (y / step)) % 2 === 0;
       const jitter = (rand() - 0.5) * 14;
-      const v = Math.round((alt ? 232 : 220) + jitter);
+      const v = Math.round((alt ? 232 : 219) + jitter);
       ctx.fillStyle = `rgb(${v},${Math.round(v * 0.965)},${Math.round(v * 0.915)})`;
-      ctx.fillRect(x, y, step - 0.5, step - 0.5);
+      ctx.fillRect(x, y, step - 0.4, step - 0.4);
 
-      const bv = Math.round((alt ? 156 : 104) + (rand() - 0.5) * 28);
+      const bv = Math.round((alt ? 168 : 92) + (rand() - 0.5) * 26);
       bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-      bCtx.fillRect(x, y, step - 0.5, step - 0.5);
+      bCtx.fillRect(x, y, step - 0.4, step - 0.4);
     }
   }
 
-  // Subtle organic wool slub variations
-  for (let i = 0; i < 650; i++) {
+  // Subtle organic wool slub fibers
+  for (let i = 0; i < 820; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 252, 246, 0.14)' : 'rgba(154, 140, 122, 0.1)';
-    ctx.fillRect(x, y, 6 + rand() * 14, 2);
+    const len = 6 + rand() * 14;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 252, 246, 0.14)' : 'rgba(154, 140, 122, 0.11)';
+    ctx.fillRect(x, y, len, 1.8);
+    bCtx.fillStyle = i % 2 === 0 ? 'rgba(182, 182, 182, 0.35)' : 'rgba(84, 84, 84, 0.32)';
+    bCtx.fillRect(x, y, len, 1.8);
   }
 
-  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 10, 6);
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 12, 7.5);
 }
 
 /**
@@ -922,6 +1133,193 @@ export function createPlinthFloorShadowTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
+}
+
+export interface BakedContactShadowsHandle {
+  mesh: THREE.Mesh;
+  dispose: () => void;
+}
+
+/**
+ * One-shot baked orthographic soft ContactShadows pass (equivalent to drei's
+ * <ContactShadows blur={2.2} far={4} opacity={0.45} scale={12} frames={1} />).
+ * Renders pedestal and exhibit depth from directly beneath the rug plane once
+ * at mount, applies two-pass separable Gaussian blur, and yields zero per-frame cost.
+ */
+export function createBakedContactShadows(
+  renderer: THREE.WebGLRenderer,
+  subjectRoots: THREE.Object3D[],
+  options?: {
+    scale?: number;
+    far?: number;
+    blur?: number;
+    opacity?: number;
+    resolution?: number;
+    center?: [number, number, number];
+  },
+): BakedContactShadowsHandle {
+  const scale = options?.scale ?? 12;
+  const far = options?.far ?? 4;
+  const blur = options?.blur ?? 2.2;
+  const opacity = options?.opacity ?? 0.45;
+  const resolution = options?.resolution ?? 512;
+  const [cx, cy, cz] = options?.center ?? [0, 0.042, -0.45];
+
+  const renderTarget = new THREE.WebGLRenderTarget(resolution, resolution, {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  });
+  renderTarget.texture.generateMipmaps = false;
+
+  const renderTargetBlur = new THREE.WebGLRenderTarget(resolution, resolution, {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  });
+  renderTargetBlur.texture.generateMipmaps = false;
+
+  // Orthographic camera looking straight UP from the floor/rug contact plane
+  const shadowCamera = new THREE.OrthographicCamera(
+    -scale / 2,
+    scale / 2,
+    scale / 2,
+    -scale / 2,
+    0,
+    far,
+  );
+  shadowCamera.position.set(cx, cy, cz);
+  shadowCamera.rotation.x = Math.PI / 2;
+  shadowCamera.updateMatrixWorld();
+
+  // Depth-to-alpha material darkening pixels close to the floor plane (warm espresso-charcoal ink)
+  const depthMaterial = new THREE.MeshDepthMaterial();
+  depthMaterial.depthTest = true;
+  depthMaterial.depthWrite = true;
+  depthMaterial.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );',
+      'float csFalloff = pow( clamp( 1.0 - fragCoordZ, 0.0, 1.0 ), 2.0 ); gl_FragColor = vec4( vec3( 0.10, 0.075, 0.055 ), csFalloff );',
+    );
+  };
+
+  // Isolate only the pedestal & exhibit meshes into a temporary bake group via layer 2
+  const SHADOW_LAYER = 2;
+  const touchedMeshes: THREE.Object3D[] = [];
+  subjectRoots.forEach((root) => {
+    root.updateMatrixWorld(true);
+    root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.visible) {
+        const mat = obj.material as THREE.Material | undefined;
+        // Skip invisible hit-proxies and already-baked floor shadow planes
+        if (mat && !mat.transparent) {
+          obj.layers.enable(SHADOW_LAYER);
+          touchedMeshes.push(obj);
+        }
+      }
+    });
+  });
+
+  shadowCamera.layers.set(SHADOW_LAYER);
+
+  // Build temporary scene reference from root's parent scene
+  const hostScene = subjectRoots[0]?.parent as THREE.Scene | null;
+  if (hostScene) {
+    const prevOverride = hostScene.overrideMaterial;
+    const prevBg = hostScene.background;
+    const prevFog = hostScene.fog;
+    const prevClearColor = new THREE.Color();
+    renderer.getClearColor(prevClearColor);
+    const prevClearAlpha = renderer.getClearAlpha();
+    const prevRenderTarget = renderer.getRenderTarget();
+
+    hostScene.overrideMaterial = depthMaterial;
+    hostScene.background = null;
+    hostScene.fog = null;
+
+    renderer.setClearColor(0x000000, 0);
+    renderer.setRenderTarget(renderTarget);
+    renderer.clear();
+    renderer.render(hostScene, shadowCamera);
+
+    // Separable horizontal + vertical blur passes (twice for silky penumbra)
+    const blurGeo = new THREE.PlaneGeometry(scale, scale);
+    const hBlurMat = new THREE.ShaderMaterial(HorizontalBlurShader);
+    hBlurMat.depthTest = false;
+    const vBlurMat = new THREE.ShaderMaterial(VerticalBlurShader);
+    vBlurMat.depthTest = false;
+
+    const blurQuad = new THREE.Mesh(blurGeo, hBlurMat);
+    const blurScene = new THREE.Scene();
+    blurScene.add(blurQuad);
+    const blurCam = new THREE.OrthographicCamera(
+      -scale / 2,
+      scale / 2,
+      scale / 2,
+      -scale / 2,
+      0,
+      10,
+    );
+    blurCam.position.z = 5;
+
+    const runBlur = (amount: number) => {
+      blurQuad.material = hBlurMat;
+      hBlurMat.uniforms.tDiffuse.value = renderTarget.texture;
+      hBlurMat.uniforms.h.value = (amount / 256) * 0.5;
+      renderer.setRenderTarget(renderTargetBlur);
+      renderer.clear();
+      renderer.render(blurScene, blurCam);
+
+      blurQuad.material = vBlurMat;
+      vBlurMat.uniforms.tDiffuse.value = renderTargetBlur.texture;
+      vBlurMat.uniforms.v.value = (amount / 256) * 0.5;
+      renderer.setRenderTarget(renderTarget);
+      renderer.clear();
+      renderer.render(blurScene, blurCam);
+    };
+
+    runBlur(blur);
+    runBlur(blur * 0.45);
+
+    // Restore renderer & scene state cleanly
+    hostScene.overrideMaterial = prevOverride;
+    hostScene.background = prevBg;
+    hostScene.fog = prevFog;
+    renderer.setClearColor(prevClearColor, prevClearAlpha);
+    renderer.setRenderTarget(prevRenderTarget);
+
+    blurGeo.dispose();
+    hBlurMat.dispose();
+    vBlurMat.dispose();
+  }
+
+  touchedMeshes.forEach((obj) => obj.layers.disable(SHADOW_LAYER));
+  depthMaterial.dispose();
+  renderTargetBlur.dispose();
+
+  const planeGeo = new THREE.PlaneGeometry(scale, scale);
+  planeGeo.rotateX(Math.PI / 2);
+  const planeMat = new THREE.MeshBasicMaterial({
+    map: renderTarget.texture,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
+  });
+
+  const mesh = new THREE.Mesh(planeGeo, planeMat);
+  mesh.position.set(cx, cy, cz);
+  mesh.renderOrder = 2;
+
+  return {
+    mesh,
+    dispose: () => {
+      planeGeo.dispose();
+      planeMat.dispose();
+      renderTarget.dispose();
+    },
+  };
 }
 
 export function scheduleAfterDraw(

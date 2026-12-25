@@ -10,12 +10,14 @@ import {
 import {
   checkWebGlSupport,
   createAlabasterTextures,
+  createBakedContactShadows,
   createBrushedBrassTextures,
   createCarraraMarbleTextures,
   createCarvedCreamStoneTextures,
   createContactShadowTexture,
   createGalleryEnvironment,
   createLinearShadowGradientTexture,
+  createOiledWalnutTextures,
   createParquetFloorTextures,
   createPlinthFloorShadowTexture,
   createTravertineTextures,
@@ -24,6 +26,7 @@ import {
   disposeObject3D,
   prefersReducedMotion,
   scheduleAfterDraw,
+  type BakedContactShadowsHandle,
 } from '../three/webglUtils';
 import {
   createGalleryMaterials,
@@ -66,10 +69,10 @@ const _projVec = new THREE.Vector3();
 const _forwardVec = new THREE.Vector3();
 const _rightVec = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
-const _brassBaseColor = new THREE.Color(0xd0aa6e);
-const _brassHighlightColor = new THREE.Color(0xe6b47c);
+const _brassBaseColor = new THREE.Color(0xb58d46);
+const _brassHighlightColor = new THREE.Color(0xd8b16a);
 const _emissiveOff = new THREE.Color(0x000000);
-const _emissiveWarm = new THREE.Color(0x4a2614);
+const _emissiveWarm = new THREE.Color(0x3a1e0e);
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -121,7 +124,7 @@ export function MuseumRoomCanvas({
     const initW = container.clientWidth || window.innerWidth;
     const initH = container.clientHeight || window.innerHeight;
 
-    const camera = new THREE.PerspectiveCamera(38, initW / initH, 0.4, 55);
+    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.4, 55);
     camera.position.set(...ROOM_ESTABLISHING_CAMERA.position);
 
     let renderer: THREE.WebGLRenderer;
@@ -138,48 +141,66 @@ export function MuseumRoomCanvas({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
+    // Subtle apartment / gallery interior HDRI reflections (0.35 intensity so shadows stay rich)
     const envTarget = createGalleryEnvironment(renderer);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.48;
+    scene.environmentIntensity = 0.35;
 
-    // Deep 3D sculptural museum lighting rig: raking left-front key sunlight + rich shadow-side contrast
-    const hemiLight = new THREE.HemisphereLight(0xf2e6d2, 0x6b5a48, 0.46);
+    // Restrained low ambient & architectural hemisphere fill (kills the flat CGI wash)
+    const ambientLight = new THREE.AmbientLight(0xfff8ef, 0.12);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xf3ece0, 0x5c4b3c, 0.14);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffe9c8, 1.42);
-    keyLight.position.set(-6.8, 6.4, 5.2);
+    // Warm side-window directional sunlight (#fff3e0) casting soft diagonal shadows across oak & rug
+    const keyLight = new THREE.DirectionalLight(0xfff3e0, 1.8);
+    keyLight.position.set(-7.8, 5.8, 4.6);
     keyLight.castShadow = !isSoftwareGl;
     const shadowRes = isSoftwareGl ? 1024 : 2048;
     keyLight.shadow.mapSize.set(shadowRes, shadowRes);
-    keyLight.shadow.camera.left = -8.4;
-    keyLight.shadow.camera.right = 8.4;
-    keyLight.shadow.camera.top = 7.4;
-    keyLight.shadow.camera.bottom = -7.4;
+    keyLight.shadow.camera.left = -8.5;
+    keyLight.shadow.camera.right = 8.5;
+    keyLight.shadow.camera.top = 7.5;
+    keyLight.shadow.camera.bottom = -7.5;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 26;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.normalBias = 0.03;
+    keyLight.shadow.normalBias = 0.02;
+    keyLight.shadow.radius = 3;
     scene.add(keyLight);
 
-    // Subtle cool-neutral shadow-side architectural bounce so shadowed faces stay readable without flattening
-    const coolBounce = new THREE.DirectionalLight(0xd9e1e8, 0.24);
-    coolBounce.position.set(7.4, 3.8, 4.2);
+    // Whisper-soft cool shadow-side room bounce so deep shadows stay readable with photographic contrast
+    const coolBounce = new THREE.DirectionalLight(0xd9e3ec, 0.14);
+    coolBounce.position.set(7.6, 3.6, 4.0);
     scene.add(coolBounce);
 
-    // Warm gallery ceiling spotlight grazing the salon center & back portrait wall
-    const gallerySpot = new THREE.SpotLight(0xffe6c0, 3.0, 15, Math.PI / 3.1, 0.85, 1.35);
-    gallerySpot.position.set(-1.6, 4.95, 1.6);
-    gallerySpot.target.position.set(0.2, 1.4, -3.8);
-    scene.add(gallerySpot);
-    scene.add(gallerySpot.target);
+    // Warm museum ceiling track spotlights (#ffecd2) angled gently down toward portrait & pedestals
+    const portraitSpot = new THREE.SpotLight(0xffecd2, 4.2, 13, Math.PI / 5.2, 0.72, 1.5);
+    portraitSpot.position.set(-0.9, 4.95, -1.6);
+    portraitSpot.target.position.set(-0.8, 2.48, -5.2);
+    scene.add(portraitSpot);
+    scene.add(portraitSpot.target);
+
+    const leftTrackSpot = new THREE.SpotLight(0xffecd2, 3.6, 13, Math.PI / 4.2, 0.78, 1.4);
+    leftTrackSpot.position.set(-2.8, 4.95, 2.2);
+    leftTrackSpot.target.position.set(-2.4, 1.25, -0.3);
+    scene.add(leftTrackSpot);
+    scene.add(leftTrackSpot.target);
+
+    const rightTrackSpot = new THREE.SpotLight(0xffecd2, 3.6, 13, Math.PI / 4.2, 0.78, 1.4);
+    rightTrackSpot.position.set(2.4, 4.95, 2.2);
+    rightTrackSpot.target.position.set(2.2, 1.25, -0.2);
+    scene.add(rightTrackSpot);
+    scene.add(rightTrackSpot.target);
 
     // Soft warm skylight glow inside the rear gallery chamber for deep multi-room contrast
-    const rearAlcoveGlow = new THREE.PointLight(0xffddb0, 0.95, 9.0, 1.6);
+    const rearAlcoveGlow = new THREE.PointLight(0xffe4bc, 0.85, 9.0, 1.6);
     rearAlcoveGlow.position.set(1.75, 3.9, -7.2);
     scene.add(rearAlcoveGlow);
 
@@ -190,6 +211,7 @@ export function MuseumRoomCanvas({
     const alabaster = createAlabasterTextures(maxAniso);
     const brushedBrassTex = createBrushedBrassTextures(maxAniso);
     const parquetFloor = createParquetFloorTextures(maxAniso);
+    const oiledWalnut = createOiledWalnutTextures(maxAniso);
     const warmPlaster = createWarmPlasterTextures(maxAniso);
     const wovenRug = createWovenRugTextures(maxAniso);
     const archAoTex = createLinearShadowGradientTexture();
@@ -204,6 +226,7 @@ export function MuseumRoomCanvas({
         alabaster,
         brushedBrass: brushedBrassTex,
         parquetFloor,
+        oiledWalnut,
         warmPlaster,
         wovenRug,
         archAoMap: archAoTex,
@@ -218,15 +241,31 @@ export function MuseumRoomCanvas({
 
     const exhibits: RoomExhibitObject[] = createRoomExhibits(mats);
     const hitProxies: THREE.Object3D[] = [];
+    const exhibitRoots: THREE.Object3D[] = [];
     exhibits.forEach((ex) => {
       scene.add(ex.root);
       hitProxies.push(ex.hitProxy);
+      exhibitRoots.push(ex.root);
     });
+
+    // Soft one-shot baked floor ContactShadows (blur: 2.2, far: 4, opacity: 0.45, scale: 12)
+    let contactShadowsHandle: BakedContactShadowsHandle | null = null;
+    if (!isSoftwareGl) {
+      contactShadowsHandle = createBakedContactShadows(renderer, exhibitRoots, {
+        scale: 12,
+        far: 4,
+        blur: 2.2,
+        opacity: 0.45,
+        resolution: 512,
+        center: [0, 0.042, -0.45],
+      });
+      scene.add(contactShadowsHandle.mesh);
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(...ROOM_ESTABLISHING_CAMERA.target);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.065;
+    controls.dampingFactor = 0.055;
     controls.enablePan = false;
     controls.rotateSpeed = 0.72;
     controls.zoomSpeed = 0.85;
@@ -541,6 +580,7 @@ export function MuseumRoomCanvas({
       canvasEl.removeEventListener('webglcontextlost', onContextLost);
       canvasEl.removeEventListener('webglcontextrestored', onContextRestored);
       controls.dispose();
+      contactShadowsHandle?.dispose();
       disposeObject3D(scene);
       Object.values(mats).forEach((m) => m.dispose());
       [
@@ -561,6 +601,9 @@ export function MuseumRoomCanvas({
         parquetFloor.map,
         parquetFloor.roughnessMap,
         parquetFloor.bumpMap,
+        oiledWalnut.map,
+        oiledWalnut.roughnessMap,
+        oiledWalnut.bumpMap,
         warmPlaster.map,
         warmPlaster.roughnessMap,
         warmPlaster.bumpMap,

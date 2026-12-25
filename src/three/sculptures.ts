@@ -25,6 +25,7 @@ export interface SculptureTextureSuite {
   alabaster: PbrTextureSet;
   brushedBrass: PbrTextureSet;
   parquetFloor: PbrTextureSet;
+  oiledWalnut: PbrTextureSet;
   warmPlaster: PbrTextureSet;
   wovenRug: PbrTextureSet;
   archAoMap: THREE.CanvasTexture;
@@ -43,6 +44,7 @@ export interface GalleryMaterials {
   archAo: THREE.MeshBasicMaterial;
   gildedFrame: THREE.MeshPhysicalMaterial;
   walnutFrame: THREE.MeshPhysicalMaterial;
+  oiledWalnut: THREE.MeshPhysicalMaterial;
   floorStone: THREE.MeshStandardMaterial;
   terracotta: THREE.MeshStandardMaterial;
   oliveStone: THREE.MeshStandardMaterial;
@@ -54,6 +56,7 @@ export interface GalleryMaterials {
   carraraMarble: THREE.MeshPhysicalMaterial;
   carvedCreamStone: THREE.MeshPhysicalMaterial;
   sculptedAlabaster: THREE.MeshPhysicalMaterial;
+  glazedPorcelain: THREE.MeshPhysicalMaterial;
   museumGlass: THREE.MeshPhysicalMaterial;
   frostedGlass: THREE.MeshPhysicalMaterial;
   contactShadow: THREE.MeshBasicMaterial;
@@ -65,6 +68,19 @@ export function createGalleryMaterials(
   textures: SculptureTextureSuite,
   isSoftwareGl: boolean,
 ): GalleryMaterials {
+  const oiledWalnutMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: textures.oiledWalnut.map,
+    roughnessMap: textures.oiledWalnut.roughnessMap,
+    bumpMap: textures.oiledWalnut.bumpMap,
+    bumpScale: 0.009,
+    roughness: 0.38,
+    metalness: 0.05,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.34,
+    envMapIntensity: 0.9,
+  });
+
   return {
     travertine: new THREE.MeshStandardMaterial({
       color: 0xf7f2eb,
@@ -72,220 +88,225 @@ export function createGalleryMaterials(
       roughnessMap: textures.travertineRoughnessMap,
       roughness: 0.84,
       metalness: 0.02,
-      envMapIntensity: 0.65,
+      envMapIntensity: 0.55,
     }),
     parchmentWall: new THREE.MeshStandardMaterial({
-      color: 0xe6dccb,
-      roughness: 0.9,
+      color: 0xebe5da,
+      roughness: 0.92,
       metalness: 0.0,
-      envMapIntensity: 0.3,
+      envMapIntensity: 0.2,
     }),
     warmPlaster: new THREE.MeshStandardMaterial({
-      color: 0xe4d9c7,
+      color: 0xebe5da,
       map: textures.warmPlaster.map,
       roughnessMap: textures.warmPlaster.roughnessMap,
       bumpMap: textures.warmPlaster.bumpMap,
-      bumpScale: 0.018,
-      roughness: 0.9,
+      bumpScale: 0.012,
+      roughness: 0.92,
       metalness: 0.0,
-      envMapIntensity: 0.24,
+      envMapIntensity: 0.18,
     }),
     moldingTrim: new THREE.MeshStandardMaterial({
-      color: 0xd8cab4,
+      color: 0xf0ece4,
+      bumpMap: textures.warmPlaster.bumpMap,
+      bumpScale: 0.004,
+      roughness: 0.6,
+      metalness: 0.0,
+      envMapIntensity: 0.42,
+    }),
+    wainscotRecess: new THREE.MeshStandardMaterial({
+      color: 0xe2dcd0,
       map: textures.warmPlaster.map,
       bumpMap: textures.warmPlaster.bumpMap,
       bumpScale: 0.008,
-      roughness: 0.76,
+      roughness: 0.78,
       metalness: 0.0,
-      envMapIntensity: 0.32,
-    }),
-    wainscotRecess: new THREE.MeshStandardMaterial({
-      color: 0xc9bba4,
-      map: textures.warmPlaster.map,
-      bumpMap: textures.warmPlaster.bumpMap,
-      bumpScale: 0.01,
-      roughness: 0.88,
-      metalness: 0.0,
-      envMapIntensity: 0.22,
+      envMapIntensity: 0.24,
     }),
     parquetFloor: new THREE.MeshPhysicalMaterial({
-      color: 0xebdcca,
+      color: 0xeadac7,
       map: textures.parquetFloor.map,
       roughnessMap: textures.parquetFloor.roughnessMap,
       bumpMap: textures.parquetFloor.bumpMap,
-      bumpScale: 0.024,
-      roughness: 0.44,
+      bumpScale: 0.026,
+      roughness: 0.65, // Roughness map ranges 0.70..1.0 -> effective oak sheen 0.45..0.65
       metalness: 0.02,
-      clearcoat: 0.26,
-      clearcoatRoughness: 0.34,
-      envMapIntensity: 0.56,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.85,
     }),
     wovenRug: new THREE.MeshStandardMaterial({
       color: 0xede4d7,
       map: textures.wovenRug.map,
       roughnessMap: textures.wovenRug.roughnessMap,
       bumpMap: textures.wovenRug.bumpMap,
-      bumpScale: 0.018,
-      roughness: 0.96,
+      bumpScale: 0.024,
+      roughness: 0.98,
       metalness: 0.0,
-      envMapIntensity: 0.16,
+      envMapIntensity: 0.05,
     }),
     archAo: new THREE.MeshBasicMaterial({
       map: textures.archAoMap,
       transparent: true,
       depthWrite: false,
-      opacity: 0.62,
+      opacity: 0.56,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     }),
     gildedFrame: new THREE.MeshPhysicalMaterial({
-      color: 0xb98d44,
+      color: 0xb58d46,
       map: textures.brushedBrass.map,
       roughnessMap: textures.brushedBrass.roughnessMap,
       bumpMap: textures.brushedBrass.bumpMap,
-      bumpScale: 0.014,
-      roughness: 0.28,
-      metalness: 0.88,
-      clearcoat: 0.28,
+      bumpScale: 0.012,
+      roughness: 0.26,
+      metalness: 0.92,
+      clearcoat: 0.18,
       clearcoatRoughness: 0.28,
-      envMapIntensity: 1.35,
+      envMapIntensity: 1.45,
     }),
-    walnutFrame: new THREE.MeshPhysicalMaterial({
-      color: 0x3b2719,
-      roughness: 0.42,
-      metalness: 0.04,
-      clearcoat: 0.24,
-      clearcoatRoughness: 0.36,
-      envMapIntensity: 0.72,
-    }),
+    walnutFrame: oiledWalnutMat,
+    oiledWalnut: oiledWalnutMat,
     floorStone: new THREE.MeshStandardMaterial({
       color: 0xf8f3ec,
       map: textures.travertineMap,
       roughnessMap: textures.travertineRoughnessMap,
       roughness: 0.86,
       metalness: 0.02,
-      envMapIntensity: 0.54,
+      envMapIntensity: 0.45,
     }),
     terracotta: new THREE.MeshStandardMaterial({
       color: 0xd2634e,
       roughness: 0.68,
       metalness: 0.04,
-      envMapIntensity: 0.78,
+      envMapIntensity: 0.7,
     }),
     oliveStone: new THREE.MeshStandardMaterial({
       color: 0x9ab8c8,
       roughness: 0.64,
       metalness: 0.06,
-      envMapIntensity: 0.82,
+      envMapIntensity: 0.72,
     }),
     alabaster: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.34,
       metalness: 0.02,
-      envMapIntensity: 0.9,
+      envMapIntensity: 0.8,
     }),
     charcoalBronze: new THREE.MeshStandardMaterial({
-      color: 0x2d2b26,
+      color: 0x2a2722,
       roughness: 0.34,
-      metalness: 0.72,
-      envMapIntensity: 1.1,
+      metalness: 0.76,
+      envMapIntensity: 1.15,
     }),
     warmWalnut: new THREE.MeshStandardMaterial({
-      color: 0x5c4636,
-      roughness: 0.62,
-      metalness: 0.06,
-      envMapIntensity: 0.7,
+      color: 0x3b2618,
+      map: textures.oiledWalnut.map,
+      roughnessMap: textures.oiledWalnut.roughnessMap,
+      bumpMap: textures.oiledWalnut.bumpMap,
+      bumpScale: 0.008,
+      roughness: 0.38,
+      metalness: 0.05,
+      envMapIntensity: 0.85,
     }),
     brushedBrass: new THREE.MeshPhysicalMaterial({
-      color: 0xd8b173,
-      map: textures.brushedBrass.map,
-      roughnessMap: textures.brushedBrass.roughnessMap,
+      color: 0xb58d46,
       bumpMap: textures.brushedBrass.bumpMap,
       bumpScale: 0.004,
       roughness: 0.24,
       metalness: 0.92,
-      clearcoat: 0.34,
-      clearcoatRoughness: 0.24,
-      envMapIntensity: 1.35,
+      anisotropy: 0.45,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.26,
+      envMapIntensity: 1.45,
     }),
     warmBronze: new THREE.MeshPhysicalMaterial({
-      color: 0xc99c5d,
-      map: textures.brushedBrass.map,
-      roughnessMap: textures.brushedBrass.roughnessMap,
+      color: 0xb58d46,
       bumpMap: textures.brushedBrass.bumpMap,
-      bumpScale: 0.006,
-      roughness: 0.28,
-      metalness: 0.9,
-      clearcoat: 0.26,
+      bumpScale: 0.005,
+      roughness: 0.24,
+      metalness: 0.92,
+      anisotropy: 0.4,
+      clearcoat: 0.1,
       clearcoatRoughness: 0.28,
-      envMapIntensity: 1.38,
+      envMapIntensity: 1.45,
     }),
     carraraMarble: new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
+      color: 0xf7f5f0,
       map: textures.carrara.map,
-      roughnessMap: textures.carrara.roughnessMap,
       bumpMap: textures.carrara.bumpMap,
-      bumpScale: 0.007,
-      roughness: 0.52,
+      bumpScale: 0.009,
+      roughness: 0.78, // Matte carved museum stone for bust & reliefs
       metalness: 0.0,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.48,
-      sheen: 0.18,
-      sheenRoughness: 0.65,
+      clearcoat: 0.0,
+      sheen: 0.08,
+      sheenRoughness: 0.82,
       sheenColor: new THREE.Color(0xfffaf6),
-      envMapIntensity: 0.86,
+      envMapIntensity: 0.5,
     }),
     carvedCreamStone: new THREE.MeshPhysicalMaterial({
-      color: 0xfbf7f0,
+      color: 0xf8f3eb,
       map: textures.creamStone.map,
       roughnessMap: textures.creamStone.roughnessMap,
       bumpMap: textures.creamStone.bumpMap,
       bumpScale: 0.012,
-      roughness: 0.8,
+      roughness: 0.82,
       metalness: 0.0,
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.78,
-      envMapIntensity: 0.64,
+      clearcoat: 0.0,
+      envMapIntensity: 0.46,
     }),
     sculptedAlabaster: new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
+      color: 0xfdf9f4,
       map: textures.alabaster.map,
       roughnessMap: textures.alabaster.roughnessMap,
       bumpMap: textures.alabaster.bumpMap,
       bumpScale: 0.005,
-      roughness: 0.28,
+      roughness: 0.32,
       metalness: 0.0,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.32,
-      sheen: 0.34,
-      sheenRoughness: 0.44,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.3,
+      sheen: 0.24,
+      sheenRoughness: 0.5,
       sheenColor: new THREE.Color(0xfff1e8),
-      envMapIntensity: 0.96,
+      envMapIntensity: 0.82,
+    }),
+    glazedPorcelain: new THREE.MeshPhysicalMaterial({
+      color: 0xfbf7f1,
+      map: textures.alabaster.map,
+      bumpMap: textures.alabaster.bumpMap,
+      bumpScale: 0.002,
+      roughness: 0.15,
+      metalness: 0.0,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.12,
+      reflectivity: 0.85,
+      envMapIntensity: 1.2,
     }),
     museumGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xf6fbff,
+      color: 0xffffff,
       roughness: 0.06,
       metalness: 0.0,
-      transmission: isSoftwareGl ? 0 : 0.9,
-      transparent: true,
-      opacity: isSoftwareGl ? 0.24 : 0.98,
-      ior: 1.49,
-      thickness: 0.12,
+      transmission: isSoftwareGl ? 0 : 0.92,
+      thickness: 0.05,
+      ior: 1.5,
+      transparent: isSoftwareGl,
+      opacity: isSoftwareGl ? 0.22 : 1.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.04,
+      reflectivity: 0.92,
       depthWrite: false,
-      envMapIntensity: 1.32,
+      envMapIntensity: 1.45,
     }),
     frostedGlass: new THREE.MeshPhysicalMaterial({
       color: 0xfffcf6,
       roughness: 0.14,
       metalness: 0.0,
       transmission: isSoftwareGl ? 0 : 0.84,
-      transparent: true,
-      opacity: isSoftwareGl ? 0.36 : 0.96,
-      ior: 1.48,
-      thickness: 0.26,
+      transparent: isSoftwareGl,
+      opacity: isSoftwareGl ? 0.34 : 1.0,
+      ior: 1.5,
+      thickness: 0.08,
       clearcoat: 0.65,
       depthWrite: false,
       envMapIntensity: 1.15,
@@ -294,7 +315,7 @@ export function createGalleryMaterials(
       map: textures.contactShadowMap,
       transparent: true,
       depthWrite: false,
-      opacity: 0.44,
+      opacity: 0.48,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
@@ -303,13 +324,13 @@ export function createGalleryMaterials(
       map: textures.floorShadowMap,
       transparent: true,
       depthWrite: false,
-      opacity: 0.7,
+      opacity: 0.48,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     }),
     realShadowFloor: new THREE.ShadowMaterial({
-      opacity: 0.28,
+      opacity: 0.32,
       color: 0x241d16,
       depthWrite: false,
     }),
@@ -1264,8 +1285,9 @@ export function createGalleryRoom(
     rugBorderGeo,
     new THREE.MeshStandardMaterial({
       color: 0xd8ccb9,
-      roughness: 0.92,
+      roughness: 0.98,
       metalness: 0.0,
+      envMapIntensity: 0.05,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
@@ -1284,9 +1306,9 @@ export function createGalleryRoom(
       inlayGeo,
       new THREE.MeshStandardMaterial({
         color: star.color,
-        roughness: 0.78,
+        roughness: 0.98,
         metalness: 0.0,
-        envMapIntensity: 0.35,
+        envMapIntensity: 0.05,
         polygonOffset: true,
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
@@ -1435,15 +1457,16 @@ export function createGalleryRoom(
   const alcoveW = 4.6;
   const alcoveD = 4.2;
   const alcoveWallMat = new THREE.MeshStandardMaterial({
-    color: 0xe6dac5,
+    color: 0xebe5da,
     map: mats.warmPlaster.map,
+    roughnessMap: mats.warmPlaster.roughnessMap,
     bumpMap: mats.warmPlaster.bumpMap,
-    bumpScale: 0.014,
-    roughness: 0.9,
+    bumpScale: 0.012,
+    roughness: 0.92,
     metalness: 0.0,
-    envMapIntensity: 0.24,
+    envMapIntensity: 0.18,
     emissive: new THREE.Color(0xf0d8b2),
-    emissiveIntensity: 0.04,
+    emissiveIntensity: 0.02,
   });
 
   const alcoveBack = new THREE.Mesh(new THREE.BoxGeometry(alcoveW, wallH, 0.24), alcoveWallMat);
@@ -1633,14 +1656,14 @@ function buildPlinthBase(
   reveal.castShadow = true;
   baseGroup.add(reveal);
 
-  // Main satin-pastel architectural lacquer pedestal block with soft clearcoat bevel roll-off
+  // Main satin-pastel architectural lacquer pedestal block with subtle clearcoat bevel roll-off
   const pastelLacquerMat = new THREE.MeshPhysicalMaterial({
     color: plinthColorHex,
-    roughness: 0.44,
-    metalness: 0.02,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.32,
-    envMapIntensity: 0.62,
+    roughness: 0.54,
+    metalness: 0.01,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.38,
+    envMapIntensity: 0.5,
   });
 
   const bodyHeight = Math.max(0.2, height - 0.05);
@@ -1653,24 +1676,16 @@ function buildPlinthBase(
   column.receiveShadow = true;
   baseGroup.add(column);
 
-  // Crisp satin ivory (#FFFCF8) lacquer top cap slab with subtle bevel overhang
-  const ivoryCapMat = new THREE.MeshPhysicalMaterial({
-    color: 0xfcf7ef,
-    roughness: 0.32,
-    metalness: 0.01,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.28,
-    envMapIntensity: 0.68,
-  });
+  // Dark oiled walnut wood pedestal top cap (roughness: 0.38, metalness: 0.05) with subtle overhang
   const capHeight = 0.052;
-  const ivoryCap = new THREE.Mesh(
+  const walnutCap = new THREE.Mesh(
     createRoundedPlinthGeometry(width * 1.025, capHeight, depth * 1.025, 0.125, 0.014),
-    ivoryCapMat,
+    mats.oiledWalnut,
   );
-  ivoryCap.position.y = 0.085 + bodyHeight + capHeight / 2 - 0.004;
-  ivoryCap.castShadow = true;
-  ivoryCap.receiveShadow = true;
-  baseGroup.add(ivoryCap);
+  walnutCap.position.y = 0.085 + bodyHeight + capHeight / 2 - 0.004;
+  walnutCap.castShadow = true;
+  walnutCap.receiveShadow = true;
+  baseGroup.add(walnutCap);
 
   // Brushed brass perimeter highlight collar (brightens & scales gently on hover/active)
   const collarMat = mats.brushedBrass.clone();
@@ -2440,13 +2455,13 @@ export function createRoomExhibits(mats: GalleryMaterials): RoomExhibitObject[] 
       ];
       const vesselMesh = new THREE.Mesh(
         new THREE.LatheGeometry(vesselPts, 64),
-        mats.sculptedAlabaster,
+        mats.glazedPorcelain,
       );
       vesselMesh.castShadow = true;
       vesselMesh.receiveShadow = true;
       vesselGroup.add(vesselMesh);
 
-      // Twin sculpted curved alabaster ribbon handles
+      // Twin sculpted curved glazed-porcelain ribbon handles
       [-1, 1].forEach((side) => {
         const handleCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(side * 0.185, 0.51, 0),
@@ -2456,7 +2471,7 @@ export function createRoomExhibits(mats: GalleryMaterials): RoomExhibitObject[] 
         ]);
         const handle = new THREE.Mesh(
           new THREE.TubeGeometry(handleCurve, 28, 0.019, 14, false),
-          mats.sculptedAlabaster,
+          mats.glazedPorcelain,
         );
         handle.castShadow = true;
         handle.receiveShadow = true;
