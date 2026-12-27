@@ -38,6 +38,12 @@ export const ROOM_ESTABLISHING_CAMERA: CameraPreset = {
   target: [0, 1.05, -0.35],
 };
 
+/** Camera preset standing inside the inner Salon Gallery chamber facing the floor-to-ceiling Salon Wall */
+export const SALON_WALL_CAMERA: CameraPreset = {
+  position: [1.65, 2.58, -5.85],
+  target: [1.65, 2.58, -10.85],
+};
+
 export type GalleryWallId = 'left' | 'back' | 'right' | 'rear-alcove';
 export type GalleryFrameStyle =
   | 'gilded-ornate'
@@ -75,8 +81,7 @@ export interface GalleryWallFrame {
 }
 
 /**
- * Curated museum salon wall frames across the Left, Back, Right, and Rear Alcove walls.
- * To swap any photo inside a frame, simply set its `imageUrl` (or ask to update a frame by ID).
+ * Curated museum salon wall frames across the Left, Back, and Right walls of the main room.
  */
 export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
   // --- LEFT SALON WALL (3 framed works receding toward corner) ---
@@ -89,6 +94,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 1.28,
     frameStyle: 'champagne-mat',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0908_26dcaa02.jpg',
     fallbackArt: 'botanical-sketch',
   },
   {
@@ -99,6 +105,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.38,
     height: 1.06,
     frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_0612_f5b87f74.JPG',
     fallbackArt: 'pastoral-figures',
   },
   {
@@ -110,6 +117,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 1.26,
     frameStyle: 'walnut-gold',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_2621_8c2b69dc.jpg',
     fallbackArt: 'architectural-study',
   },
 
@@ -122,6 +130,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.48,
     height: 0.96,
     frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_3425_b5315d55.jpg',
     fallbackArt: 'pastoral-figures',
   },
   {
@@ -132,6 +141,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.44,
     height: 0.9,
     frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_0260_59a3dd6b.JPG',
     fallbackArt: 'countryside-landscape',
   },
   {
@@ -143,6 +153,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 0.98,
     frameStyle: 'champagne-mat',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_2481_069885db.jpg',
     fallbackArt: 'monochrome-etching',
   },
   {
@@ -154,54 +165,45 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 0.82,
     frameStyle: 'champagne-mat',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_2322_e31b798f.jpg',
     fallbackArt: 'still-life-vessel',
   },
 
-  // --- BACK GALLERY WALL — HERO CENTER PORTRAIT (Left of archway, Faye's portrait) ---
+  // --- BACK GALLERY WALL — HERO CENTER PORTRAIT (Left of grand salon archway) ---
   {
     id: 'back-center-portrait',
     slotLabel: 'Back Wall — Hero Vertical Portrait',
     wall: 'back',
-    wallPos: [-0.8, 2.52],
-    width: 1.3,
-    height: 2.04,
+    wallPos: [-0.96, 2.52],
+    width: 1.28,
+    height: 2.02,
     frameStyle: 'walnut-gold',
     imageUrl: PORTRAIT_IMAGE,
     fallbackArt: 'portrait-editorial',
   },
 
-  // --- REAR SUNLIT ALCOVE CHAMBER (Visible through the open gallery archway) ---
-  {
-    id: 'rear-alcove-center',
-    slotLabel: 'Rear Gallery Room — Alcove Frame',
-    wall: 'rear-alcove',
-    wallPos: [0, 2.45],
-    width: 1.32,
-    height: 1.62,
-    frameStyle: 'gilded-ornate',
-    fallbackArt: 'coastal-horizon',
-  },
-
-  // --- BACK GALLERY WALL — RIGHT BAY (Right of archway) ---
+  // --- BACK GALLERY WALL — RIGHT BAY (Right of grand salon archway) ---
   {
     id: 'back-right-main',
     slotLabel: 'Back Wall Right — Main Gilded Frame',
     wall: 'back',
-    wallPos: [4.42, 2.86],
-    width: 1.56,
-    height: 1.08,
+    wallPos: [4.54, 2.86],
+    width: 1.5,
+    height: 1.06,
     frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_2977_77dce795.jpg',
     fallbackArt: 'countryside-landscape',
   },
   {
     id: 'back-right-lower',
     slotLabel: 'Back Wall Right — Lower Matted Frame',
     wall: 'back',
-    wallPos: [4.42, 1.72],
-    width: 0.96,
-    height: 0.84,
+    wallPos: [4.54, 1.72],
+    width: 0.94,
+    height: 0.82,
     frameStyle: 'champagne-mat',
     hasMat: true,
+    imageUrl: '/assets/aistudio/att.PmVjW375_PnoX5xCszEqttDkCVSNhmyRi__pDlOD-ww_3e65635b.jpg',
     fallbackArt: 'botanical-sketch',
   },
 
@@ -215,6 +217,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 1.32,
     frameStyle: 'antique-bronze',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0729_bec88a6f.jpg',
     fallbackArt: 'still-life-vessel',
   },
   {
@@ -225,6 +228,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.46,
     height: 1.12,
     frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_0864_0b3e8bf4.JPG',
     fallbackArt: 'coastal-horizon',
   },
   {
@@ -236,8 +240,269 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
     height: 1.28,
     frameStyle: 'walnut-gold',
     hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0681__1__bb1fb1d4.jpg',
     fallbackArt: 'architectural-study',
   },
+];
+
+/**
+ * Dramatic Floor-to-Ceiling Inner "Salon Wall" — 21 curated personal photo frames
+ * arranged in a dense European salon hang filling the inner rear gallery chamber (9.4m × 5.35m).
+ * Zero redundancy with the 13 outer-room frames (`GALLERY_WALL_FRAMES`).
+ * Currently 16 of 21 slots hold unique personal photos; 5 corner/edge slots await additional photos.
+ */
+export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
+  // --- TOP TIER (Upper frieze hang, y ~ 4.18) ---
+  {
+    id: 'salon-top-1',
+    slotLabel: 'Salon Wall — Top Far Left',
+    wall: 'rear-alcove',
+    wallPos: [-3.58, 4.18],
+    width: 1.18,
+    height: 0.78,
+    frameStyle: 'walnut-gold',
+    // Awaiting photo (1 of 5)
+    fallbackArt: 'architectural-study',
+  },
+  {
+    id: 'salon-top-2',
+    slotLabel: 'Salon Wall — Top Mid Left',
+    wall: 'rear-alcove',
+    wallPos: [-2.12, 4.22],
+    width: 1.22,
+    height: 0.84,
+    frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/92E628DB-8081-4AE0-A4B0-0B52E8FFBB30_18e8e26b.jpg',
+    fallbackArt: 'pastoral-figures',
+  },
+  {
+    id: 'salon-top-3',
+    slotLabel: 'Salon Wall — Top Center Left',
+    wall: 'rear-alcove',
+    wallPos: [-0.64, 4.22],
+    width: 1.16,
+    height: 0.82,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0917_715d9ced.jpg',
+    fallbackArt: 'botanical-sketch',
+  },
+  {
+    id: 'salon-top-4',
+    slotLabel: 'Salon Wall — Top Center Right',
+    wall: 'rear-alcove',
+    wallPos: [0.76, 4.22],
+    width: 1.16,
+    height: 0.82,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0052_a62c8207.jpg',
+    fallbackArt: 'coastal-horizon',
+  },
+  {
+    id: 'salon-top-5',
+    slotLabel: 'Salon Wall — Top Mid Right',
+    wall: 'rear-alcove',
+    wallPos: [2.04, 4.22],
+    width: 1.28,
+    height: 0.84,
+    frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_4839_7db81659.JPG',
+    fallbackArt: 'countryside-landscape',
+  },
+  {
+    id: 'salon-top-6',
+    slotLabel: 'Salon Wall — Top Far Right',
+    wall: 'rear-alcove',
+    wallPos: [3.62, 4.18],
+    width: 1.16,
+    height: 0.78,
+    frameStyle: 'antique-bronze',
+    // Awaiting photo (2 of 5)
+    fallbackArt: 'coastal-horizon',
+  },
+
+  // --- HERO UPPER-MIDDLE TIER (Eye-level focal anchors, y ~ 2.95–3.1) ---
+  {
+    id: 'salon-mid-1',
+    slotLabel: 'Salon Wall — Upper Mid Far Left',
+    wall: 'rear-alcove',
+    wallPos: [-3.58, 3.06],
+    width: 1.2,
+    height: 0.96,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_2137_5a9374a4.jpg',
+    fallbackArt: 'still-life-vessel',
+  },
+  {
+    id: 'salon-mid-2',
+    slotLabel: 'Salon Wall — Upper Mid Left',
+    wall: 'rear-alcove',
+    wallPos: [-2.12, 3.04],
+    width: 1.24,
+    height: 1.0,
+    frameStyle: 'walnut-gold',
+    imageUrl: '/assets/aistudio/IMG_5260_0601d07b.jpg',
+    fallbackArt: 'pastoral-figures',
+  },
+  {
+    id: 'salon-hero-center',
+    slotLabel: 'Salon Wall — Grand Centerpiece',
+    wall: 'rear-alcove',
+    wallPos: [0.06, 2.74],
+    width: 1.72,
+    height: 1.56,
+    frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_1245_e70ad849.JPG',
+    fallbackArt: 'portrait-editorial',
+  },
+  {
+    id: 'salon-mid-5',
+    slotLabel: 'Salon Wall — Upper Mid Right',
+    wall: 'rear-alcove',
+    wallPos: [2.04, 3.04],
+    width: 1.38,
+    height: 0.98,
+    frameStyle: 'walnut-gold',
+    imageUrl: '/assets/aistudio/IMG_3123_80e8a087.JPG',
+    fallbackArt: 'countryside-landscape',
+  },
+  {
+    id: 'salon-mid-6',
+    slotLabel: 'Salon Wall — Upper Mid Far Right',
+    wall: 'rear-alcove',
+    wallPos: [3.62, 3.06],
+    width: 1.18,
+    height: 0.96,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_9563_ca08d8a1.JPG',
+    fallbackArt: 'monochrome-etching',
+  },
+
+  // --- LOWER-MIDDLE TIER (Flanking centerpiece + dense salon cluster, y ~ 1.84) ---
+  {
+    id: 'salon-lowmid-1',
+    slotLabel: 'Salon Wall — Lower Mid Far Left',
+    wall: 'rear-alcove',
+    wallPos: [-3.58, 1.92],
+    width: 1.18,
+    height: 0.88,
+    frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/dfuns_2024-05-25_062817.101_b831be30.jpg',
+    fallbackArt: 'still-life-vessel',
+  },
+  {
+    id: 'salon-lowmid-2',
+    slotLabel: 'Salon Wall — Lower Mid Left',
+    wall: 'rear-alcove',
+    wallPos: [-2.12, 1.88],
+    width: 1.24,
+    height: 0.88,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_0670_6858af32.jpg',
+    fallbackArt: 'architectural-study',
+  },
+  {
+    id: 'salon-lowmid-5',
+    slotLabel: 'Salon Wall — Lower Mid Right',
+    wall: 'rear-alcove',
+    wallPos: [2.04, 1.88],
+    width: 1.38,
+    height: 0.88,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_3061_7b07db1b.JPG',
+    fallbackArt: 'pastoral-figures',
+  },
+  {
+    id: 'salon-lowmid-6',
+    slotLabel: 'Salon Wall — Lower Mid Far Right',
+    wall: 'rear-alcove',
+    wallPos: [3.62, 1.92],
+    width: 1.18,
+    height: 0.88,
+    frameStyle: 'gilded-ornate',
+    imageUrl: '/assets/aistudio/IMG_5261_405c41ab.jpg',
+    fallbackArt: 'botanical-sketch',
+  },
+
+  // --- BASE / FLOOR-LEVEL SALON TIER (Close to baseboard, y ~ 0.92–1.08) ---
+  {
+    id: 'salon-bot-1',
+    slotLabel: 'Salon Wall — Bottom Far Left',
+    wall: 'rear-alcove',
+    wallPos: [-3.58, 0.92],
+    width: 1.16,
+    height: 0.72,
+    frameStyle: 'antique-bronze',
+    // Awaiting photo (3 of 5)
+    fallbackArt: 'countryside-landscape',
+  },
+  {
+    id: 'salon-bot-2',
+    slotLabel: 'Salon Wall — Bottom Mid Left',
+    wall: 'rear-alcove',
+    wallPos: [-2.12, 0.88],
+    width: 1.2,
+    height: 0.72,
+    frameStyle: 'walnut-gold',
+    imageUrl: '/assets/aistudio/IMG_6828_50c2156a.JPG',
+    fallbackArt: 'monochrome-etching',
+  },
+  {
+    id: 'salon-bot-3',
+    slotLabel: 'Salon Wall — Bottom Center Left',
+    wall: 'rear-alcove',
+    wallPos: [-0.62, 1.12],
+    width: 1.06,
+    height: 0.96,
+    frameStyle: 'champagne-mat',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/att.5OEiCN1v9lMLmySWh8hndSDvo2NfeZ6IW4cu6k8b2oA_e4e12208.jpg',
+    fallbackArt: 'portrait-editorial',
+  },
+  {
+    id: 'salon-bot-4',
+    slotLabel: 'Salon Wall — Bottom Center Right',
+    wall: 'rear-alcove',
+    wallPos: [0.72, 1.12],
+    width: 1.06,
+    height: 0.96,
+    frameStyle: 'walnut-gold',
+    hasMat: true,
+    imageUrl: '/assets/aistudio/IMG_7877_b80b82cf.JPG',
+    fallbackArt: 'coastal-horizon',
+  },
+  {
+    id: 'salon-bot-5',
+    slotLabel: 'Salon Wall — Bottom Mid Right',
+    wall: 'rear-alcove',
+    wallPos: [2.04, 0.88],
+    width: 1.32,
+    height: 0.72,
+    frameStyle: 'walnut-gold',
+    // Awaiting photo (4 of 5)
+    fallbackArt: 'pastoral-figures',
+  },
+  {
+    id: 'salon-bot-6',
+    slotLabel: 'Salon Wall — Bottom Far Right',
+    wall: 'rear-alcove',
+    wallPos: [3.62, 0.92],
+    width: 1.14,
+    height: 0.72,
+    frameStyle: 'antique-bronze',
+    // Awaiting photo (5 of 5)
+    fallbackArt: 'still-life-vessel',
+  },
+];
+
+export const ALL_GALLERY_FRAMES: GalleryWallFrame[] = [
+  ...GALLERY_WALL_FRAMES,
+  ...SALON_WALL_FRAMES,
 ];
 
 export const ROOM_EXHIBITS: RoomExhibitMeta[] = [

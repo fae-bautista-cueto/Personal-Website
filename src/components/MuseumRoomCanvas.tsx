@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ArrowLeft } from 'lucide-react';
 import {
   getActivePortraitImage,
   ROOM_ESTABLISHING_CAMERA,
   ROOM_EXHIBITS,
+  SALON_WALL_CAMERA,
   type SectionId,
 } from '../data/exhibitionData';
 import {
@@ -34,6 +36,7 @@ import {
   createRoomExhibits,
   type RoomExhibitObject,
 } from '../three/sculptures';
+import { useArtworkInspect, type ArtworkSourceRect } from './ArtworkInspectModal';
 
 interface MuseumRoomCanvasProps {
   activeSection: SectionId | null;
@@ -41,16 +44,21 @@ interface MuseumRoomCanvasProps {
   onSelectSection: (sectionId: SectionId) => void;
   onTweenArrived: (sectionId: SectionId | null) => void;
   onSkipToIndex?: () => void;
+  onSalonModeChange?: (inSalon: boolean) => void;
 }
 
+type HoverPlacardKind = SectionId | 'salon-wall';
+
 interface HoverPlacardState {
-  id: SectionId;
+  id: HoverPlacardKind;
   accession: string;
   label: string;
   subtitle: string;
   x: number;
   y: number;
 }
+
+type CameraDestination = SectionId | 'salon-wall' | null;
 
 interface CameraTween {
   active: boolean;
@@ -60,12 +68,13 @@ interface CameraTween {
   toPos: THREE.Vector3;
   fromTarget: THREE.Vector3;
   toTarget: THREE.Vector3;
-  destination: SectionId | null;
+  destination: CameraDestination;
 }
 
 const _raycaster = new THREE.Raycaster();
 const _pointerNdc = new THREE.Vector2();
 const _projVec = new THREE.Vector3();
+const _cornerVec = new THREE.Vector3();
 const _forwardVec = new THREE.Vector3();
 const _rightVec = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
@@ -78,32 +87,118 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+function projectArtMeshToScreenRect(
+  mesh: THREE.Mesh,
+  camera: THREE.PerspectiveCamera,
+  canvasRect: DOMRect,
+): ArtworkSourceRect | null {
+  const w = typeof mesh.userData.artWidth === 'number' ? mesh.userData.artWidth : 1;
+  const h = typeof mesh.userData.artHeight === 'number' ? mesh.userData.artHeight : 1;
+  const hw = w / 2;
+  const hh = h / 2;
+
+  mesh.updateWorldMatrix(true, false);
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  const corners: [number, number][] = [
+    [-hw, -hh],
+    [hw, -hh],
+    [hw, hh],
+    [-hw, hh],
+  ];
+
+  for (let i = 0; i < corners.length; i++) {
+    _cornerVec.set(corners[i][0], corners[i][1], 0).applyMatrix4(mesh.matrixWorld);
+    _cornerVec.project(camera);
+    const sx = canvasRect.left + ((_cornerVec.x + 1) / 2) * canvasRect.width;
+    const sy = canvasRect.top + ((-_cornerVec.y + 1) / 2) * canvasRect.height;
+    if (sx < minX) minX = sx;
+    if (sx > maxX) maxX = sx;
+    if (sy < minY) minY = sy;
+    if (sy > maxY) maxY = sy;
+  }
+
+  const rectW = maxX - minX;
+  const rectH = maxY - minY;
+  if (!Number.isFinite(rectW) || !Number.isFinite(rectH) || rectW < 12 || rectH < 12) {
+    return null;
+  }
+  return { left: minX, top: minY, width: rectW, height: rectH };
+}
+
 export function MuseumRoomCanvas({
   activeSection,
   resetNonce,
   onSelectSection,
   onTweenArrived,
   onSkipToIndex,
+  onSalonModeChange,
 }: MuseumRoomCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const activeSectionRef = useRef<SectionId | null>(activeSection);
   const onSelectRef = useRef(onSelectSection);
   const onArrivedRef = useRef(onTweenArrived);
-  const triggerTweenRef = useRef<((dest: SectionId | null) => void) | null>(null);
+  const onSalonChangeRef = useRef(onSalonModeChange);
+  const triggerTweenRef = useRef<((dest: CameraDestination) => void) | null>(null);
 
+  const { openInspect, isOpen: isArtworkInspectOpen } = useArtworkInspect();
+  const openInspectRef = useRef(openInspect);
+  const isArtworkInspectOpenRef = useRef(isArtworkInspectOpen);
+
+  const [inSalonWall, setInSalonWall] = useState(false);
+  const inSalonWallRef = useRef(false);
   const [hoveredPlacard, setHoveredPlacard] = useState<HoverPlacardState | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   activeSectionRef.current = activeSection;
   onSelectRef.current = onSelectSection;
   onArrivedRef.current = onTweenArrived;
+  onSalonChangeRef.current = onSalonModeChange;
+  openInspectRef.current = openInspect;
+  isArtworkInspectOpenRef.current = isArtworkInspectOpen;
+
+  const setSalonState = useCallback((next: boolean) => {
+    inSalonWallRef.current = next;
+    setInSalonWall(next);
+    onSalonChangeRef.current?.(next);
+  }, []);
+
+  const handleStepBackFromSalon = useCallback(() => {
+    if (!inSalonWallRef.current) return;
+    setSalonState(false);
+    setHoveredPlacard(null);
+    triggerTweenRef.current?.(null);
+  }, [setSalonState]);
 
   // Trigger camera tween whenever activeSection or resetNonce updates
   useEffect(() => {
+    if (inSalonWallRef.current) {
+      setSalonState(false);
+    }
     if (triggerTweenRef.current) {
       triggerTweenRef.current(activeSection);
     }
-  }, [activeSection, resetNonce]);
+  }, [activeSection, resetNonce, setSalonState]);
+
+  // Escape key returns cleanly from the inner Salon Wall back to the main gallery room
+  // (runs after ArtworkInspectModal's capture-phase Escape listener so zoomed photos close first)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isArtworkInspectOpenRef.current) return;
+      if (inSalonWallRef.current && !activeSectionRef.current) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        handleStepBackFromSalon();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleStepBackFromSalon]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -116,15 +211,16 @@ export function MuseumRoomCanvas({
     }
 
     const reducedMotion = prefersReducedMotion();
+    let disposed = false;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xe6dccd);
-    scene.fog = new THREE.Fog(0xe4d9c9, 17, 34);
+    scene.fog = new THREE.Fog(0xe4d9c9, 19, 38);
 
     const initW = container.clientWidth || window.innerWidth;
     const initH = container.clientHeight || window.innerHeight;
 
-    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.4, 55);
+    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.35, 58);
     camera.position.set(...ROOM_ESTABLISHING_CAMERA.position);
 
     let renderer: THREE.WebGLRenderer;
@@ -182,8 +278,8 @@ export function MuseumRoomCanvas({
 
     // Warm museum ceiling track spotlights (#ffecd2) angled gently down toward portrait & pedestals
     const portraitSpot = new THREE.SpotLight(0xffecd2, 4.2, 13, Math.PI / 5.2, 0.72, 1.5);
-    portraitSpot.position.set(-0.9, 4.95, -1.6);
-    portraitSpot.target.position.set(-0.8, 2.48, -5.2);
+    portraitSpot.position.set(-1.05, 4.95, -1.6);
+    portraitSpot.target.position.set(-0.96, 2.48, -5.2);
     scene.add(portraitSpot);
     scene.add(portraitSpot.target);
 
@@ -199,10 +295,22 @@ export function MuseumRoomCanvas({
     scene.add(rightTrackSpot);
     scene.add(rightTrackSpot.target);
 
-    // Soft warm skylight glow inside the rear gallery chamber for deep multi-room contrast
-    const rearAlcoveGlow = new THREE.PointLight(0xffe4bc, 0.85, 9.0, 1.6);
-    rearAlcoveGlow.position.set(1.75, 3.9, -7.2);
+    // Soft warm museum wall-washer gallery lighting inside the inner Salon Wall chamber
+    const rearAlcoveGlow = new THREE.PointLight(0xffe7c6, 1.45, 13.5, 1.35);
+    rearAlcoveGlow.position.set(1.65, 3.85, -7.8);
     scene.add(rearAlcoveGlow);
+
+    const salonSpotLeft = new THREE.SpotLight(0xffedd4, 5.2, 13.5, Math.PI / 2.5, 0.85, 1.25);
+    salonSpotLeft.position.set(-0.65, 4.85, -8.35);
+    salonSpotLeft.target.position.set(-0.65, 2.5, -10.86);
+    scene.add(salonSpotLeft);
+    scene.add(salonSpotLeft.target);
+
+    const salonSpotRight = new THREE.SpotLight(0xffedd4, 5.2, 13.5, Math.PI / 2.5, 0.85, 1.25);
+    salonSpotRight.position.set(3.95, 4.85, -8.35);
+    salonSpotRight.target.position.set(3.95, 2.5, -10.86);
+    scene.add(salonSpotRight);
+    scene.add(salonSpotRight.target);
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const travertine = createTravertineTextures(maxAniso);
@@ -236,8 +344,17 @@ export function MuseumRoomCanvas({
       isSoftwareGl,
     );
 
-    const galleryRoom = createGalleryRoom(mats, getActivePortraitImage(), maxAniso);
+    const {
+      room: galleryRoom,
+      salonPortalHitProxy,
+      salonPortalAnchor,
+      frameHitMeshes,
+    } = createGalleryRoom(mats, getActivePortraitImage(), maxAniso, () => disposed);
     scene.add(galleryRoom);
+
+    const outerFrameHitMeshes = frameHitMeshes.filter((m) => !m.userData.isSalonWall);
+    const salonFrameHitMeshes = frameHitMeshes.filter((m) => Boolean(m.userData.isSalonWall));
+    const salonEntryProxies: THREE.Object3D[] = [salonPortalHitProxy, ...salonFrameHitMeshes];
 
     const exhibits: RoomExhibitObject[] = createRoomExhibits(mats);
     const hitProxies: THREE.Object3D[] = [];
@@ -263,18 +380,36 @@ export function MuseumRoomCanvas({
     }
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    const applyMainRoomControlBounds = () => {
+      controls.enablePan = false;
+      controls.rotateSpeed = 0.72;
+      controls.zoomSpeed = 0.85;
+      controls.minDistance = 2.6;
+      controls.maxDistance = 13.4;
+      controls.minPolarAngle = 0.24;
+      controls.maxPolarAngle = Math.PI / 2 - 0.07;
+      controls.minAzimuthAngle = -Math.PI * 0.42;
+      controls.maxAzimuthAngle = Math.PI * 0.42;
+    };
+
+    const applySalonWallControlBounds = () => {
+      controls.enablePan = true;
+      controls.screenSpacePanning = true;
+      controls.panSpeed = 0.65;
+      controls.rotateSpeed = 0.46;
+      controls.zoomSpeed = 0.85;
+      controls.minDistance = 1.6;
+      controls.maxDistance = 5.45;
+      controls.minPolarAngle = Math.PI * 0.34;
+      controls.maxPolarAngle = Math.PI * 0.66;
+      controls.minAzimuthAngle = -Math.PI * 0.24;
+      controls.maxAzimuthAngle = Math.PI * 0.24;
+    };
+
     controls.target.set(...ROOM_ESTABLISHING_CAMERA.target);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.055;
-    controls.enablePan = false;
-    controls.rotateSpeed = 0.72;
-    controls.zoomSpeed = 0.85;
-    controls.minDistance = 2.6;
-    controls.maxDistance = 13.4;
-    controls.minPolarAngle = 0.24;
-    controls.maxPolarAngle = Math.PI / 2 - 0.07;
-    controls.minAzimuthAngle = -Math.PI * 0.42;
-    controls.maxAzimuthAngle = Math.PI * 0.42;
+    applyMainRoomControlBounds();
     controls.update();
 
     if (!isSoftwareGl) {
@@ -293,7 +428,7 @@ export function MuseumRoomCanvas({
       destination: null,
     };
 
-    const startCameraTween = (destination: SectionId | null) => {
+    const startCameraTween = (destination: CameraDestination) => {
       const rect = container.getBoundingClientRect();
       const isDesktop = (rect.width || window.innerWidth) >= 768;
 
@@ -301,26 +436,33 @@ export function MuseumRoomCanvas({
       tween.fromTarget.copy(controls.target);
 
       if (destination === null) {
+        applyMainRoomControlBounds();
         tween.toPos.set(...ROOM_ESTABLISHING_CAMERA.position);
         tween.toTarget.set(...ROOM_ESTABLISHING_CAMERA.target);
-        // Slightly widen establishing distance on narrow portrait mobile so all 5 exhibits breathe
         if (!isDesktop) {
           tween.toPos.set(0, 4.5, 11.4);
           tween.toTarget.set(0, 0.95, -0.35);
         }
+      } else if (destination === 'salon-wall') {
+        applySalonWallControlBounds();
+        tween.toPos.set(...SALON_WALL_CAMERA.position);
+        tween.toTarget.set(...SALON_WALL_CAMERA.target);
+        if (!isDesktop) {
+          tween.toPos.set(1.65, 2.55, -5.05);
+          tween.toTarget.set(1.65, 2.55, -10.85);
+        }
       } else {
+        applyMainRoomControlBounds();
         const meta = ROOM_EXHIBITS.find((e) => e.id === destination);
         if (!meta) return;
         tween.toPos.set(...meta.cameraPreset.position);
         tween.toTarget.set(...meta.cameraPreset.target);
 
         if (isDesktop) {
-          // Subtle balanced gallery framing centered on the exhibit's sculptural axis
           _forwardVec.subVectors(tween.toTarget, tween.toPos).normalize();
           _rightVec.crossVectors(_forwardVec, _upVec).normalize();
           tween.toPos.addScaledVector(_rightVec, 0.08);
         } else {
-          // On mobile, keep exhibit comfortably visible in upper-center viewport
           tween.toTarget.y -= 0.14;
           tween.toPos.y += 0.12;
         }
@@ -333,15 +475,16 @@ export function MuseumRoomCanvas({
         controls.target.copy(tween.toTarget);
         controls.update();
         tween.active = false;
-        onArrivedRef.current(destination);
+        if (destination !== 'salon-wall') {
+          onArrivedRef.current(destination);
+        }
         return;
       }
 
-      // Briefly disable user orbit damping during smooth 750ms cubic ease-in-out flight
       controls.enableDamping = false;
       controls.enabled = false;
       tween.startTime = performance.now();
-      tween.duration = 750;
+      tween.duration = destination === 'salon-wall' ? 920 : 750;
       tween.active = true;
     };
 
@@ -356,18 +499,25 @@ export function MuseumRoomCanvas({
 
     // Hover & Click Raycasting
     let hoveredId: SectionId | null = null;
+    let hoveredSalonPortal = false;
+    let hoveredFrameMesh: THREE.Mesh | null = null;
     let lastRaycastMs = 0;
     let pointerDownX = 0;
     let pointerDownY = 0;
     let isPointerDown = false;
     let contextLost = false;
 
-    const pickSection = (clientX: number, clientY: number): SectionId | null => {
+    const setPointerRay = (clientX: number, clientY: number): boolean => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
+      if (rect.width <= 0 || rect.height <= 0) return false;
       _pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       _pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       _raycaster.setFromCamera(_pointerNdc, camera);
+      return true;
+    };
+
+    const pickSection = (clientX: number, clientY: number): SectionId | null => {
+      if (!setPointerRay(clientX, clientY)) return null;
       const hits = _raycaster.intersectObjects(hitProxies, false);
       if (hits.length > 0 && typeof hits[0].object.userData.sectionId === 'string') {
         return hits[0].object.userData.sectionId as SectionId;
@@ -375,16 +525,53 @@ export function MuseumRoomCanvas({
       return null;
     };
 
-    const projectLabel = (id: SectionId | null) => {
+    const pickSalonPortal = (clientX: number, clientY: number): boolean => {
+      if (!setPointerRay(clientX, clientY)) return false;
+      const hits = _raycaster.intersectObjects(salonEntryProxies, false);
+      return hits.length > 0;
+    };
+
+    const pickFrameMesh = (
+      clientX: number,
+      clientY: number,
+      pool: THREE.Mesh[],
+    ): THREE.Mesh | null => {
+      if (!setPointerRay(clientX, clientY)) return null;
+      const hits = _raycaster.intersectObjects(pool, false);
+      if (hits.length > 0) {
+        return hits[0].object as THREE.Mesh;
+      }
+      return null;
+    };
+
+    const projectLabel = (id: HoverPlacardKind | null) => {
       if (!id) {
         setHoveredPlacard((prev) => (prev ? null : prev));
         return;
       }
+
+      const rect = renderer.domElement.getBoundingClientRect();
+
+      if (id === 'salon-wall') {
+        _projVec.copy(salonPortalAnchor);
+        _projVec.project(camera);
+        const x = ((_projVec.x + 1) / 2) * rect.width;
+        const y = ((-_projVec.y + 1) / 2) * rect.height;
+        setHoveredPlacard({
+          id: 'salon-wall',
+          accession: 'WALL',
+          label: 'Salon Wall',
+          subtitle: 'Step inside archive',
+          x: THREE.MathUtils.clamp(x, 120, Math.max(120, rect.width - 120)),
+          y: THREE.MathUtils.clamp(y, 92, Math.max(92, rect.height - 90)),
+        });
+        return;
+      }
+
       const ex = exhibits.find((item) => item.sectionId === id);
       const meta = ROOM_EXHIBITS.find((item) => item.id === id);
       if (!ex || !meta) return;
 
-      const rect = renderer.domElement.getBoundingClientRect();
       _projVec.copy(ex.labelAnchor);
       _projVec.project(camera);
 
@@ -404,6 +591,18 @@ export function MuseumRoomCanvas({
       });
     };
 
+    const open3DFrameInspect = (mesh: THREE.Mesh) => {
+      const url = typeof mesh.userData.imageUrl === 'string' ? mesh.userData.imageUrl : '';
+      if (!url) return;
+      const alt =
+        typeof mesh.userData.slotLabel === 'string'
+          ? mesh.userData.slotLabel
+          : 'Framed gallery artwork';
+      const canvasRect = renderer.domElement.getBoundingClientRect();
+      const sourceRect = projectArtMeshToScreenRect(mesh, camera, canvasRect);
+      openInspectRef.current({ src: url, alt, sourceRect });
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       isPointerDown = true;
       pointerDownX = e.clientX;
@@ -415,37 +614,107 @@ export function MuseumRoomCanvas({
       if (now - lastRaycastMs < 36) return;
       lastRaycastMs = now;
 
-      if (tween.active) {
+      if (tween.active || activeSectionRef.current) {
         hoveredId = null;
+        hoveredSalonPortal = false;
+        hoveredFrameMesh = null;
         renderer.domElement.style.cursor = 'default';
         projectLabel(null);
         return;
       }
 
-      const found = pickSection(e.clientX, e.clientY);
-      hoveredId = found;
-      renderer.domElement.style.cursor = found ? 'pointer' : isPointerDown ? 'grabbing' : 'grab';
-      projectLabel(found);
+      // Inside Salon Wall mode: prioritize individual salon wall frames for artwork inspection
+      if (inSalonWallRef.current) {
+        hoveredId = null;
+        hoveredSalonPortal = false;
+        projectLabel(null);
+        const hitFrame = pickFrameMesh(e.clientX, e.clientY, salonFrameHitMeshes);
+        hoveredFrameMesh = hitFrame;
+        renderer.domElement.style.cursor = hitFrame
+          ? 'zoom-in'
+          : isPointerDown
+            ? 'grabbing'
+            : 'grab';
+        return;
+      }
+
+      // Main gallery room mode: exhibits -> salon archway -> outer gallery frames
+      const foundSection = pickSection(e.clientX, e.clientY);
+      if (foundSection) {
+        hoveredId = foundSection;
+        hoveredSalonPortal = false;
+        hoveredFrameMesh = null;
+        renderer.domElement.style.cursor = 'pointer';
+        projectLabel(foundSection);
+        return;
+      }
+
+      hoveredId = null;
+
+      if (pickSalonPortal(e.clientX, e.clientY)) {
+        hoveredSalonPortal = true;
+        hoveredFrameMesh = null;
+        renderer.domElement.style.cursor = 'pointer';
+        projectLabel('salon-wall');
+        return;
+      }
+
+      hoveredSalonPortal = false;
+      projectLabel(null);
+
+      const outerFrame = pickFrameMesh(e.clientX, e.clientY, outerFrameHitMeshes);
+      hoveredFrameMesh = outerFrame;
+      renderer.domElement.style.cursor = outerFrame
+        ? 'zoom-in'
+        : isPointerDown
+          ? 'grabbing'
+          : 'grab';
     };
 
     const onPointerUp = (e: PointerEvent) => {
       if (!isPointerDown) return;
       isPointerDown = false;
       const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
-      if (dist < 6 && !tween.active) {
-        const clickedId = pickSection(e.clientX, e.clientY);
-        if (clickedId) {
-          hoveredId = null;
-          projectLabel(null);
-          onSelectRef.current(clickedId);
+
+      if (dist < 6 && !tween.active && !activeSectionRef.current) {
+        if (inSalonWallRef.current) {
+          const clickedFrame = pickFrameMesh(e.clientX, e.clientY, salonFrameHitMeshes);
+          if (clickedFrame) {
+            open3DFrameInspect(clickedFrame);
+          }
+        } else {
+          const clickedId = pickSection(e.clientX, e.clientY);
+          if (clickedId) {
+            hoveredId = null;
+            hoveredSalonPortal = false;
+            hoveredFrameMesh = null;
+            projectLabel(null);
+            onSelectRef.current(clickedId);
+          } else if (pickSalonPortal(e.clientX, e.clientY)) {
+            hoveredId = null;
+            hoveredSalonPortal = false;
+            hoveredFrameMesh = null;
+            projectLabel(null);
+            setSalonState(true);
+            startCameraTween('salon-wall');
+          } else {
+            const clickedOuterFrame = pickFrameMesh(e.clientX, e.clientY, outerFrameHitMeshes);
+            if (clickedOuterFrame) {
+              open3DFrameInspect(clickedOuterFrame);
+            }
+          }
         }
       }
-      renderer.domElement.style.cursor = hoveredId ? 'pointer' : 'grab';
+
+      renderer.domElement.style.cursor =
+        hoveredId || hoveredSalonPortal ? 'pointer' : hoveredFrameMesh ? 'zoom-in' : 'grab';
     };
 
     const onPointerLeave = () => {
       isPointerDown = false;
       hoveredId = null;
+      hoveredSalonPortal = false;
+      hoveredFrameMesh = null;
       renderer.domElement.style.cursor = 'default';
       projectLabel(null);
     };
@@ -479,7 +748,6 @@ export function MuseumRoomCanvas({
     });
     resizeObserver.observe(container);
 
-    let disposed = false;
     let frameId = 0;
     let timerId = 0;
     let elapsed = 0;
@@ -511,10 +779,19 @@ export function MuseumRoomCanvas({
             controls.enabled = true;
             controls.enableDamping = !isSoftwareGl;
             controls.update();
-            onArrivedRef.current(tween.destination);
+            if (tween.destination !== 'salon-wall') {
+              onArrivedRef.current(tween.destination);
+            }
           }
         } else {
           controls.update();
+          // Keep panning inside the Salon Wall chamber softly bounded so walls never clip out
+          if (inSalonWallRef.current) {
+            controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1.9, 5.2);
+            controls.target.y = THREE.MathUtils.clamp(controls.target.y, 1.2, 4.05);
+            controls.target.z = THREE.MathUtils.clamp(controls.target.z, -10.9, -10.1);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z, -9.2, -5.0);
+          }
         }
 
         // Gentle idle breathing/float + hover/active highlight elevation for each exhibit
@@ -538,7 +815,6 @@ export function MuseumRoomCanvas({
             ex.floatMesh.rotation.y += dt * (emphasized ? 0.65 : 0.24);
           }
 
-          // Subtle brass collar scale & warmth highlight
           const ringScale = emphasized ? 1.035 : 1.0;
           const curScale = THREE.MathUtils.damp(ex.highlightRing.scale.x, ringScale, 7.0, dt);
           ex.highlightRing.scale.set(curScale, 1, curScale);
@@ -548,9 +824,25 @@ export function MuseumRoomCanvas({
           collarMat.emissive.lerp(emphasized ? _emissiveWarm : _emissiveOff, Math.min(1, dt * 8));
         }
 
-        // Keep floating placard locked above hovered sculpture even while orbiting
-        if (hoveredId && !tween.active) {
-          projectLabel(hoveredId);
+        // Subtle tactile hover micro-lift on framed wall artworks (main room & Salon Wall)
+        for (let i = 0; i < frameHitMeshes.length; i++) {
+          const artMesh = frameHitMeshes[i];
+          const frameGroup = artMesh.parent;
+          if (!frameGroup) continue;
+          const targetScale = hoveredFrameMesh === artMesh ? 1.028 : 1.0;
+          const nextScale = THREE.MathUtils.damp(frameGroup.scale.x, targetScale, 10, dt);
+          if (Math.abs(nextScale - frameGroup.scale.x) > 0.0001) {
+            frameGroup.scale.set(nextScale, nextScale, 1);
+          }
+        }
+
+        // Keep floating placard locked above hovered exhibit or salon doorway even while orbiting
+        if (!tween.active) {
+          if (hoveredId) {
+            projectLabel(hoveredId);
+          } else if (hoveredSalonPortal) {
+            projectLabel('salon-wall');
+          }
         }
 
         renderer.render(scene, camera);
@@ -620,7 +912,7 @@ export function MuseumRoomCanvas({
         container.removeChild(canvasEl);
       }
     };
-  }, []);
+  }, [setSalonState]);
 
   if (fallbackMode) {
     return (
@@ -676,12 +968,15 @@ export function MuseumRoomCanvas({
           ? '#D7E2E8'
           : hoveredPlacard?.id === 'sidequests'
             ? '#EFE7CE'
-            : '#E8D6D1';
+            : hoveredPlacard?.id === 'salon-wall'
+              ? '#D9E2D5'
+              : '#E8D6D1';
 
   return (
     <div
       data-route="room"
-      className="relative h-full w-full overflow-hidden bg-[#EDE9E1]"
+      data-protected-media="true"
+      className="relative h-full w-full overflow-hidden bg-[#EDE9E1] select-none"
     >
       {/* Dedicated WebGL Mount Container */}
       <div ref={mountRef} className="h-full w-full touch-none" />
@@ -696,8 +991,32 @@ export function MuseumRoomCanvas({
         }}
       />
 
-      {/* Quiet Personal Handwritten Signature (Bottom-Left) */}
-      {!activeSection && (
+      {/* Salon Wall Subtle Step-Back Control & Quiet Hint (Only while inside the Salon Wall) */}
+      {inSalonWall && !activeSection && (
+        <>
+          <div className="no-print absolute top-20 left-4 z-20 sm:left-7">
+            <button
+              type="button"
+              onClick={handleStepBackFromSalon}
+              className="museum-glass font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/14 px-4 py-2 text-[10.5px] font-normal tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.08)] transition-all duration-200 hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]/95"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Step Back</span>
+              <span className="hidden text-[#78716C] sm:inline">· Esc</span>
+            </button>
+          </div>
+
+          <div className="no-print pointer-events-none absolute inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
+            <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
+              <span className="text-[#1C1917]/35">[</span> DRAG TO EXPLORE · CLICK ANY FRAME TO
+              INSPECT · ESC TO STEP BACK <span className="text-[#1C1917]/35">]</span>
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* Quiet Personal Handwritten Signature (Bottom-Left, Main Room) */}
+      {!activeSection && !inSalonWall && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-5 left-5 z-20 hidden select-none sm:bottom-5 sm:left-7 md:block"
@@ -710,8 +1029,8 @@ export function MuseumRoomCanvas({
         </div>
       )}
 
-      {/* Minimal Frosted Skip-to-Index Pill (Bottom-Right) */}
-      {!activeSection && (
+      {/* Minimal Frosted Skip-to-Index Pill (Bottom-Right, Main Room) */}
+      {!activeSection && !inSalonWall && (
         <div className="no-print absolute right-3 bottom-[74px] z-20 md:right-7 md:bottom-5">
           <button
             type="button"
@@ -724,7 +1043,7 @@ export function MuseumRoomCanvas({
       )}
 
       {/* Refined Museum Wall-Label Hover Placard */}
-      {hoveredPlacard && !activeSection && (
+      {hoveredPlacard && !activeSection && !inSalonWall && (
         <div
           aria-live="polite"
           className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full"

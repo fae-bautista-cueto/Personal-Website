@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Award } from 'lucide-react';
+import { useArtworkInspect } from './ArtworkInspectModal';
 
 interface ExhibitImageProps {
   src?: string;
@@ -12,6 +13,7 @@ interface ExhibitImageProps {
   fit?: 'cover' | 'contain';
   loading?: 'lazy' | 'eager';
   smoothTransition?: boolean;
+  inspectable?: boolean;
   className?: string;
 }
 
@@ -26,9 +28,11 @@ export function ExhibitImage({
   fit = 'cover',
   loading = 'lazy',
   smoothTransition = false,
+  inspectable = true,
   className = '',
 }: ExhibitImageProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const { openInspect } = useArtworkInspect();
   const [failed, setFailed] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
 
@@ -40,6 +44,19 @@ export function ExhibitImage({
   }, [src]);
 
   const isLoaded = !smoothTransition || loadedSrc === src;
+
+  const handleInspectClick = (e: MouseEvent<HTMLImageElement>) => {
+    if (!inspectable || !src || failed) return;
+    e.stopPropagation();
+    const rect = imgRef.current?.getBoundingClientRect();
+    openInspect({
+      src,
+      alt,
+      sourceRect: rect
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null,
+    });
+  };
 
   if (!src || failed) {
     if (variant === 'certificate') {
@@ -138,12 +155,17 @@ export function ExhibitImage({
       ref={imgRef}
       src={src}
       alt={alt}
+      draggable={false}
       referrerPolicy="no-referrer"
       decoding="async"
       loading={loading}
+      onClick={handleInspectClick}
+      onDragStart={(e) => e.preventDefault()}
       onLoad={() => setLoadedSrc(src)}
       onError={() => setFailed(true)}
-      className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${
+      className={`h-full w-full select-none ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${
+        inspectable ? 'cursor-zoom-in' : ''
+      } ${
         smoothTransition
           ? `transition-opacity duration-200 ease-out ${isLoaded ? 'opacity-100' : 'opacity-0'}`
           : ''

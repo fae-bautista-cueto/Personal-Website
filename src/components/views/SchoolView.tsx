@@ -219,12 +219,7 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
 
               {/* Framed Plate Preview on Soft Linen Mat */}
               {activeStop.image && (
-                <a
-                  href={activeStop.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group mt-7 block focus:outline-none"
-                >
+                <div className="group mt-7">
                   <div className="rounded-[10px] border border-[#1C1917]/10 bg-[#EDE9E1]/60 p-3.5 transition-colors group-hover:border-[#1C1917]/24">
                     <div className="overflow-hidden rounded-[6px] border border-[#1C1917]/10 bg-[#FAF8F5] p-1.5">
                       <div className="aspect-[16/9] w-full overflow-hidden bg-[#FAF8F5]">
@@ -242,7 +237,7 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
                       </div>
                     </div>
                   </div>
-                </a>
+                </div>
               )}
 
               {/* Guardrail / Status Notice */}

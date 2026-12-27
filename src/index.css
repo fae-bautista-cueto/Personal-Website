@@ -178,6 +178,26 @@
     outline: 1.5px solid #7C4A42;
     outline-offset: 2px;
   }
+
+  /* Subtle client-side content-protection deterrents on gallery media & frames */
+  img,
+  canvas,
+  figure,
+  [data-protected-media="true"],
+  [data-route="room"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Keep form inputs and editable fields fully selectable & usable (e.g. ContactView) */
+  input,
+  textarea,
+  [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
 }
 
 /* Typography helpers */

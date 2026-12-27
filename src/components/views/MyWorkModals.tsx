@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,6 +18,10 @@ import {
   type WorkArtifactItem,
   type WorkCaseStudy,
 } from '../../data/exhibitionData';
+import {
+  ArtworkInspectSurface,
+  type ArtworkSourceRect,
+} from '../ArtworkInspectModal';
 import { ExhibitImage } from '../ExhibitImage';
 
 export interface CaseStudySpreadModalProps {
@@ -68,10 +72,13 @@ export function CaseStudySpreadModal({
   const plates = useMemo(() => getStudyPlates(study), [study]);
   const [slideIdx, setSlideIdx] = useState(0);
   const [showFullNotes, setShowFullNotes] = useState(false);
+  const [lightboxOriginRect, setLightboxOriginRect] = useState<ArtworkSourceRect | null>(null);
+  const previewFrameRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setSlideIdx(0);
     setShowFullNotes(false);
+    setLightboxOriginRect(null);
   }, [study.id]);
 
   const safeSlideIdx = Math.min(slideIdx, Math.max(0, plates.length - 1));
@@ -321,11 +328,22 @@ export function CaseStudySpreadModal({
                   {/* Primary Single Image Frame */}
                   <button
                     type="button"
-                    onClick={() => onLightboxOpenChange(true)}
+                    onClick={() => {
+                      const rect = previewFrameRef.current?.getBoundingClientRect();
+                      setLightboxOriginRect(
+                        rect
+                          ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+                          : null,
+                      );
+                      onLightboxOpenChange(true);
+                    }}
                     className="group relative w-full cursor-zoom-in overflow-hidden rounded-[8px] border border-[#1C1917]/12 bg-[#FAF8F5] p-2.5 text-left shadow-[0_6px_22px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/26 hover:shadow-[0_12px_30px_rgba(28,25,23,0.09)] focus:outline-none"
-                    aria-label={`Open full-screen lightbox for ${activePlate.title}`}
+                    aria-label={`Open full-screen inspection for ${activePlate.title}`}
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[#EDE9E1]/45">
+                    <div
+                      ref={previewFrameRef}
+                      className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[#EDE9E1]/45"
+                    >
                       <ExhibitImage
                         key={activePlate.image}
                         src={activePlate.image}
@@ -338,6 +356,7 @@ export function CaseStudySpreadModal({
                         fit="contain"
                         loading="eager"
                         smoothTransition
+                        inspectable={false}
                       />
 
                       <span
@@ -506,12 +525,13 @@ export function CaseStudySpreadModal({
         </div>
       </div>
 
-      {/* Full-Screen Lightbox Overlay */}
+      {/* Full-Screen Distraction-Free Inspection Overlay */}
       {lightboxOpen && activePlate && (
         <ArtifactLightbox
           plates={plates}
           activeIndex={safeSlideIdx}
           study={study}
+          sourceRect={lightboxOriginRect}
           onSelectIndex={setSlideIdx}
           onStep={stepSlide}
           onClose={() => onLightboxOpenChange(false)}
@@ -525,6 +545,7 @@ interface ArtifactLightboxProps {
   plates: WorkArtifactItem[];
   activeIndex: number;
   study: WorkCaseStudy;
+  sourceRect?: ArtworkSourceRect | null;
   onSelectIndex: (index: number) => void;
   onStep: (delta: -1 | 1) => void;
   onClose: () => void;
@@ -533,120 +554,30 @@ interface ArtifactLightboxProps {
 export function ArtifactLightbox({
   plates,
   activeIndex,
-  study,
+  sourceRect,
   onSelectIndex,
-  onStep,
   onClose,
 }: ArtifactLightboxProps) {
-  const activePlate = plates[activeIndex];
-  if (!activePlate) return null;
+  const inspectItems = useMemo(
+    () =>
+      plates
+        .filter((p): p is WorkArtifactItem & { image: string } => Boolean(p.image))
+        .map((p) => ({
+          src: p.image,
+          alt: p.imageAlt,
+        })),
+    [plates],
+  );
+
+  if (inspectItems.length === 0) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Full-screen image — ${activePlate.title}`}
-      onClick={onClose}
-      className="fixed inset-0 z-[80] flex flex-col bg-[#1C1917]/88 p-3 backdrop-blur-sm sm:p-6"
-    >
-      {/* Lightbox Top Bar */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="mx-auto flex w-full max-w-[1360px] shrink-0 items-center justify-between gap-3 rounded-[10px] border border-[#FAF8F5]/14 bg-[#FAF8F5]/95 px-5 py-2.5 shadow-[0_8px_24px_rgba(28,25,23,0.18)]"
-      >
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-index text-[10px] tracking-[0.14em] uppercase">
-          <span className="tabular-nums text-[#7C4A42]">
-            {pad2(activeIndex + 1)} / {pad2(plates.length)}
-          </span>
-          <span aria-hidden="true" className="text-[#1C1917]/25">
-            ·
-          </span>
-          <span className="truncate font-medium text-[#1C1917]">{activePlate.title}</span>
-          <span className="hidden text-[#78716C] md:inline">· {study.client}</span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close full-screen lightbox"
-          className="font-mono-index inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#EDE9E1]/60 px-3.5 py-1 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1]"
-        >
-          <span>Esc</span>
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Main Full-Screen Image Stage */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative mx-auto my-3 flex min-h-0 w-full max-w-[1360px] flex-1 items-center justify-center rounded-[10px] border border-[#1C1917]/12 bg-[#FAF8F5] p-3 shadow-[0_16px_48px_rgba(28,25,23,0.22)] sm:p-5"
-      >
-        {plates.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onStep(-1)}
-            aria-label="Previous image"
-            className="museum-glass absolute left-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/16 text-[#1C1917] shadow-[0_6px_18px_rgba(28,25,23,0.08)] transition-colors hover:border-[#1C1917]/35 hover:bg-[#FAF8F5] sm:left-5"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-        )}
-
-        <div className="h-full w-full overflow-hidden">
-          <ExhibitImage
-            key={activePlate.image}
-            src={activePlate.image}
-            alt={activePlate.imageAlt}
-            title={activePlate.title}
-            caption={activePlate.type}
-            subtitle={study.client}
-            badge={study.year}
-            variant="artifact"
-            fit="contain"
-            loading="eager"
-            smoothTransition
-          />
-        </div>
-
-        {plates.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onStep(1)}
-            aria-label="Next image"
-            className="absolute right-3 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] shadow-[0_6px_18px_rgba(28,25,23,0.14)] transition-opacity hover:opacity-88 sm:right-5"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        )}
-      </div>
-
-      {/* Lightbox Bottom Caption & Quick Jump Strip */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="mx-auto flex w-full max-w-[1360px] shrink-0 flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#1C1917]/12 bg-[#FAF8F5]/95 px-5 py-3"
-      >
-        <p className="max-w-3xl text-xs leading-relaxed text-[#57534E]">{activePlate.caption}</p>
-
-        {plates.length > 1 && (
-          <div className="flex items-center gap-1.5">
-            {plates.map((plate, pIdx) => (
-              <button
-                key={plate.id}
-                type="button"
-                onClick={() => onSelectIndex(pIdx)}
-                aria-label={`Jump to image ${pIdx + 1}`}
-                className={`font-mono-index cursor-pointer rounded-full border px-2.5 py-0.5 text-[10px] tabular-nums transition-colors ${
-                  pIdx === activeIndex
-                    ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
-                    : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32 hover:text-[#1C1917]'
-                }`}
-              >
-                {pad2(pIdx + 1)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    <ArtworkInspectSurface
+      items={inspectItems}
+      activeIndex={activeIndex}
+      sourceRect={sourceRect}
+      onChangeIndex={inspectItems.length > 1 ? onSelectIndex : undefined}
+      onClose={onClose}
+    />
   );
 }

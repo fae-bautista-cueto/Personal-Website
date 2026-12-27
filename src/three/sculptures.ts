@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   GALLERY_WALL_FRAMES,
   ROOM_EXHIBITS,
+  SALON_WALL_FRAMES,
   type GalleryFallbackArtwork,
   type GalleryWallFrame,
   type SectionId,
@@ -966,6 +967,8 @@ function buildSalonPictureFrame(
   mats: GalleryMaterials,
   loader: THREE.TextureLoader,
   maxAnisotropy: number,
+  isDisposed: () => boolean,
+  frameHitMeshes: THREE.Mesh[],
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = `gallery-frame-${frame.id}`;
@@ -1149,6 +1152,10 @@ function buildSalonPictureFrame(
     loader.load(
       resolvedUrl,
       (tex) => {
+        if (isDisposed()) {
+          tex.dispose();
+          return;
+        }
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(maxAnisotropy, 8);
         // Clean center-crop aspect fit so photos never distort inside portrait/landscape frames
@@ -1180,7 +1187,18 @@ function buildSalonPictureFrame(
   const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
   artPlane.position.z = 0.035;
   artPlane.receiveShadow = true;
+  artPlane.userData = {
+    frameId: frame.id,
+    slotLabel: frame.slotLabel,
+    imageUrl: resolvedUrl,
+    isSalonWall: frame.wall === 'rear-alcove',
+    artWidth: artW,
+    artHeight: artH,
+  };
   group.add(artPlane);
+  if (resolvedUrl) {
+    frameHitMeshes.push(artPlane);
+  }
 
   // Subtle museum conservation glazing reflection plane cleanly proud of artwork
   if (frame.hasMat) {
@@ -1214,14 +1232,23 @@ function buildSalonPictureFrame(
  * - Open classical gallery archway leading into a sunlit secondary rear chamber
  * - 14 configurable salon picture frames ready for easy photo swaps
  */
+export interface GalleryRoomBuildResult {
+  room: THREE.Group;
+  salonPortalHitProxy: THREE.Mesh;
+  salonPortalAnchor: THREE.Vector3;
+  frameHitMeshes: THREE.Mesh[];
+}
+
 export function createGalleryRoom(
   mats: GalleryMaterials,
   portraitUrl: string,
   maxAnisotropy: number,
-): THREE.Group {
+  isDisposed: () => boolean = () => false,
+): GalleryRoomBuildResult {
   const room = new THREE.Group();
   const wallH = 5.35;
   const loader = new THREE.TextureLoader();
+  const frameHitMeshes: THREE.Mesh[] = [];
 
   // 1. Wide sunlit honey-oak French chevron parquet wood floor (receives real shadows directly; no overlapping shadowCatcher)
   const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 72), mats.parquetFloor);
@@ -1322,41 +1349,42 @@ export function createGalleryRoom(
 
   room.add(rugGroup);
 
-  // 3. BACK GALLERY WALL WITH OPEN CLASSICAL ARCHWAY PORTAL (z = -5.4, front face at z = -5.22)
+  // 3. BACK GALLERY WALL WITH GRAND CLASSICAL ARCHWAY PORTAL (z = -5.4, front face at z = -5.22)
   const backWallZ = -5.4;
   const wallDepth = 0.36;
   const backFrontZ = backWallZ + wallDepth / 2; // -5.22
 
-  // Left-to-center solid bay: x = -6.2 to +0.75 (width 6.95, center -2.725)
+  const portalCenterX = 1.65;
+  const portalW = 2.5;
+  const portalH = 3.95;
+
+  // Left-to-center solid bay: x = -6.2 to +0.40 (width 6.60, center -2.90)
   const backLeftBay = new THREE.Mesh(
-    new THREE.BoxGeometry(6.95, wallH, wallDepth),
+    new THREE.BoxGeometry(6.6, wallH, wallDepth),
     mats.warmPlaster,
   );
-  backLeftBay.position.set(-2.725, wallH / 2, backWallZ);
+  backLeftBay.position.set(-2.9, wallH / 2, backWallZ);
   backLeftBay.receiveShadow = true;
   room.add(backLeftBay);
 
-  const backLeftMolding = buildWallMoldingRun(6.95, wallH, wallDepth / 2, mats, 4);
-  backLeftMolding.position.set(-2.725, 0, backWallZ);
+  const backLeftMolding = buildWallMoldingRun(6.6, wallH, wallDepth / 2, mats, 4);
+  backLeftMolding.position.set(-2.9, 0, backWallZ);
   room.add(backLeftMolding);
 
-  // Right solid bay: x = +2.75 to +6.2 (width 3.45, center +4.475)
+  // Right solid bay: x = +2.90 to +6.2 (width 3.30, center +4.55)
   const backRightBay = new THREE.Mesh(
-    new THREE.BoxGeometry(3.45, wallH, wallDepth),
+    new THREE.BoxGeometry(3.3, wallH, wallDepth),
     mats.warmPlaster,
   );
-  backRightBay.position.set(4.475, wallH / 2, backWallZ);
+  backRightBay.position.set(4.55, wallH / 2, backWallZ);
   backRightBay.receiveShadow = true;
   room.add(backRightBay);
 
-  const backRightMolding = buildWallMoldingRun(3.45, wallH, wallDepth / 2, mats, 2);
-  backRightMolding.position.set(4.475, 0, backWallZ);
+  const backRightMolding = buildWallMoldingRun(3.3, wallH, wallDepth / 2, mats, 2);
+  backRightMolding.position.set(4.55, 0, backWallZ);
   room.add(backRightMolding);
 
-  // Upper spandrel / lintel wall above the open gallery doorway (x = +0.75 to +2.75, y = 3.65..5.35)
-  const portalCenterX = 1.75;
-  const portalW = 2.0;
-  const portalH = 3.65;
+  // Upper spandrel / lintel wall above the open grand salon doorway (x = +0.40 to +2.90)
   const lintelH = wallH - portalH;
   const portalLintel = new THREE.Mesh(
     new THREE.BoxGeometry(portalW, lintelH, wallDepth),
@@ -1366,7 +1394,7 @@ export function createGalleryRoom(
   portalLintel.receiveShadow = true;
   room.add(portalLintel);
 
-  // Crown cornice bridging seamlessly across the doorway lintel (exact portalW — zero overlap with adjacent bay cornices!)
+  // Crown cornice bridging seamlessly across the doorway lintel
   const portalCornice = new THREE.Mesh(
     new THREE.BoxGeometry(portalW, 0.17, 0.34),
     mats.moldingTrim,
@@ -1433,14 +1461,33 @@ export function createGalleryRoom(
   portalPedimentCap.receiveShadow = true;
   room.add(portalPedimentCap);
 
+  // Subtle brushed-brass threshold inlay marking the passage into the inner Salon Wall
+  const thresholdInlay = new THREE.Mesh(
+    new THREE.BoxGeometry(portalW - 0.22, 0.014, 0.18),
+    mats.brushedBrass,
+  );
+  thresholdInlay.position.set(portalCenterX, 0.008, backFrontZ + 0.04);
+  thresholdInlay.receiveShadow = true;
+  room.add(thresholdInlay);
+
+  // Invisible doorway raycast hotspot so clicking the archway smoothly glides into the Salon Wall
+  const salonPortalHitProxy = new THREE.Mesh(
+    new THREE.PlaneGeometry(portalW - 0.12, portalH - 0.08),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  );
+  salonPortalHitProxy.position.set(portalCenterX, portalH / 2, backFrontZ + 0.04);
+  salonPortalHitProxy.userData = { isSalonPortal: true };
+  room.add(salonPortalHitProxy);
+  const salonPortalAnchor = new THREE.Vector3(portalCenterX, portalH * 0.56, backFrontZ + 0.08);
+
   // Tall fluted classical pilasters dividing the back gallery bays
-  [-5.95, -2.18, 0.58, 2.92, 5.95].forEach((px) => {
+  [-5.95, -2.18, 0.24, 3.06, 5.95].forEach((px) => {
     const pilaster = buildClassicalPilaster(wallH - 0.14, 0.36, mats);
     pilaster.position.set(px, 0, backFrontZ + 0.08);
     room.add(pilaster);
   });
 
-  // Soft vertical corner AO strips cleanly bounded between dado rail and cornice (zero AO plane overlap)
+  // Soft vertical corner AO strips cleanly bounded between dado rail and cornice
   const cornerAoH = wallH - 2.02;
   [-5.76, 5.76].forEach((cx) => {
     const cornerAo = new THREE.Mesh(new THREE.PlaneGeometry(cornerAoH, 0.56), mats.archAo);
@@ -1450,14 +1497,14 @@ export function createGalleryRoom(
     room.add(cornerAo);
   });
 
-  // 4. SUNLIT SECONDARY REAR GALLERY CHAMBER (visible through the open portal at x = +1.75)
+  // 4. GRAND INNER SALON WALL GALLERY CHAMBER (visible through the open archway at x = +1.65)
   const alcoveGroup = new THREE.Group();
   alcoveGroup.position.set(portalCenterX, 0, backWallZ - 0.18);
 
-  const alcoveW = 4.6;
-  const alcoveD = 4.2;
+  const alcoveW = 9.4;
+  const alcoveD = 5.4;
   const alcoveWallMat = new THREE.MeshStandardMaterial({
-    color: 0xebe5da,
+    color: 0xe9e2d6,
     map: mats.warmPlaster.map,
     roughnessMap: mats.warmPlaster.roughnessMap,
     bumpMap: mats.warmPlaster.bumpMap,
@@ -1465,8 +1512,8 @@ export function createGalleryRoom(
     roughness: 0.92,
     metalness: 0.0,
     envMapIntensity: 0.18,
-    emissive: new THREE.Color(0xf0d8b2),
-    emissiveIntensity: 0.02,
+    emissive: new THREE.Color(0xf2dcc0),
+    emissiveIntensity: 0.025,
   });
 
   const alcoveBack = new THREE.Mesh(new THREE.BoxGeometry(alcoveW, wallH, 0.24), alcoveWallMat);
@@ -1474,10 +1521,65 @@ export function createGalleryRoom(
   alcoveBack.receiveShadow = true;
   alcoveGroup.add(alcoveBack);
 
-  const alcoveBackMolding = buildWallMoldingRun(alcoveW, wallH, 0.12, mats, 3);
-  alcoveBackMolding.position.set(0, 0, -alcoveD);
-  alcoveGroup.add(alcoveBackMolding);
+  // Clean low classical baseboard & overhanging crown cornice on the Salon Wall (no dado rail so frames hang floor-to-ceiling)
+  const salonWallFrontZ = -alcoveD + 0.12;
+  const salonBaseboard = new THREE.Mesh(
+    new THREE.BoxGeometry(alcoveW, 0.22, 0.08),
+    mats.moldingTrim,
+  );
+  salonBaseboard.position.set(0, 0.11, salonWallFrontZ + 0.04);
+  salonBaseboard.receiveShadow = true;
+  alcoveGroup.add(salonBaseboard);
 
+  const salonBaseLip = new THREE.Mesh(
+    new THREE.BoxGeometry(alcoveW, 0.032, 0.1),
+    mats.moldingTrim,
+  );
+  salonBaseLip.position.set(0, 0.236, salonWallFrontZ + 0.05);
+  salonBaseLip.receiveShadow = true;
+  alcoveGroup.add(salonBaseLip);
+
+  const salonFloorAo = new THREE.Mesh(new THREE.PlaneGeometry(alcoveW, 0.55), mats.archAo);
+  salonFloorAo.rotation.x = -Math.PI / 2;
+  salonFloorAo.position.set(0, 0.012, salonWallFrontZ + 0.3);
+  salonFloorAo.renderOrder = 1;
+  alcoveGroup.add(salonFloorAo);
+
+  const salonCorniceMid = new THREE.Mesh(
+    new THREE.BoxGeometry(alcoveW, 0.15, 0.22),
+    mats.moldingTrim,
+  );
+  salonCorniceMid.position.set(0, wallH - 0.24, salonWallFrontZ + 0.11);
+  salonCorniceMid.receiveShadow = true;
+  alcoveGroup.add(salonCorniceMid);
+
+  const salonCorniceTop = new THREE.Mesh(
+    new THREE.BoxGeometry(alcoveW, 0.17, 0.34),
+    mats.moldingTrim,
+  );
+  salonCorniceTop.position.set(0, wallH - 0.085, salonWallFrontZ + 0.17);
+  salonCorniceTop.receiveShadow = true;
+  alcoveGroup.add(salonCorniceTop);
+
+  // Overhead brass gallery track rail running along the Salon Wall
+  const salonTrackRail = new THREE.Mesh(
+    new THREE.BoxGeometry(alcoveW - 1.0, 0.045, 0.06),
+    mats.charcoalBronze,
+  );
+  salonTrackRail.position.set(0, wallH - 0.32, salonWallFrontZ + 1.45);
+  alcoveGroup.add(salonTrackRail);
+
+  [-3.2, -1.6, 0, 1.6, 3.2].forEach((lx) => {
+    const fixture = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.052, 0.14, 12),
+      mats.charcoalBronze,
+    );
+    fixture.position.set(lx, wallH - 0.4, salonWallFrontZ + 1.45);
+    fixture.rotation.x = -0.58;
+    alcoveGroup.add(fixture);
+  });
+
+  // Side return walls enclosing the inner Salon Gallery chamber
   [-alcoveW / 2, alcoveW / 2].forEach((sx) => {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.24, wallH, alcoveD), alcoveWallMat);
     side.position.set(sx, wallH / 2, -alcoveD / 2);
@@ -1485,29 +1587,29 @@ export function createGalleryRoom(
     alcoveGroup.add(side);
   });
 
-  // Distant carved gallery viewing bench inside rear chamber for unmistakable multi-room 3D parallax
+  // Inner carved gallery viewing bench positioned cleanly forward for museum depth without occluding bottom frames
   const rearBenchGroup = new THREE.Group();
-  rearBenchGroup.position.set(0, 0, -2.55);
+  rearBenchGroup.position.set(0, 0, -2.15);
   const benchSeat = new THREE.Mesh(
-    new RoundedBoxGeometry(1.48, 0.09, 0.46, 2, 0.014),
+    new RoundedBoxGeometry(1.56, 0.085, 0.44, 2, 0.014),
     mats.carvedCreamStone,
   );
-  benchSeat.position.y = 0.46;
+  benchSeat.position.y = 0.41;
   benchSeat.castShadow = true;
   benchSeat.receiveShadow = true;
   rearBenchGroup.add(benchSeat);
-  [-0.54, 0.54].forEach((lx) => {
+  [-0.58, 0.58].forEach((lx) => {
     const leg = new THREE.Mesh(
-      new RoundedBoxGeometry(0.14, 0.42, 0.36, 2, 0.012),
+      new RoundedBoxGeometry(0.14, 0.37, 0.34, 2, 0.012),
       mats.moldingTrim,
     );
-    leg.position.set(lx, 0.21, 0);
+    leg.position.set(lx, 0.185, 0);
     leg.castShadow = true;
     leg.receiveShadow = true;
     rearBenchGroup.add(leg);
   });
   const benchShadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 0.85),
+    new THREE.PlaneGeometry(1.96, 0.84),
     mats.contactShadow,
   );
   benchShadow.rotation.x = -Math.PI / 2;
@@ -1515,10 +1617,10 @@ export function createGalleryRoom(
   rearBenchGroup.add(benchShadow);
   alcoveGroup.add(rearBenchGroup);
 
-  // Soft warm skylight panel overhead inside rear chamber
+  // Soft warm luminous skylight diffuser overhead inside the Salon Gallery chamber
   const alcoveSkylight = new THREE.Mesh(
-    new THREE.PlaneGeometry(alcoveW - 0.4, alcoveD - 0.4),
-    new THREE.MeshBasicMaterial({ color: 0xefe0c8 }),
+    new THREE.PlaneGeometry(alcoveW - 0.6, alcoveD - 0.6),
+    new THREE.MeshBasicMaterial({ color: 0xf1e3cd }),
   );
   alcoveSkylight.rotation.x = Math.PI / 2;
   alcoveSkylight.position.set(0, wallH - 0.06, -alcoveD / 2);
@@ -1591,7 +1693,7 @@ export function createGalleryRoom(
   skylightDiffuser.position.set(0, wallH + 0.28, -1.1);
   room.add(skylightDiffuser);
 
-  // 7. HANG ALL 14 CONFIGURABLE SALON PICTURE FRAMES FROM GALLERY_WALL_FRAMES
+  // 7. HANG MAIN ROOM GALLERY FRAMES + FLOOR-TO-CEILING INNER SALON WALL FRAMES
   GALLERY_WALL_FRAMES.forEach((frameDef, idx) => {
     const frameObj = buildSalonPictureFrame(
       frameDef,
@@ -1600,6 +1702,8 @@ export function createGalleryRoom(
       mats,
       loader,
       maxAnisotropy,
+      isDisposed,
+      frameHitMeshes,
     );
 
     if (frameDef.wall === 'back') {
@@ -1611,13 +1715,31 @@ export function createGalleryRoom(
     } else if (frameDef.wall === 'right') {
       frameObj.position.set(frameDef.wallPos[0], frameDef.wallPos[1], wallDepth / 2 + 0.008);
       rightWing.add(frameObj);
-    } else if (frameDef.wall === 'rear-alcove') {
-      frameObj.position.set(frameDef.wallPos[0], frameDef.wallPos[1], -alcoveD + 0.13);
-      alcoveGroup.add(frameObj);
     }
   });
 
-  return room;
+  // Hang all curated floor-to-ceiling Salon Wall frames inside the inner chamber
+  SALON_WALL_FRAMES.forEach((frameDef, idx) => {
+    const frameObj = buildSalonPictureFrame(
+      frameDef,
+      GALLERY_WALL_FRAMES.length + idx,
+      portraitUrl,
+      mats,
+      loader,
+      maxAnisotropy,
+      isDisposed,
+      frameHitMeshes,
+    );
+    frameObj.position.set(frameDef.wallPos[0], frameDef.wallPos[1], salonWallFrontZ + 0.008);
+    alcoveGroup.add(frameObj);
+  });
+
+  return {
+    room,
+    salonPortalHitProxy,
+    salonPortalAnchor,
+    frameHitMeshes,
+  };
 }
 
 /**

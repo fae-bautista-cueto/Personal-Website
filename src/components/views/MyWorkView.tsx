@@ -631,10 +631,17 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
               const plateCount = study.artifactsGallery.filter((a) => Boolean(a.image)).length;
 
               return (
-                <button
+                <article
                   key={study.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleOpenStudy(study.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpenStudy(study.id);
+                    }
+                  }}
                   style={{ animationDelay: `${idx * 35}ms` }}
                   className="animate-card-settle museum-card-interactive group flex h-full cursor-pointer flex-col overflow-hidden text-left focus:outline-none"
                 >
@@ -707,7 +714,7 @@ export function MyWorkView({ onBackToRoom, onSwitchSection, isExiting }: MyWorkV
                       </span>
                     </div>
                   </div>
-                </button>
+                </article>
               );
             })}
           </div>
