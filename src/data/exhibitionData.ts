@@ -248,8 +248,7 @@ export const GALLERY_WALL_FRAMES: GalleryWallFrame[] = [
 /**
  * Dramatic Floor-to-Ceiling Inner "Salon Wall" — 21 curated personal photo frames
  * arranged in a dense European salon hang filling the inner rear gallery chamber (9.4m × 5.35m).
- * Zero redundancy with the 13 outer-room frames (`GALLERY_WALL_FRAMES`).
- * Currently 16 of 21 slots hold unique personal photos; 5 corner/edge slots await additional photos.
+ * Zero redundancy with the 13 outer-room frames (`GALLERY_WALL_FRAMES`) — all 21 slots hold unique personal photos.
  */
 export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
   // --- TOP TIER (Upper frieze hang, y ~ 4.18) ---
@@ -261,7 +260,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.18,
     height: 0.78,
     frameStyle: 'walnut-gold',
-    // Awaiting photo (1 of 5)
+    imageUrl: '/assets/aistudio/IMG_0166_de20e9fa.jpg',
     fallbackArt: 'architectural-study',
   },
   {
@@ -318,7 +317,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.16,
     height: 0.78,
     frameStyle: 'antique-bronze',
-    // Awaiting photo (2 of 5)
+    imageUrl: '/assets/aistudio/IMG_9955_e35a880f.JPG',
     fallbackArt: 'coastal-horizon',
   },
 
@@ -438,7 +437,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.16,
     height: 0.72,
     frameStyle: 'antique-bronze',
-    // Awaiting photo (3 of 5)
+    imageUrl: '/assets/aistudio/IMG_9712_6d5a89a9.JPG',
     fallbackArt: 'countryside-landscape',
   },
   {
@@ -461,7 +460,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     height: 0.96,
     frameStyle: 'champagne-mat',
     hasMat: true,
-    imageUrl: '/assets/aistudio/att.5OEiCN1v9lMLmySWh8hndSDvo2NfeZ6IW4cu6k8b2oA_e4e12208.jpg',
+    imageUrl: '/assets/aistudio/6F0514A1-2142-4E94-B866-C2914EAE4E60_da3f36c3.jpg',
     fallbackArt: 'portrait-editorial',
   },
   {
@@ -484,7 +483,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.32,
     height: 0.72,
     frameStyle: 'walnut-gold',
-    // Awaiting photo (4 of 5)
+    imageUrl: '/assets/aistudio/382bfe4c-a316-4b4d-897d-db8ae17227cf_f9162891.jpg',
     fallbackArt: 'pastoral-figures',
   },
   {
@@ -495,7 +494,7 @@ export const SALON_WALL_FRAMES: GalleryWallFrame[] = [
     width: 1.14,
     height: 0.72,
     frameStyle: 'antique-bronze',
-    // Awaiting photo (5 of 5)
+    imageUrl: '/assets/aistudio/IMG_2090_ecc78e02.JPG',
     fallbackArt: 'still-life-vessel',
   },
 ];
