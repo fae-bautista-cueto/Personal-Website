@@ -1,17 +1,36 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { SectionId } from '../data/exhibitionData';
 import { prefersReducedMotion } from '../three/webglUtils';
-import { AboutMeView } from './views/AboutMeView';
-import { ContactView } from './views/ContactView';
-import { MyWorkView } from './views/MyWorkView';
-import { SchoolView } from './views/SchoolView';
-import { SidequestsView } from './views/SidequestsView';
+
+const AboutMeView = lazy(() =>
+  import('./views/AboutMeView').then((m) => ({ default: m.AboutMeView })),
+);
+const ContactView = lazy(() =>
+  import('./views/ContactView').then((m) => ({ default: m.ContactView })),
+);
+const MyWorkView = lazy(() =>
+  import('./views/MyWorkView').then((m) => ({ default: m.MyWorkView })),
+);
+const SchoolView = lazy(() =>
+  import('./views/SchoolView').then((m) => ({ default: m.SchoolView })),
+);
+const SidequestsView = lazy(() =>
+  import('./views/SidequestsView').then((m) => ({ default: m.SidequestsView })),
+);
 
 interface ExhibitFacetHostProps {
   openSection: SectionId | null;
   onBackToRoom: () => void;
   onSwitchSection: (sectionId: SectionId) => void;
 }
+
+const PageLoadingFallback = (
+  <div className="route-page-canvas fixed inset-0 z-30 flex items-center justify-center bg-[#EDE9E1]/95">
+    <span className="font-mono-index text-[10.5px] tracking-[0.16em] text-[#78716C] uppercase">
+      Opening room…
+    </span>
+  </div>
+);
 
 export function ExhibitFacetHost({
   openSection,
@@ -51,9 +70,11 @@ export function ExhibitFacetHost({
     return null;
   }
 
+  let view: React.ReactNode = null;
+
   switch (renderedSection) {
     case 'about-me':
-      return (
+      view = (
         <AboutMeView
           key="about-me"
           onBackToRoom={onBackToRoom}
@@ -61,8 +82,9 @@ export function ExhibitFacetHost({
           isExiting={isExiting}
         />
       );
+      break;
     case 'my-work':
-      return (
+      view = (
         <MyWorkView
           key="my-work"
           onBackToRoom={onBackToRoom}
@@ -70,8 +92,9 @@ export function ExhibitFacetHost({
           isExiting={isExiting}
         />
       );
+      break;
     case 'school':
-      return (
+      view = (
         <SchoolView
           key="school"
           onBackToRoom={onBackToRoom}
@@ -79,8 +102,9 @@ export function ExhibitFacetHost({
           isExiting={isExiting}
         />
       );
+      break;
     case 'sidequests':
-      return (
+      view = (
         <SidequestsView
           key="sidequests"
           onBackToRoom={onBackToRoom}
@@ -88,8 +112,9 @@ export function ExhibitFacetHost({
           isExiting={isExiting}
         />
       );
+      break;
     case 'contact':
-      return (
+      view = (
         <ContactView
           key="contact"
           onBackToRoom={onBackToRoom}
@@ -97,7 +122,10 @@ export function ExhibitFacetHost({
           isExiting={isExiting}
         />
       );
+      break;
     default:
       return null;
   }
+
+  return <Suspense fallback={PageLoadingFallback}>{view}</Suspense>;
 }

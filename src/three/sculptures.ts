@@ -955,6 +955,180 @@ function buildWallMoldingRun(
   return g;
 }
 
+interface QueuedFrameTextureJob {
+  thumbUrl: string | null;
+  fallbackUrl: string;
+  artW: number;
+  artH: number;
+  artMat: THREE.MeshStandardMaterial;
+  fallbackTex: THREE.CanvasTexture | null;
+  isDeferred: boolean;
+  attempts: number;
+}
+
+/**
+ * Maps `/assets/aistudio/<file>.<ext>` to its lightweight 512px WebP 3D wall texture
+ * (`/assets/aistudio/thumbs/<file>.webp`), while keeping the full-res URL for zoom inspection.
+ */
+function toWallThumbUrl(url: string): string | null {
+  if (!url.startsWith('/assets/aistudio/') || url.startsWith('/assets/aistudio/thumbs/')) {
+    return null;
+  }
+  const fileName = url.slice('/assets/aistudio/'.length);
+  const dotIdx = fileName.lastIndexOf('.');
+  if (dotIdx <= 0) return null;
+  return `/assets/aistudio/thumbs/${fileName.slice(0, dotIdx)}.webp`;
+}
+
+/**
+ * Rate-limit-safe, concurrency-bounded Three.js texture queue.
+ * Prevents bursting 34 simultaneous HTTP requests on mount (which can trigger proxy
+ * rate limits / HTTP 429s) by loading max 3 textures at a time with gentle pacing,
+ * automatic retry backoff, and immediate promotion when stepping into the Salon Wall.
+ */
+class GalleryTextureQueue {
+  private readonly loader: THREE.TextureLoader;
+  private readonly maxAnisotropy: number;
+  private readonly isDisposed: () => boolean;
+  private readonly maxConcurrent = 3;
+  private readonly pacingMs = 35;
+
+  private activeCount = 0;
+  private priorityQueue: QueuedFrameTextureJob[] = [];
+  private deferredQueue: QueuedFrameTextureJob[] = [];
+  private deferredUnlocked = false;
+  private timers = new Set<number>();
+
+  constructor(maxAnisotropy: number, isDisposed: () => boolean) {
+    THREE.Cache.enabled = true;
+    this.loader = new THREE.TextureLoader();
+    this.maxAnisotropy = maxAnisotropy;
+    this.isDisposed = isDisposed;
+  }
+
+  enqueue(job: QueuedFrameTextureJob) {
+    if (job.isDeferred && !this.deferredUnlocked) {
+      this.deferredQueue.push(job);
+    } else {
+      this.priorityQueue.push(job);
+    }
+    this.pump();
+  }
+
+  /** Immediately promote all inner Salon Wall textures when the visitor steps inside. */
+  prioritizeDeferred() {
+    if (this.deferredUnlocked) return;
+    this.deferredUnlocked = true;
+    if (this.deferredQueue.length > 0) {
+      this.priorityQueue.unshift(...this.deferredQueue);
+      this.deferredQueue = [];
+    }
+    this.pump();
+  }
+
+  cancelAll() {
+    this.priorityQueue = [];
+    this.deferredQueue = [];
+    this.timers.forEach((id) => window.clearTimeout(id));
+    this.timers.clear();
+  }
+
+  private schedule(fn: () => void, delayMs: number) {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id);
+      if (!this.isDisposed()) fn();
+    }, delayMs);
+    this.timers.add(id);
+  }
+
+  private pump() {
+    if (this.isDisposed()) return;
+
+    while (this.activeCount < this.maxConcurrent) {
+      const next = this.priorityQueue.shift();
+      if (!next) {
+        // Once all primary visible frames finish, gently trickle deferred Salon Wall frames
+        if (this.activeCount === 0 && !this.deferredUnlocked && this.deferredQueue.length > 0) {
+          this.schedule(() => {
+            if (this.isDisposed() || this.deferredUnlocked) return;
+            this.deferredUnlocked = true;
+            this.priorityQueue.push(...this.deferredQueue);
+            this.deferredQueue = [];
+            this.pump();
+          }, 350);
+        }
+        return;
+      }
+
+      this.activeCount++;
+      this.runJob(next);
+    }
+  }
+
+  private runJob(job: QueuedFrameTextureJob) {
+    const urlToLoad = job.thumbUrl ?? job.fallbackUrl;
+
+    this.loader.load(
+      urlToLoad,
+      (tex) => {
+        if (this.isDisposed()) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(this.maxAnisotropy, 8);
+        // Clean center-crop aspect fit so photos never distort inside portrait/landscape frames
+        const img = tex.image as { width?: number; height?: number } | undefined;
+        if (img?.width && img?.height) {
+          const imgAspect = img.width / img.height;
+          const frameAspect = job.artW / job.artH;
+          if (imgAspect > frameAspect) {
+            const repeatX = frameAspect / imgAspect;
+            tex.repeat.set(repeatX, 1);
+            tex.offset.set((1 - repeatX) / 2, 0);
+          } else {
+            const repeatY = imgAspect / frameAspect;
+            tex.repeat.set(1, repeatY);
+            tex.offset.set(0, (1 - repeatY) / 2);
+          }
+        }
+        job.fallbackTex?.dispose();
+        job.artMat.color.setHex(0xffffff);
+        job.artMat.map = tex;
+        job.artMat.needsUpdate = true;
+        this.finishSlot();
+      },
+      undefined,
+      () => {
+        if (this.isDisposed()) return;
+        // If lightweight thumb failed, fall back to full-res URL; otherwise retry with backoff
+        if (job.thumbUrl) {
+          job.thumbUrl = null;
+          this.schedule(() => {
+            this.priorityQueue.push(job);
+            this.pump();
+          }, 250);
+        } else if (job.attempts < 2) {
+          job.attempts++;
+          const backoffMs = job.attempts === 1 ? 650 : 1800;
+          this.schedule(() => {
+            this.priorityQueue.push(job);
+            this.pump();
+          }, backoffMs);
+        }
+        this.finishSlot();
+      },
+    );
+  }
+
+  private finishSlot() {
+    this.activeCount = Math.max(0, this.activeCount - 1);
+    if (this.priorityQueue.length > 0 || (this.activeCount === 0 && this.deferredQueue.length > 0)) {
+      this.schedule(() => this.pump(), this.pacingMs);
+    }
+  }
+}
+
 /**
  * Builds a deeply sculpted museum picture frame (multi-tier ornate gilded, waxed walnut
  * with gilded inner slip, champagne-matted, or antique bronze) with recessed artwork rabbet,
@@ -965,10 +1139,10 @@ function buildSalonPictureFrame(
   index: number,
   portraitUrl: string,
   mats: GalleryMaterials,
-  loader: THREE.TextureLoader,
+  textureQueue: GalleryTextureQueue,
   maxAnisotropy: number,
-  isDisposed: () => boolean,
   frameHitMeshes: THREE.Mesh[],
+  isDeferredLoad: boolean,
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = `gallery-frame-${frame.id}`;
@@ -1130,58 +1304,34 @@ function buildSalonPictureFrame(
     group.add(bevelRim);
   }
 
-  // Artwork canvas material: starts with curated procedural oil painting/etching,
-  // and cleanly loads custom `imageUrl` (or Faye's portrait for the hero frame) when available.
-  const fallbackTex = createGalleryPaintingCanvasTexture(
-    frame.fallbackArt,
-    maxAnisotropy,
-    index + 1,
-  );
+  const resolvedUrl =
+    frame.imageUrl ?? (frame.id === 'back-center-portrait' ? portraitUrl : undefined);
+
+  // Skip generating 34 heavy 512x512 procedural canvases on startup when a real photo URL is present;
+  // show a quiet warm-linen ground until the lightweight WebP texture streams in.
+  const fallbackTex = resolvedUrl
+    ? null
+    : createGalleryPaintingCanvasTexture(frame.fallbackArt, maxAnisotropy, index + 1);
+
   const artMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+    color: resolvedUrl ? 0xe7dfd1 : 0xffffff,
     map: fallbackTex,
     roughness: frame.hasMat ? 0.78 : 0.56,
     metalness: 0.02,
     envMapIntensity: frame.hasMat ? 0.35 : 0.52,
   });
 
-  const resolvedUrl =
-    frame.imageUrl ?? (frame.id === 'back-center-portrait' ? portraitUrl : undefined);
-
   if (resolvedUrl) {
-    loader.load(
-      resolvedUrl,
-      (tex) => {
-        if (isDisposed()) {
-          tex.dispose();
-          return;
-        }
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(maxAnisotropy, 8);
-        // Clean center-crop aspect fit so photos never distort inside portrait/landscape frames
-        const img = tex.image as { width?: number; height?: number } | undefined;
-        if (img?.width && img?.height) {
-          const imgAspect = img.width / img.height;
-          const frameAspect = artW / artH;
-          if (imgAspect > frameAspect) {
-            const repeatX = frameAspect / imgAspect;
-            tex.repeat.set(repeatX, 1);
-            tex.offset.set((1 - repeatX) / 2, 0);
-          } else {
-            const repeatY = imgAspect / frameAspect;
-            tex.repeat.set(1, repeatY);
-            tex.offset.set(0, (1 - repeatY) / 2);
-          }
-        }
-        fallbackTex.dispose();
-        artMat.map = tex;
-        artMat.needsUpdate = true;
-      },
-      undefined,
-      () => {
-        // Silently keep procedural artwork fallback if photo fails to load
-      },
-    );
+    textureQueue.enqueue({
+      thumbUrl: toWallThumbUrl(resolvedUrl),
+      fallbackUrl: resolvedUrl,
+      artW,
+      artH,
+      artMat,
+      fallbackTex,
+      isDeferred: isDeferredLoad,
+      attempts: 0,
+    });
   }
 
   const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
@@ -1237,6 +1387,8 @@ export interface GalleryRoomBuildResult {
   salonPortalHitProxy: THREE.Mesh;
   salonPortalAnchor: THREE.Vector3;
   frameHitMeshes: THREE.Mesh[];
+  prioritizeSalonWall: () => void;
+  cancelPendingLoads: () => void;
 }
 
 export function createGalleryRoom(
@@ -1247,7 +1399,7 @@ export function createGalleryRoom(
 ): GalleryRoomBuildResult {
   const room = new THREE.Group();
   const wallH = 5.35;
-  const loader = new THREE.TextureLoader();
+  const textureQueue = new GalleryTextureQueue(maxAnisotropy, isDisposed);
   const frameHitMeshes: THREE.Mesh[] = [];
 
   // 1. Wide sunlit honey-oak French chevron parquet wood floor (receives real shadows directly; no overlapping shadowCatcher)
@@ -1694,16 +1846,22 @@ export function createGalleryRoom(
   room.add(skylightDiffuser);
 
   // 7. HANG MAIN ROOM GALLERY FRAMES + FLOOR-TO-CEILING INNER SALON WALL FRAMES
-  GALLERY_WALL_FRAMES.forEach((frameDef, idx) => {
+  // Load front-facing back-wall frames first so the establishing view sharpens immediately
+  const orderedMainFrames = [
+    ...GALLERY_WALL_FRAMES.filter((f) => f.wall === 'back'),
+    ...GALLERY_WALL_FRAMES.filter((f) => f.wall !== 'back'),
+  ];
+
+  orderedMainFrames.forEach((frameDef, idx) => {
     const frameObj = buildSalonPictureFrame(
       frameDef,
       idx,
       portraitUrl,
       mats,
-      loader,
+      textureQueue,
       maxAnisotropy,
-      isDisposed,
       frameHitMeshes,
+      false,
     );
 
     if (frameDef.wall === 'back') {
@@ -1718,17 +1876,26 @@ export function createGalleryRoom(
     }
   });
 
-  // Hang all curated floor-to-ceiling Salon Wall frames inside the inner chamber
+  // Hang all curated floor-to-ceiling Salon Wall frames inside the inner chamber;
+  // frames visible straight through the archway load in primary pass, others trickle politely afterward
+  const archwayVisibleSalonIds = new Set([
+    'salon-hero-center',
+    'salon-bot-3',
+    'salon-bot-4',
+    'salon-top-3',
+    'salon-top-4',
+  ]);
+
   SALON_WALL_FRAMES.forEach((frameDef, idx) => {
     const frameObj = buildSalonPictureFrame(
       frameDef,
       GALLERY_WALL_FRAMES.length + idx,
       portraitUrl,
       mats,
-      loader,
+      textureQueue,
       maxAnisotropy,
-      isDisposed,
       frameHitMeshes,
+      !archwayVisibleSalonIds.has(frameDef.id),
     );
     frameObj.position.set(frameDef.wallPos[0], frameDef.wallPos[1], salonWallFrontZ + 0.008);
     alcoveGroup.add(frameObj);
@@ -1739,6 +1906,8 @@ export function createGalleryRoom(
     salonPortalHitProxy,
     salonPortalAnchor,
     frameHitMeshes,
+    prioritizeSalonWall: () => textureQueue.prioritizeDeferred(),
+    cancelPendingLoads: () => textureQueue.cancelAll(),
   };
 }
 

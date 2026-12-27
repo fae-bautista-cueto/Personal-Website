@@ -41,6 +41,7 @@ import { useArtworkInspect, type ArtworkSourceRect } from './ArtworkInspectModal
 interface MuseumRoomCanvasProps {
   activeSection: SectionId | null;
   resetNonce: number;
+  isOccluded?: boolean;
   onSelectSection: (sectionId: SectionId) => void;
   onTweenArrived: (sectionId: SectionId | null) => void;
   onSkipToIndex?: () => void;
@@ -133,6 +134,7 @@ function projectArtMeshToScreenRect(
 export function MuseumRoomCanvas({
   activeSection,
   resetNonce,
+  isOccluded = false,
   onSelectSection,
   onTweenArrived,
   onSkipToIndex,
@@ -144,6 +146,8 @@ export function MuseumRoomCanvas({
   const onArrivedRef = useRef(onTweenArrived);
   const onSalonChangeRef = useRef(onSalonModeChange);
   const triggerTweenRef = useRef<((dest: CameraDestination) => void) | null>(null);
+  const pauseLoopRef = useRef(false);
+  const resumeLoopRef = useRef<(() => void) | null>(null);
 
   const { openInspect, isOpen: isArtworkInspectOpen } = useArtworkInspect();
   const openInspectRef = useRef(openInspect);
@@ -160,6 +164,19 @@ export function MuseumRoomCanvas({
   onSalonChangeRef.current = onSalonModeChange;
   openInspectRef.current = openInspect;
   isArtworkInspectOpenRef.current = isArtworkInspectOpen;
+
+  // Pause the 3D render loop when completely covered by a full-page view (after its fade-in settles)
+  useEffect(() => {
+    if (!isOccluded) {
+      pauseLoopRef.current = false;
+      resumeLoopRef.current?.();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      pauseLoopRef.current = true;
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, [isOccluded]);
 
   const setSalonState = useCallback((next: boolean) => {
     inSalonWallRef.current = next;
@@ -349,6 +366,8 @@ export function MuseumRoomCanvas({
       salonPortalHitProxy,
       salonPortalAnchor,
       frameHitMeshes,
+      prioritizeSalonWall,
+      cancelPendingLoads,
     } = createGalleryRoom(mats, getActivePortraitImage(), maxAniso, () => disposed);
     scene.add(galleryRoom);
 
@@ -486,6 +505,7 @@ export function MuseumRoomCanvas({
       tween.startTime = performance.now();
       tween.duration = destination === 'salon-wall' ? 920 : 750;
       tween.active = true;
+      resumeLoopRef.current?.();
     };
 
     triggerTweenRef.current = startCameraTween;
@@ -695,6 +715,7 @@ export function MuseumRoomCanvas({
             hoveredSalonPortal = false;
             hoveredFrameMesh = null;
             projectLabel(null);
+            prioritizeSalonWall();
             setSalonState(true);
             startCameraTween('salon-wall');
           } else {
@@ -750,11 +771,52 @@ export function MuseumRoomCanvas({
 
     let frameId = 0;
     let timerId = 0;
+    let loopRunning = false;
     let elapsed = 0;
     let lastTime = performance.now();
 
+    const shouldPause = () =>
+      document.hidden || (pauseLoopRef.current && !tween.active);
+
+    const scheduleNextFrame = () => {
+      if (disposed || shouldPause()) {
+        loopRunning = false;
+        return;
+      }
+      if (isSoftwareGl) {
+        scheduleAfterDraw(renderer, tick, (id) => {
+          timerId = id;
+        });
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const resumeLoop = () => {
+      if (disposed || loopRunning || shouldPause()) return;
+      loopRunning = true;
+      lastTime = performance.now();
+      tick();
+    };
+    resumeLoopRef.current = resumeLoop;
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        resumeLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const tick = () => {
-      if (disposed) return;
+      if (disposed) {
+        loopRunning = false;
+        return;
+      }
+
+      if (shouldPause()) {
+        loopRunning = false;
+        return;
+      }
 
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -848,20 +910,18 @@ export function MuseumRoomCanvas({
         renderer.render(scene, camera);
       }
 
-      if (isSoftwareGl) {
-        scheduleAfterDraw(renderer, tick, (id) => {
-          timerId = id;
-        });
-      } else {
-        frameId = requestAnimationFrame(tick);
-      }
+      scheduleNextFrame();
     };
 
-    tick();
+    resumeLoop();
 
     return () => {
       disposed = true;
+      loopRunning = false;
       triggerTweenRef.current = null;
+      resumeLoopRef.current = null;
+      cancelPendingLoads();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(frameId);
       window.clearTimeout(timerId);
       resizeObserver.disconnect();

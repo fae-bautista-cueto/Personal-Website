@@ -215,6 +215,7 @@ export default function App() {
           <MuseumRoomCanvas
             activeSection={activeSection}
             resetNonce={resetNonce}
+            isOccluded={Boolean(openPageSection || unknownRoutePath)}
             onSelectSection={handleSelectSectionFromRoom}
             onTweenArrived={handleTweenArrived}
             onSkipToIndex={() => handleSwitchSectionFromPage('my-work')}
