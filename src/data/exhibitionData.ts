@@ -1,4 +1,5 @@
 export type SectionId = 'about-me' | 'my-work' | 'school' | 'sidequests' | 'contact';
+export type LegalPageId = 'privacy' | 'terms';
 
 export interface CameraPreset {
   position: [number, number, number];
@@ -589,8 +590,12 @@ export interface ExperienceItem {
   role: string;
   organization: string;
   location: string;
+  isCurrent?: boolean;
+  subtitleNote?: string;
   highlights: string[];
   tools?: string[];
+  /** Optional linked case study ID in WORK_CASE_STUDIES */
+  caseStudyId?: string;
   /** Optional artifact/workplace image URL; falls back cleanly to an editorial artifact plate */
   image?: string;
   imageAlt: string;
@@ -666,16 +671,43 @@ export const ABOUT_ME_DATA = {
 
   experience: [
     {
+      id: 'ripeos-llc',
+      period: 'July 2026 – Present',
+      role: 'Operations & Lead Research Associate',
+      organization: 'RIPEOS LLC',
+      location: 'Remote · U.S. Civic-Tech / Political-Operations Client',
+      isCurrent: true,
+      subtitleNote: 'Embedded with a U.S. civic-tech / political-operations client',
+      highlights: [
+        'Architected USA Elections Master CRM with per-candidate dossier, live dashboard, and candidate tracking IDs.',
+        'Piloting an election alert & RSS lead-ingestion workflow with Google Apps Script and Google AI Studio for AI automation.',
+        'Completed electoral analysis across a 193-precinct workbook; built a Felt map and a ClickUp election calendar.',
+        'Monitored and ran email outreach pipelines via automated Google Apps Script system, and tracked workflows across ClickUp, Clockify and Monday.com for 50 U.S. states.',
+        'Authored SOPs, process maps and onboarding guides for departmental process documentation, workflow mapping.',
+      ],
+      tools: [
+        'Google Apps Script',
+        'Google AI Studio',
+        'Felt',
+        'ClickUp',
+        'Clockify',
+        'Monday.com',
+      ],
+      imageAlt: 'RIPEOS LLC Operations & Lead Research Associate',
+      artifactCaption: 'RIPEOS LLC · July 2026 – Present',
+    },
+    {
       id: 'leansprintr-taotter',
       period: 'March – June 2026',
       role: 'Marketing & TOFU Engagements Lead',
       organization: 'Leansprintr (Taotter Corp.)',
       location: 'Wilmington, DE (Remote)',
       highlights: [
-        'Led end-to-end organic marketing efforts for acquisition and top-of-funnel engagement strategy.',
-        'Leveraged AI to create an end-to-end workflow for automated social media content production (ideation to publishing to engagement) using Claude MCP, Notion, Canva AI, Gamma, and Buffer with minimal oversight.',
+        'Owned organic acquisition and top-of-funnel engagement strategy.',
+        'Built an AI social content pipeline from ideation to publishing using Claude MCP, Notion, Canva AI, Gamma, and Buffer.',
       ],
       tools: ['Claude MCP', 'Notion', 'Canva AI', 'Gamma', 'Buffer'],
+      caseStudyId: 'taotter-csm-comms',
       image: '/assets/aistudio/for_contra_561deee0.png',
       imageAlt: 'Taotter Corp. & Leansprintr team, Web Summit, Zoom operations, and Miro roadmap collage',
       artifactCaption: 'Leansprintr (Taotter Corp.) · March – June 2026',
@@ -687,11 +719,11 @@ export const ABOUT_ME_DATA = {
       organization: 'Sprint Milestone Ltd.',
       location: 'Quarry Bay, Hong Kong (Remote, freelance)',
       highlights: [
-        'Lead support for partner marketing campaign management and execution (SG/HK/MY), defining an 8-week campaign plan (timeline, scope, roles, tasks).',
-        'Created a SIPOC to analyze process flow and helped develop the APAC partner campaign operations playbook.',
-        'Owned data governance for email campaigns, marketing research, B2B strategy development, organic social media content, brand tone of voice, content pillars, templates, and email analytics.',
+        'Led SG/HK/MY partner campaign execution via an 8-week plan and co-built the APAC partner ops playbook using SIPOC analysis.',
+        'Owned email data governance, B2B strategy, brand tone of voice, content pillars, templates, and email analytics.',
       ],
       tools: ['SIPOC', 'APAC Campaign Playbook', 'Data Governance', 'Email Analytics'],
+      caseStudyId: 'sprint-milestone',
       image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__5__047dfe9b.png',
       imageAlt: 'Sprint Milestone Ltd. Alteryx partner campaign ads and B2B AI governance content library',
       artifactCaption: 'Sprint Milestone Ltd. · Oct 2025 – Feb 2026',
@@ -703,11 +735,11 @@ export const ABOUT_ME_DATA = {
       organization: 'Bris Avrohom of Fair Lawn',
       location: 'New Jersey, US (Remote, contract)',
       highlights: [
-        'Managed backend operations via ShulCloud (SOPs, registration workflows, recurring reports) across preschool (Alef PreSchool), day camp (Fair Lawn Jewish Day Camp), and community events.',
-        'Built semi-automated Google Sheets + Apps Script systems for payments, budgeting, data entry, governance, and staffing.',
-        'Created marketing assets: flyers, HTML landing pages, Facebook events, email newsletter sequences, and multi-channel social campaigns.',
+        'Ran ShulCloud backend SOPs, registration workflows, and recurring reports across preschool, day camp, and community programs.',
+        'Built semi-automated Google Sheets + Apps Script trackers for payments, budgeting, staffing, and event campaigns.',
       ],
       tools: ['ShulCloud', 'Google Sheets', 'Apps Script', 'HTML'],
+      caseStudyId: 'bris-avrohom',
       image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__4__51b73235.png',
       imageAlt: 'Bris Avrohom of Fair Lawn Ask Fair Lawn survey post and 2025 community Facebook events',
       artifactCaption: 'Bris Avrohom of Fair Lawn · March – June 2025',
@@ -719,9 +751,10 @@ export const ABOUT_ME_DATA = {
       organization: 'Meaningful Travels Greenland',
       location: 'Nuuk, Greenland (Remote, contract)',
       highlights: [
-        'Supported the managing partner 1-on-1 for seasonal cruise tour excursion operations, vendor/supplier communications, and logistics.',
-        'Built a seasonal deployment mastersheet, internal operational trackers, SOPs, workflows, and a pitch deck for funding to a Greenland-based institution.',
+        'Supported the managing partner 1-on-1 across seasonal cruise excursion logistics and supplier coordination.',
+        'Built the seasonal deployment mastersheet, Notion Company OS, General Operations Manual, and institutional funding pitch deck.',
       ],
+      caseStudyId: 'meaningful-travels-greenland',
       image: '/assets/aistudio/for_contra__3__006f9da7.png',
       imageAlt: 'Meaningful Travels Greenland operations manual, Notion Company OS, cruise schedule, and team photo collage',
       artifactCaption: 'Meaningful Travels Greenland · June 2024 – Feb 2025',
@@ -733,10 +766,11 @@ export const ABOUT_ME_DATA = {
       organization: 'Eight Media Online Solutions PH',
       location: 'Laguna, Philippines (Remote, contract)',
       highlights: [
-        'Delivered organic content and data-driven strategy for 10+ local and US-based brands alongside a cross-functional team.',
-        'Wrote social media content calendars and ad copy for Facebook and Google ads; helped manage monthly ERR targets (4–12%) across the client pipeline.',
+        'Delivered organic content calendars and Facebook/Google ad copy across 10+ local and US-based brands.',
+        'Managed monthly ERR targets (4–12%) and Meta Business portfolio reporting across the client pipeline.',
       ],
       tools: ['Facebook Ads', 'Google Ads'],
+      caseStudyId: 'eight-media-ph',
       image: '/assets/aistudio/for_contra__2__4a5bed81.png',
       imageAlt: 'Eight Media Online Solutions PH Meta Business portfolio, follower growth, reach metrics, and team collage',
       artifactCaption: 'Eight Media Online Solutions PH · July 2024 – Feb 2025',
@@ -748,9 +782,10 @@ export const ABOUT_ME_DATA = {
       organization: 'Taotter Corp.',
       location: 'Wilmington, DE (Remote, full-time contract)',
       highlights: [
-        "Co-led operations and client delivery across Taotter's concierge-style startup support model as they gathered $110k in pre-seed funding.",
-        'Developed and refined operating systems to scale the concierge agency arm into a structured services hub.',
+        "Co-led operations and client delivery across Taotter's concierge startup model as they raised $110k in pre-seed funding.",
+        'Built repeatable operating systems to scale the concierge arm into a structured services hub.',
       ],
+      caseStudyId: 'taotter-csm-comms',
       image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__6__fc22df33.png',
       imageAlt: 'Taotter Corp. Instagram content grids and landing page design showcase',
       artifactCaption: 'Taotter Corp. · June 2023 – May 2024',
@@ -762,9 +797,10 @@ export const ABOUT_ME_DATA = {
       organization: 'Taotter Corp.',
       location: 'Wilmington, DE (Remote, part-time contract)',
       highlights: [
-        'Supported growth from $700 AOV to ~$5–10K MRR through high-touch strategic ops, proposal design, and customer factory verticals.',
-        'Assisted startup clients across the US, UK, and MENA regions (including PlanMySupps, SamurAI Innovations, Foodster Qatar, Rivage Qatar, Bookandine Qatar).',
+        'Helped grow revenue from $700 AOV to ~$5–10K MRR via strategic ops, proposal design, and customer factory verticals.',
+        'Supported startup clients across the US, UK, and MENA (PlanMySupps, SamurAI Innovations, Foodster, Rivage, Bookandine Qatar).',
       ],
+      caseStudyId: 'taotter-csm-comms',
       image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__7__1ec95abe.png',
       imageAlt: 'Taotter startup client deliverables for Foodster Qatar, Rivage Qatar, Bookandine Qatar, and social campaigns',
       artifactCaption: 'Taotter Corp. · Feb 2022 – May 2023',
@@ -1084,47 +1120,47 @@ export interface CurrentlyFactItem {
 export const PERSONAL_STORY_DATA = {
   displayName: 'fae',
   headlineMain: 'hi, i’m fae.',
-  headlineAside: '(this is the room without the slide decks.)',
+  headlineAside: '(no slide decks in here.)',
   shortBio:
-    'pull up a chair—if we were talking over iced coffee, here’s the short version: i live in a renovated little house in sto. tomas, batangas (formerly my grandma’s storage unit, now somehow a functioning tiny home). by day i do remote ops and strategy for startups across time zones; by 2am i’m usually tinkering with tiny web apps just to see if an idea works. i write prose and poetry as one messy, unified body of work, and i’m in a ph ↔ fi long-distance relationship—so a lot of what i make starts as a small, handmade way to bridge nine thousand kilometers.',
+    'i live in a renovated tiny home in sto. tomas, batangas—formerly my grandma’s storage unit. by day, i run remote ops and strategy across time zones; by 2am, i tinker with tiny web apps and write poetry in my notes app. most things i make start as a small way to bridge 9,000 kilometers.',
   locationLabel: 'fae · sto. tomas',
   marginNoteLabel: 'margin note ✦',
   marginNoteText:
-    'yes, i do actually enjoy spreadsheets and sop manuals. no, that does not stop me from writing dramatic poems in the notes app at midnight.',
+    'yes, i genuinely love spreadsheets and sops. no, that won’t stop me from writing dramatic poems at midnight.',
   chapters: [
     {
       index: '01',
       kicker: 'home',
-      title: 'grandma’s old storage unit, turned tiny home',
-      body: 'home is a renovated little house in sto. tomas, batangas—which used to be my grandma’s storage unit before we gave it fresh walls, decent light, and a second life. working remotely across distant time zones can make you feel like you live inside a browser tab, so having a tiny, pieced-together place of my own keeps my feet on the floor.',
-      marginNote: 'my grandma’s old storage unit turned tiny home',
+      title: 'grandma’s storage unit, turned tiny home',
+      body: 'fresh walls, decent light, and a second life in sto. tomas, batangas. when your work lives across browser tabs and time zones, four small walls of your own keep you grounded.',
+      marginNote: 'storage unit → tiny home',
     },
     {
       index: '02',
       kicker: 'writing',
-      title: 'prose & poetry as one messy, unified body of work',
-      body: 'i’ve never really known where my prose ends and my poetry starts, so i stopped separating them. four chapbooks, half-finished essays, and late-night margins all live on the same shelf—just my running attempt to pay attention, keep honest records of grief and devotion, and catch small feelings before they evaporate.',
-      marginNote: 'one messy shelf, zero pretension',
+      title: 'prose & poetry on one messy shelf',
+      body: 'i never figured out where my prose ends and my poetry begins, so i stopped separating them. four chapbooks, late-night drafts, and honest records of grief and devotion—zero pretension.',
+      marginNote: 'one shelf, zero pretension',
     },
     {
       index: '03',
       kicker: 'rituals',
-      title: 'iced coffee afternoons & spontaneous staycations',
-      body: 'most of my best thinking happens at a corner café table with an iced coffee and no agenda for two hours. and whenever the week gets too loud, i am very easily convinced into a spontaneous staycation—pack a small bag, trade my usual four walls for a new view, and let my brain unclench.',
-      marginNote: 'iced coffee fixes at least 60% of problems',
+      title: 'iced coffee & spontaneous staycations',
+      body: 'my best thinking happens at a corner café with an iced coffee and nowhere to be. when a week gets too loud, i pack a small bag and trade my usual walls for a new view.',
+      marginNote: 'iced coffee fixes 60% of problems',
     },
     {
       index: '04',
       kicker: '2am builds',
-      title: 'remote ops by day, tiny web apps at 2am',
-      body: 'during daylight hours i’m the person untangling workflows, writing copy, and keeping founder projects moving. after midnight, i tinker—building interactive reflection journals, scratch-off countdowns, and little websites that feel more like folded zines or handwritten notes than polite corporate software.',
+      title: 'ops by day, tiny web apps at 2am',
+      body: 'daylight is for untangling workflows and keeping teams moving. midnight is for building reflection journals, countdowns, and odd little web tools that feel more like folded notes than corporate software.',
       marginNote: 'mildly feral sidequest energy',
     },
     {
       index: '05',
       kicker: 'ph ↔ fi',
-      title: 'building small things across two clocks',
-      body: 'being in a long-distance relationship between the philippines and finland turns ordinary affection into a timezone math problem—checking helsinki’s clock before saying good morning, mailing little digital postcards across continents, and accidentally turning our long-distance keepsakes into a whole boutique internet studio.',
+      title: 'keeping two clocks in my head',
+      body: 'a philippines–finland long-distance relationship turns everyday affection into timezone math—checking helsinki’s clock before saying good morning and sending handmade web keepsakes across continents.',
       marginNote: 'manila ↔ helsinki (gmt+8 / gmt+2)',
     },
   ] as PersonalStoryChapter[],
@@ -1132,7 +1168,7 @@ export const PERSONAL_STORY_DATA = {
     {
       label: 'location',
       value: 'sto. tomas, ph',
-      detail: 'grandma’s old storage unit → tiny home',
+      detail: 'grandma’s storage unit → tiny home',
     },
     {
       label: 'time zone',
@@ -1146,8 +1182,8 @@ export const PERSONAL_STORY_DATA = {
     },
     {
       label: 'vibe',
-      value: 'a little obtuse, emotionally aware',
-      detail: 'ops brain by day · 2am tinkerer',
+      value: 'ops brain · 2am tinkerer',
+      detail: 'spreadsheets by day, poems by night',
     },
   ] as CurrentlyFactItem[],
 };
@@ -1214,70 +1250,31 @@ export const WORK_LENSES: { id: WorkViewLens; label: string; hint: string }[] = 
 
 export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   {
-    id: 'leansprintr-taotter',
-    accession: 'W-01',
-    title: 'Organic Acquisition & AI-Automated Social Content Pipeline',
-    client: 'Leansprintr (Taotter Corp.)',
-    year: 'March – June 2026',
-    role: 'Marketing & TOFU Engagements Lead',
-    scope: 'End-to-end organic acquisition, top-of-funnel engagement strategy & AI social content automation (Wilmington, DE · Remote)',
-    tags: ['Growth & Copy', 'Systems & Ops'],
-    image: '/assets/aistudio/for_contra_561deee0.png',
-    imageAlt: 'Taotter Corp. & Leansprintr team, Web Summit, Zoom operations, and Miro roadmap collage',
-    context:
-      'Leansprintr needed consistent top-of-funnel visibility and organic acquisition without requiring heavy manual oversight or fragmented content production handoffs.',
-    systemExecution:
-      'Led end-to-end organic marketing efforts for acquisition and TOFU engagement strategy, and built an AI-powered social media production workflow running from ideation through publishing to engagement with minimal oversight.',
-    impactSummary:
-      'Turned organic social content and top-of-funnel engagement into an autonomous, repeatable AI-assisted pipeline connecting ideation, design, decks, and scheduling.',
-    impactHighlights: [
-      'Owned end-to-end organic marketing for acquisition and top-of-funnel (TOFU) engagement strategy',
-      'Built an automated AI content pipeline covering ideation, creation, publishing, and engagement',
-      'Operated the full stack across Claude MCP, Notion, Canva AI, Gamma, and Buffer with minimal oversight',
-    ],
-    workflows: [
-      'Claude MCP + Notion Ideation & Content Queue',
-      'Canva AI & Gamma Visual / Carousel Asset Production',
-      'Buffer Automated Publishing & TOFU Engagement Loop',
-    ],
-    tools: ['Claude MCP', 'Notion', 'Canva AI', 'Gamma', 'Buffer'],
-    artifactsGallery: [
-      {
-        id: 'ls-os',
-        title: 'Taotter & Leansprintr Proof Collage',
-        type: 'Team & Operations Proof',
-        caption: 'Remote team operations, Web Summit presence, Zoom syncs, and Miro roadmap planning across Taotter & Leansprintr.',
-        image: '/assets/aistudio/for_contra_561deee0.png',
-        imageAlt: 'Taotter Corp. & Leansprintr remote team, Miro strategy board, and Web Summit collage',
-      },
-    ],
-  },
-  {
     id: 'sprint-milestone',
-    accession: 'W-02',
+    accession: 'W-01',
     title: 'APAC Partner Campaign Operations, SIPOC & Email Governance',
     client: 'Sprint Milestone Ltd.',
     year: 'Oct 2025 – Feb 2026',
     role: 'Marketing Operations Specialist',
-    scope: 'SG/HK/MY partner campaign execution, 8-week campaign planning, SIPOC process analysis & B2B marketing governance (Quarry Bay, Hong Kong · Remote, freelance)',
+    scope: 'SG/HK/MY partner campaigns, 8-week campaign plan, SIPOC playbook & B2B governance',
     tags: ['Systems & Ops', 'Brand & Campaigns', 'Growth & Copy'],
     image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__5__047dfe9b.png',
     imageAlt: 'Sprint Milestone Ltd. Alteryx partner campaign ads and B2B AI governance carousel library',
     context:
       'Running multi-market B2B partner campaigns across Singapore, Hong Kong, and Malaysia required structured execution timelines, documented operational flows, and reliable data governance.',
     systemExecution:
-      'Served as lead support for SG/HK/MY partner marketing campaigns by defining an 8-week campaign plan (timeline, scope, roles, tasks), mapping process flow via SIPOC to co-develop the APAC partner campaign operations playbook, and owning email data governance, B2B strategy, content pillars, brand tone of voice, templates, and analytics.',
+      'Defined an 8-week SG/HK/MY partner campaign plan, mapped process flow via SIPOC to co-develop the APAC partner operations playbook, and owned email data governance, B2B strategy, content pillars, brand tone, templates, and analytics.',
     impactSummary:
       'Brought clear operational governance and repeatable APAC campaign structure across partner execution, email data, organic social, and B2B content systems.',
     impactHighlights: [
       'Defined an 8-week SG/HK/MY partner campaign plan detailing timeline, scope, roles, and tasks',
-      'Built a SIPOC process-flow analysis and helped develop the APAC partner campaign operations playbook',
-      'Owned email campaign data governance, marketing research, B2B strategy, brand tone of voice, content pillars, templates, and email analytics',
+      'Built a SIPOC process-flow analysis and co-developed the APAC partner campaign operations playbook',
+      'Owned email campaign data governance, B2B strategy, brand tone, content pillars, and analytics',
     ],
     workflows: [
-      '8-Week SG/HK/MY Partner Campaign Plan (Timeline, Scope, Roles & Tasks)',
-      'SIPOC Process Analysis → APAC Partner Campaign Operations Playbook',
-      'Email Campaign Data Governance, Content Pillars & Performance Analytics',
+      '8-Week SG/HK/MY Partner Campaign Plan',
+      'SIPOC Process Analysis → APAC Operations Playbook',
+      'Email Data Governance & Performance Analytics',
     ],
     tools: ['SIPOC', 'APAC Campaign Playbook', 'Data Governance', 'Email Analytics', 'B2B Strategy'],
     artifactsGallery: [
@@ -1285,7 +1282,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         id: 'sm-partner-campaigns',
         title: 'Alteryx Partner Ads & B2B AI Governance Content Library',
         type: 'Partner Campaigns & Content Ops',
-        caption: 'APAC partner campaign creatives with Alteryx ("26 hours a week in a spreadsheet?", "Why 60% of AI projects fail") alongside the Canva library of B2B AI governance and 2026 data strategy carousels.',
+        caption: 'APAC partner campaign creatives with Alteryx alongside the Canva library of B2B AI governance and 2026 data strategy carousels.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__5__047dfe9b.png',
         imageAlt: 'Sprint Milestone Ltd. Alteryx partner campaign ads and Canva slide grid of B2B AI governance posts',
       },
@@ -1293,30 +1290,30 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   },
   {
     id: 'bris-avrohom',
-    accession: 'W-03',
+    accession: 'W-02',
     title: 'ShulCloud Backend Operations, Apps Script Automation & Community Campaigns',
     client: 'Bris Avrohom of Fair Lawn',
     year: 'March – June 2025',
     role: 'Operations Specialist',
-    scope: 'ShulCloud backend SOPs, Google Sheets + Apps Script automation & multi-channel community marketing (New Jersey, US · Remote, contract)',
+    scope: 'ShulCloud SOPs, Google Sheets + Apps Script automation & multi-channel community marketing',
     tags: ['Systems & Ops', 'Brand & Campaigns'],
     image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__4__51b73235.png',
     imageAlt: 'Bris Avrohom of Fair Lawn Ask Fair Lawn survey campaign and 2025 community Facebook events',
     context:
       'Coordinating registrations, staffing, budgeting, and event promotion across Alef PreSchool, Fair Lawn Jewish Day Camp, and community programs required tighter backend systems and timely marketing collateral.',
     systemExecution:
-      'Managed backend operations in ShulCloud (SOPs, registration workflows, recurring reports), engineered semi-automated Google Sheets + Apps Script trackers for payments, budgeting, data entry, governance, and staffing, and produced multi-channel campaign collateral.',
+      'Managed backend operations in ShulCloud (SOPs, registration workflows, recurring reports), engineered semi-automated Google Sheets + Apps Script trackers for payments, budgeting, governance, and staffing, and produced multi-channel campaign collateral.',
     impactSummary:
       'Unified school, day camp, and community backend operations while automating administrative trackers and shipping ready-to-publish event marketing assets.',
     impactHighlights: [
-      'Managed ShulCloud SOPs, registration workflows, and recurring reports across Alef PreSchool, Fair Lawn Jewish Day Camp, and community events',
-      'Built semi-automated Google Sheets + Apps Script systems for payments, budgeting, data entry, governance, and staffing',
-      'Produced flyers, HTML landing pages, Facebook events, email newsletter sequences, and multi-channel social campaigns',
+      'Managed ShulCloud SOPs, registration workflows, and recurring reports across preschool, day camp, and community events',
+      'Built semi-automated Google Sheets + Apps Script systems for payments, budgeting, data entry, and staffing',
+      'Produced flyers, HTML landing pages, Facebook events, email sequences, and multi-channel social campaigns',
     ],
     workflows: [
-      'ShulCloud Registration Workflows, SOPs & Recurring Reports',
-      'Google Sheets + Apps Script Trackers (Payments, Budgeting, Governance & Staffing)',
-      'Multi-Channel Event Collateral (Flyers, HTML Landing Pages, Facebook Events & Newsletters)',
+      'ShulCloud Registration Workflows & Recurring Reports',
+      'Google Sheets + Apps Script Admin Trackers',
+      'Multi-Channel Event Collateral & HTML Pages',
     ],
     tools: ['ShulCloud', 'Google Sheets', 'Apps Script', 'HTML', 'Facebook Events', 'Email Newsletters'],
     artifactsGallery: [
@@ -1324,7 +1321,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         id: 'ba-community-campaigns',
         title: 'Ask Fair Lawn Survey & 2025 Community Events Suite',
         type: 'Multi-Channel Event Collateral',
-        caption: 'After-school program survey campaign on Instagram (@brisavrohomfairlawn) paired with Facebook event listings and collateral across High Holiday Unity Challah Bake, Shavuos, Jteen Shabbat 100, Lag Ba’omer, and Bat Mitzvah Club.',
+        caption: 'After-school program survey campaign on Instagram paired with Facebook event listings and collateral across 2025 community programs.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__4__51b73235.png',
         imageAlt: 'Bris Avrohom of Fair Lawn Instagram survey campaign and Facebook community event listings',
       },
@@ -1332,30 +1329,30 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   },
   {
     id: 'meaningful-travels-greenland',
-    accession: 'W-04',
+    accession: 'W-03',
     title: 'Seasonal Cruise Operations, Company OS & Institutional Pitch Deck',
     client: 'Meaningful Travels Greenland',
     year: 'June 2024 – Feb 2025',
     role: 'Travel & Admin Operations Assistant',
-    scope: '1-on-1 managing partner ops support, seasonal cruise excursion deployment, SOP manuals & institutional funding pitch deck (Nuuk, Greenland · Remote, contract)',
+    scope: '1-on-1 managing partner ops support, seasonal cruise deployment, SOP manuals & pitch deck',
     tags: ['Founder Support', 'Systems & Ops'],
     image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__1__6bc9140f.png',
     imageAlt: 'Meaningful Travels Greenland General Operations Manual, 2025 strategy & financials deck, and community event flyers',
     context:
       'Preparing for seasonal cruise tour excursions in Greenland required tight 1-on-1 executive support for the managing partner across supplier coordination, excursion scheduling, documented procedures, and institutional funding outreach.',
     systemExecution:
-      'Supported the managing partner directly across seasonal cruise excursion operations, vendor/supplier communications, and logistics—building the seasonal deployment mastersheet, internal operational trackers, General Operations Manual, Notion Company OS, SOPs, workflows, and a funding pitch deck for a Greenland-based institution.',
+      'Built the seasonal cruise deployment mastersheet, internal operational trackers, General Operations Manual, Notion Company OS, SOP workflows, and an institutional funding pitch deck submitted in Greenland.',
     impactSummary:
       'Centralized seasonal cruise excursion logistics, documentation, and partner-ready operational systems to run multi-vessel deployments smoothly from Nuuk.',
     impactHighlights: [
-      'Supported the managing partner 1-on-1 across seasonal cruise tour excursion operations, vendor/supplier communications, and logistics',
-      'Built the seasonal cruise deployment mastersheet, operational trackers, General Operations Manual, Notion Company OS, and SOP workflows',
-      'Created a funding pitch deck submitted to a Greenland-based institution alongside supporting web and event materials',
+      'Supported the managing partner 1-on-1 across seasonal cruise excursion logistics and vendor communications',
+      'Built the seasonal deployment mastersheet, General Operations Manual, Notion Company OS, and SOPs',
+      'Created an institutional funding pitch deck alongside supporting web and event materials',
     ],
     workflows: [
-      'Seasonal Cruise Deployment Mastersheet & Vendor / Supplier Coordination',
-      'General Operations Manual, Notion Company OS & Internal Trackers',
-      'Institutional Funding Pitch Deck & 1-on-1 Managing Partner Support',
+      'Seasonal Cruise Deployment Mastersheet & Vendor Logistics',
+      'General Operations Manual & Notion Company OS',
+      'Institutional Funding Pitch Deck & Executive Support',
     ],
     tools: ['Notion Company OS', 'Google Sheets', 'General Operations Manual', 'SOPs & Workflows', 'Pitch Decks'],
     artifactsGallery: [
@@ -1363,15 +1360,15 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         id: 'mtg-decks-flyers',
         title: 'General Operations Manual, Strategy Deck & Event Flyers',
         type: 'Manuals, Strategy & Collateral',
-        caption: 'Full General Operations Manual slide deck, 2024–2025 strategy, projections, Cruise Operations 101 & Café Nuan planning slides, and Meaningful Travels Children’s Party flyers.',
+        caption: 'General Operations Manual slide deck, 2024–2025 strategy & projections, Cruise Operations 101 slides, and community event flyers.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__1__6bc9140f.png',
-        imageAlt: 'Meaningful Travels Greenland General Operations Manual, 2025 projections deck, and Children’s Party event flyers',
+        imageAlt: 'Meaningful Travels Greenland General Operations Manual, 2025 projections deck, and event flyers',
       },
       {
         id: 'mtg-monograph',
         title: 'Company OS, Website & Seasonal Cruise Mastersheet Collage',
         type: 'Operations & Logistics Proof',
-        caption: 'Notion Company OS, 2025 seasonal cruise schedule mastersheet, organizational structure, website overview, and team photo.',
+        caption: 'Notion Company OS, 2025 seasonal cruise schedule mastersheet, org structure, website overview, and team photo.',
         image: '/assets/aistudio/for_contra__3__006f9da7.png',
         imageAlt: 'Meaningful Travels Greenland website, General Operations Manual, Company OS, and cruise schedule',
       },
@@ -1379,30 +1376,30 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
   },
   {
     id: 'eight-media-ph',
-    accession: 'W-05',
+    accession: 'W-04',
     title: 'Multi-Brand Organic Content, Paid Ad Copy & ERR Pipeline',
     client: 'Eight Media Online Solutions PH',
     year: 'July 2024 – Feb 2025',
     role: 'Creative Associate',
-    scope: 'Organic content strategy, monthly content calendars, Facebook & Google ad copy across 10+ local and US brands (Laguna, Philippines · Remote, contract)',
+    scope: 'Organic strategy, monthly calendars, Facebook & Google ad copy across 10+ local and US brands',
     tags: ['Growth & Copy', 'Brand & Campaigns'],
     image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__2__91e4a016.png',
     imageAlt: 'Eight Media Online Solutions PH Meta Business portfolio, monthly analytics tracker, and client social creatives',
     context:
       'Delivering consistent organic performance and paid ad copy across a diverse agency portfolio of 10+ local and US-based brands demanded disciplined monthly calendars and metric-driven iteration.',
     systemExecution:
-      'Collaborated with a cross-functional agency team to deliver organic content, data-driven strategy, monthly social media content calendars, and Facebook and Google ad copy while monitoring monthly engagement rate by reach (ERR) targets.',
+      'Collaborated with a cross-functional agency team to ship organic content, monthly social calendars, and Facebook/Google ad copy while monitoring monthly engagement rate by reach (ERR) targets.',
     impactSummary:
-      'Supported multi-account social growth and paid campaigns across 10+ local and US brands while helping manage 4–12% monthly ERR targets across the client pipeline.',
+      'Supported multi-account social growth and paid campaigns across 10+ local and US brands while managing 4–12% monthly ERR targets.',
     impactHighlights: [
-      'Delivered organic content and data-driven social strategy for 10+ local and US-based brands with a cross-functional team',
-      'Wrote monthly social media content calendars alongside conversion-focused Facebook Ads and Google Ads copy',
-      'Helped manage monthly ERR targets (4–12%) and Meta Business portfolio assets across the active client pipeline',
+      'Delivered organic content and social strategy for 10+ local and US-based brands',
+      'Wrote monthly social content calendars alongside conversion-focused Facebook & Google Ads copy',
+      'Managed monthly ERR targets (4–12%) and Meta Business portfolio assets across the client pipeline',
     ],
     workflows: [
-      'Monthly Multi-Brand Social Media Content Calendars',
+      'Monthly Multi-Brand Content Calendars',
       'Facebook Ads & Google Ads Copywriting Pipeline',
-      'Meta Business Portfolio Tracking & 4–12% Monthly ERR Management',
+      'Meta Business Reporting & 4–12% ERR Tracking',
     ],
     tools: ['Facebook Ads', 'Google Ads', 'Meta Business Suite', 'Content Calendars', 'Copywriting'],
     artifactsGallery: [
@@ -1410,17 +1407,17 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         id: 'em-portfolio-organic',
         title: 'Meta Business Portfolio, Monthly Analytics & Client Social Posts',
         type: 'Organic Social & Reporting',
-        caption: 'Eight Media Meta Business portfolio (11 active business assets), Jan 2024 – Jan 2025 monthly engagement analytics tracker, and e-commerce wellness supplement creatives.',
+        caption: 'Meta Business portfolio (11 active business assets), monthly engagement analytics tracker, and wellness client creatives.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__2__91e4a016.png',
-        imageAlt: 'Eight Media Online Solutions PH Meta Business portfolio, monthly engagement tracker, and wellness client social posts',
+        imageAlt: 'Eight Media Online Solutions PH Meta Business portfolio, monthly engagement tracker, and client social posts',
       },
       {
         id: 'em-paid-ads',
         title: 'Meta Ads Library & Multi-Industry Sponsored Campaigns',
         type: 'Paid Social & Ad Copy',
-        caption: 'Active Meta Ads Library campaigns launched Nov 2024 across restaurant Foodpanda delivery promotions, car loan financing comparisons, and B2B point-of-purchase display carousels.',
+        caption: 'Sponsored campaigns across food delivery promotions, car loan financing comparisons, and B2B display carousels.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__3__25103432.png',
-        imageAlt: 'Eight Media Online Solutions PH Meta Ads Library sponsored posts for Foodpanda, automotive financing, and POP displays',
+        imageAlt: 'Eight Media Online Solutions PH Meta Ads Library sponsored posts',
       },
       {
         id: 'em-engine',
@@ -1428,44 +1425,44 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         type: 'Performance & Agency Proof',
         caption: 'Aggregate follower growth, multi-million reach & view snapshots across client accounts, and agency team photo.',
         image: '/assets/aistudio/for_contra__2__4a5bed81.png',
-        imageAlt: 'Eight Media Online Solutions PH multi-brand social growth metrics, Meta Business assets, and team photo',
+        imageAlt: 'Eight Media Online Solutions PH multi-brand social growth metrics and team photo',
       },
     ],
   },
   {
     id: 'taotter-csm-comms',
-    accession: 'W-06',
-    title: 'Concierge Startup Operations, Pre-Seed Scale & Multi-Region Client Delivery',
-    client: 'Taotter Corp.',
-    year: 'Feb 2022 – May 2024',
-    role: 'Client Success Manager & Communications Lead',
-    scope: 'Concierge agency operations, proposal design, customer factory verticals & US/UK/MENA client delivery (Wilmington, DE · Remote)',
+    accession: 'W-05',
+    title: 'Concierge Startup Operations, Pre-Seed Scale & AI Social Pipeline',
+    client: 'Taotter Corp. & Leansprintr',
+    year: '2022 – 2026',
+    role: 'Client Success Manager · Comms Lead · TOFU Marketing Lead',
+    scope: 'Concierge ops, $110k pre-seed scale, US/UK/MENA client delivery & AI social automation for Leansprintr',
     tags: ['Founder Support', 'Systems & Ops', 'Growth & Copy'],
     image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__6__fc22df33.png',
     imageAlt: 'Taotter Corp. Instagram content grids and landing page showcase',
     context:
-      'As Taotter grew from a part-time concierge agency model into a structured startup services hub raising pre-seed funding, the team needed scalable operating systems, sharper proposals, and hands-on client delivery across time zones.',
+      'Spanning multiple chapters with Taotter Corp. and its spinout Leansprintr—from scaling a concierge agency into a structured pre-seed startup services hub to automating top-of-funnel organic acquisition.',
     systemExecution:
-      'Progressed from Communications Lead (Feb 2022 – May 2023) to full-time Client Success Manager (June 2023 – May 2024), co-leading client delivery, building operating systems to structure the concierge arm, and executing proposal design and customer factory verticals for US, UK, and MENA startups.',
+      'Co-led client delivery and operating systems across US, UK, and MENA startups (2022–2024), then returned for Leansprintr (2026) to build an autonomous AI social pipeline with Claude MCP, Notion, Canva AI, Gamma, and Buffer.',
     impactSummary:
-      'Helped scale Taotter from $700 AOV to ~$5–10K MRR and co-led client delivery as the company gathered $110k in pre-seed funding with a fully remote team.',
+      'Helped scale Taotter from $700 AOV to ~$5–10K MRR through $110k in pre-seed funding, and later turned Leansprintr’s organic TOFU content into an autonomous AI-assisted workflow.',
     impactHighlights: [
-      'Co-led operations and client delivery across Taotter’s concierge startup support model as they gathered $110k in pre-seed funding',
-      'Supported revenue growth from $700 AOV to ~$5–10K MRR through high-touch strategic ops, proposal design, and customer factory verticals',
-      'Assisted startup clients across the US, UK, and MENA regions—including PlanMySupps, SamurAI Innovations, Foodster Qatar, Rivage Qatar, and Bookandine Qatar',
+      'Co-led operations and client delivery across US, UK, and MENA startups as Taotter gathered $110k in pre-seed funding',
+      'Supported revenue growth from $700 AOV to ~$5–10K MRR via strategic ops, proposal design, and customer factory verticals',
+      'Built Leansprintr’s automated AI social workflow (ideation → creation → publishing) across Claude MCP, Notion, Canva AI, Gamma, and Buffer',
     ],
     workflows: [
-      'Concierge Agency Operating Systems & Structured Services Hub Delivery',
-      'High-Touch Strategic Ops, Proposal Design & Customer Factory Verticals',
-      'Cross-Region Startup Client Success (US, UK & MENA)',
+      'Concierge Startup Operating Systems & Multi-Region Delivery',
+      'Proposal Design & Customer Factory Verticals',
+      'Claude MCP + Notion + Canva AI + Buffer TOFU Pipeline',
     ],
-    tools: ['Remote Operations', 'Proposal Design', 'Client Delivery', 'Miro', 'Zoom'],
+    tools: ['Remote Operations', 'Claude MCP', 'Notion', 'Canva AI', 'Buffer', 'Miro'],
     artifactsGallery: [
       {
         id: 'tc-brand-web',
         title: 'Taotter Brand Social Grids & Landing Page Showcase',
         type: 'Brand & Web Messaging',
-        caption: 'Taotter Instagram editorial grids (Web Summit Lisbon ’23, Web Summit Rio, OKRs/Milestones, MVP frameworks) and the Taotter.com landing page positioning ("Strategize, organize and monetize").',
+        caption: 'Taotter Instagram editorial grids and the Taotter.com landing page positioning.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__6__fc22df33.png',
         imageAlt: 'Taotter Corp. Instagram feed grids and Taotter.com landing page design',
       },
@@ -1473,48 +1470,19 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
         id: 'tc-mena-clients',
         title: 'MENA & Startup Client Deliverables (Foodster, Rivage & Bookandine Qatar)',
         type: 'Multi-Region Client Delivery',
-        caption: 'Startup client deliverables spanning Foodster Qatar pitch & onboarding decks, Rivage Qatar skincare product education, Bookandine Qatar restaurant app social feeds, and Canva client content suites.',
+        caption: 'Client deliverables spanning Foodster Qatar pitch decks, Rivage Qatar skincare education, and Bookandine Qatar social feeds.',
         image: '/assets/aistudio/Faye-Bautista-Portfolio-2026__7__1ec95abe.png',
-        imageAlt: 'Taotter client deliverables including Foodster Qatar pitch deck, Rivage Qatar skincare posts, and Bookandine Qatar social grid',
+        imageAlt: 'Taotter client deliverables including Foodster Qatar, Rivage Qatar, and Bookandine Qatar',
       },
       {
         id: 'tc-journey',
-        title: 'Taotter Team, Web Summit & Pre-Seed Proof Collage',
+        title: 'Taotter & Leansprintr Team, Web Summit & Pre-Seed Proof',
         type: 'Remote Startup Scale Proof',
-        caption: 'Taotter team in person & on Zoom, Web Summit, Miro planning, and pre-seed presentation ("How we made $120k GTV, built an MVP, and raised pre-seed funds with a remote team").',
+        caption: 'Remote team operations, Web Summit, Miro planning, and pre-seed milestone proof across Taotter & Leansprintr.',
         image: '/assets/aistudio/for_contra_561deee0.png',
-        imageAlt: 'Taotter Corp. team, pre-seed funding presentation, and remote client operations collage',
+        imageAlt: 'Taotter Corp. & Leansprintr team, pre-seed presentation, and remote operations collage',
       },
     ],
-  },
-  {
-    id: 'luxury-leaf',
-    accession: 'W-07',
-    title: 'E-Commerce Daily Operations, AI Reels Workflow & SEO Blog Revamp',
-    client: 'Luxury Leaf LLC',
-    year: 'Previous Project',
-    role: 'Operations, Social Content & SEO',
-    scope: 'Daily e-commerce operations, Instagram content/reels (AI + OpusClip) & SEO blog optimization for an e-commerce hemp apparel brand',
-    tags: ['Growth & Copy', 'Systems & Ops'],
-    imageAlt: 'Archival plate for Luxury Leaf LLC e-commerce operations, reels workflow, and SEO blog revamp',
-    context:
-      'An e-commerce hemp apparel brand needed reliable daily operational support alongside stronger organic discovery across Instagram short-form video and search-driven blog content.',
-    systemExecution:
-      'Supported daily operational initiatives, built an AI + OpusClip workflow for consistent Instagram content and reels, and overhauled existing SEO blog articles with Flesch readability cleanup, structured FAQs, backlinks, meta tags, and clear CTAs.',
-    impactSummary:
-      'Grew the brand’s top SEO blog post from ~5k to ~17k monthly traffic while keeping daily operations and short-form Instagram reels publishing steadily.',
-    impactHighlights: [
-      'Grew top SEO blog post from ~5k to ~17k monthly traffic via Flesch readability cleanup, FAQs, backlinks, meta tags, and CTAs',
-      'Produced Instagram content and short-form reels through a repeatable AI + OpusClip workflow',
-      'Managed day-to-day operational initiatives supporting an e-commerce hemp apparel catalog',
-    ],
-    workflows: [
-      'SEO Blog Revamp (Flesch Readability, FAQs, Backlinks, Meta Tags & CTAs)',
-      'AI + OpusClip Instagram Content & Reels Production',
-      'Daily E-Commerce Operational Initiatives',
-    ],
-    tools: ['OpusClip', 'AI Content Workflow', 'Instagram Reels', 'SEO Optimization', 'Flesch Readability'],
-    artifactsGallery: [],
   },
 ];
 
@@ -1652,11 +1620,6 @@ export type SidequestCategory = 'All' | 'Projects' | 'Writings';
 
 export const WRITINGS_ARCHIVE_URL =
   'https://app.notion.com/p/fayebautista/my-writings-16b12f891f8280cc970dd7d11555826f';
-
-export const TINY_INTERNET_GIFTS_URL = 'https://tinyinternetgifts.com';
-export const TINY_INTERNET_GIFTS_INSTAGRAM_URL =
-  'https://www.instagram.com/tinyinternetgifts/';
-export const TINY_INTERNET_GIFTS_HANDLE = '@tinyinternetgifts';
 
 export interface SidequestExternalLink {
   label: string;
@@ -1949,38 +1912,6 @@ export const SIDEQUEST_CATEGORIES: SidequestCategory[] = [
 
 export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
   {
-    id: 'tiny-internet-gifts',
-    category: 'Projects',
-    featured: true,
-    tag: 'Interactive Digital Keepsake Studio • PH ↔ FI',
-    subtitle: 'Interactive Digital Keepsake Studio • PH ↔ FI',
-    title: 'Tiny Internet Gifts',
-    excerpt:
-      'A boutique digital studio creating custom mini-websites, dual-timezone postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a long-distance relationship across Manila and Helsinki and built for partners, kids, and holidays worldwide.',
-    medium: 'Boutique Digital Keepsake Studio',
-    url: TINY_INTERNET_GIFTS_URL,
-    primaryLinkLabel: 'Visit Tiny Internet Gifts',
-    secondaryLinks: [
-      {
-        label: 'Instagram @tinyinternetgifts',
-        href: TINY_INTERNET_GIFTS_INSTAGRAM_URL,
-        kind: 'instagram',
-      },
-    ],
-    studioFormats: [
-      'Custom Mini-Websites',
-      'Dual-Timezone Postcards',
-      'Scratch-Off Countdowns',
-      'Blocky Kid-Friendly Reveals',
-    ],
-    imageAlt: 'Tiny Internet Gifts framed postcard and postal ticket showcase artifact',
-    body: [
-      'A boutique digital studio creating custom mini-websites, dual-timezone postcards, scratch-off countdowns, and blocky kid-friendly reveals—born from a long-distance relationship across Manila and Helsinki and built for partners, kids, and holidays worldwide.',
-      'Rooted in tactile paper-and-stamp warmth, every piece turns a link into a small, personal keepsake built to travel smoothly across time zones.',
-    ],
-    footnote: 'Interactive Digital Keepsake Studio · PH ↔ FI · @tinyinternetgifts',
-  },
-  {
     id: 'holiday-keepsake-microsite',
     category: 'Projects',
     tag: 'Personal Microsite',
@@ -2149,10 +2080,10 @@ export const SIDEQUEST_ENTRIES: SidequestEntry[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// 4B. CONSOLIDATED 4-CARD SIDEQUESTS DECK & NESTED PROSE/POETRY COLLECTIONS
+// 4B. CONSOLIDATED 3-CARD SIDEQUESTS DECK & NESTED PROSE/POETRY COLLECTIONS
 // ---------------------------------------------------------------------------
 
-export type SidequestDeckId = 'selah' | 'tiny-internet-gifts' | 'ldr' | 'prose-and-poetry';
+export type SidequestDeckId = 'selah' | 'ldr' | 'prose-and-poetry';
 
 export interface SidequestDeckCardMeta {
   id: SidequestDeckId;
@@ -2255,9 +2186,6 @@ export function getProsePoetryPiece(collectionId: string, slug: string): Writing
   return col.pieces.find((p) => p.slug === slug) ?? null;
 }
 
-export const TINY_INTERNET_GIFTS_ENTRY: SidequestEntry =
-  SIDEQUEST_ENTRIES.find((entry) => entry.id === 'tiny-internet-gifts') ?? SIDEQUEST_ENTRIES[0];
-
 export const SELAH_DECK_DATA: SelahDeckDetail = {
   title: 'Selah',
   kicker: 'Faith-Oriented Reflective Web Product',
@@ -2349,26 +2277,13 @@ export const SIDEQUEST_DECK_CARDS: SidequestDeckCardMeta[] = [
     borderTint: 'rgba(74, 51, 125, 0.16)',
   },
   {
-    id: 'tiny-internet-gifts',
-    index: '02',
-    shortLabel: 'tiny internet gifts',
-    title: 'Tiny Internet Gifts',
-    subtitle: 'Interactive Digital Keepsake Studio • PH ↔ FI',
-    overview:
-      'A boutique digital studio creating custom mini-websites, dual-timezone postcards, scratch-off countdowns, and blocky kid-friendly reveals—born across Manila and Helsinki.',
-    actionLabel: 'Inspect Showcase',
-    accentBg: '#F9D8E4',
-    accentInk: '#7B2547',
-    borderTint: 'rgba(123, 37, 71, 0.16)',
-  },
-  {
     id: 'ldr',
-    index: '03',
+    index: '02',
     shortLabel: 'ldr',
     title: 'Long-Distance Relationship',
     subtitle: 'Personal Microsites & Web Keepsakes · PH ↔ FI',
     overview:
-      'Personal holiday and birthday keepsake microsites crafted across distance between Manila and Helsinki—the intimate web experiments that sparked Tiny Internet Gifts.',
+      'Personal holiday and birthday keepsake microsites crafted across distance between Manila and Helsinki—one-off links made to feel like opening mail from afar.',
     actionLabel: 'Browse LDR Builds',
     accentBg: '#F7DDD0',
     accentInk: '#8C3820',
@@ -2376,7 +2291,7 @@ export const SIDEQUEST_DECK_CARDS: SidequestDeckCardMeta[] = [
   },
   {
     id: 'prose-and-poetry',
-    index: '04',
+    index: '03',
     shortLabel: 'prose & poetry',
     title: 'Prose & Poetry',
     subtitle: '4 Chapbook Collections · 58 Pieces',

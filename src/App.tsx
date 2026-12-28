@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ROOM_EXHIBITS, type SectionId } from './data/exhibitionData';
+import {
+  ROOM_EXHIBITS,
+  type LegalPageId,
+  type SectionId,
+} from './data/exhibitionData';
 import { ArtworkInspectProvider } from './components/ArtworkInspectModal';
 import { ExhibitFacetHost } from './components/ExhibitFacetHost';
 import { MuseumRoomCanvas } from './components/MuseumRoomCanvas';
@@ -7,41 +11,49 @@ import { NavBar } from './components/NavBar';
 import { NotFoundView } from './components/views/NotFoundView';
 
 const VALID_SECTIONS = new Set<SectionId>(ROOM_EXHIBITS.map((e) => e.id));
+const VALID_LEGAL_PAGES = new Set<LegalPageId>(['privacy', 'terms']);
 
 interface ParsedRoute {
   section: SectionId | null;
+  legalPage: LegalPageId | null;
   unknownPath: string | null;
 }
 
 function readRouteFromLocation(): ParsedRoute {
   if (typeof window === 'undefined') {
-    return { section: null, unknownPath: null };
+    return { section: null, legalPage: null, unknownPath: null };
   }
 
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
   if (rawHash) {
-    const topSegment = rawHash.split('/')[0] as SectionId;
-    if (VALID_SECTIONS.has(topSegment)) {
-      return { section: topSegment, unknownPath: null };
+    const topSegment = rawHash.split('/')[0];
+    if (VALID_SECTIONS.has(topSegment as SectionId)) {
+      return { section: topSegment as SectionId, legalPage: null, unknownPath: null };
     }
-    return { section: null, unknownPath: `#/${rawHash}` };
+    if (VALID_LEGAL_PAGES.has(topSegment as LegalPageId)) {
+      return { section: null, legalPage: topSegment as LegalPageId, unknownPath: null };
+    }
+    return { section: null, legalPage: null, unknownPath: `#/${rawHash}` };
   }
 
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
   if (cleanPath !== '/' && cleanPath !== '/index.html') {
-    const pathSegment = cleanPath.replace(/^\//, '').split('/')[0] as SectionId;
-    if (VALID_SECTIONS.has(pathSegment)) {
-      return { section: pathSegment, unknownPath: null };
+    const pathSegment = cleanPath.replace(/^\//, '').split('/')[0];
+    if (VALID_SECTIONS.has(pathSegment as SectionId)) {
+      return { section: pathSegment as SectionId, legalPage: null, unknownPath: null };
     }
-    return { section: null, unknownPath: cleanPath };
+    if (VALID_LEGAL_PAGES.has(pathSegment as LegalPageId)) {
+      return { section: null, legalPage: pathSegment as LegalPageId, unknownPath: null };
+    }
+    return { section: null, legalPage: null, unknownPath: cleanPath };
   }
 
-  return { section: null, unknownPath: null };
+  return { section: null, legalPage: null, unknownPath: null };
 }
 
-function writeSectionHash(sectionId: SectionId | null) {
-  const targetHash = sectionId ? `#/${sectionId}` : '';
-  if (sectionId && window.location.hash.startsWith(`${targetHash}/`)) {
+function writeRouteHash(routeId: SectionId | LegalPageId | null) {
+  const targetHash = routeId ? `#/${routeId}` : '';
+  if (routeId && window.location.hash.startsWith(`${targetHash}/`)) {
     return;
   }
   if (window.location.hash === targetHash && window.location.pathname === '/') return;
@@ -62,6 +74,7 @@ export default function App() {
   const initialRoute = readRouteFromLocation();
   const [activeSection, setActiveSection] = useState<SectionId | null>(initialRoute.section);
   const [openPageSection, setOpenPageSection] = useState<SectionId | null>(initialRoute.section);
+  const [openLegalPage, setOpenLegalPage] = useState<LegalPageId | null>(initialRoute.legalPage);
   const [unknownRoutePath, setUnknownRoutePath] = useState<string | null>(initialRoute.unknownPath);
   const [inSalonWall, setInSalonWall] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
@@ -70,43 +83,61 @@ export default function App() {
   // zooms the 3D camera smoothly into the exhibit, then transitions into the full-page view.
   const handleSelectSectionFromRoom = useCallback((sectionId: SectionId) => {
     setUnknownRoutePath(null);
+    setOpenLegalPage(null);
     setInSalonWall(false);
     setOpenPageSection(null);
     setActiveSection(sectionId);
     setResetNonce((n) => n + 1);
-    writeSectionHash(sectionId);
+    writeRouteHash(sectionId);
   }, []);
 
   // Triggered from the unified NavBar while already inside a full-page route (or skip-to-index):
   // switches directly to the target full-page route and keeps the underlying 3D camera synced.
   const handleSwitchSectionFromPage = useCallback((sectionId: SectionId) => {
     setUnknownRoutePath(null);
+    setOpenLegalPage(null);
     setInSalonWall(false);
     setActiveSection(sectionId);
     setOpenPageSection(sectionId);
     setResetNonce((n) => n + 1);
-    writeSectionHash(sectionId);
+    writeRouteHash(sectionId);
+  }, []);
+
+  const handleOpenLegalPage = useCallback((page: LegalPageId) => {
+    setUnknownRoutePath(null);
+    setInSalonWall(false);
+    setOpenPageSection(null);
+    setActiveSection(null);
+    setOpenLegalPage(page);
+    writeRouteHash(page);
   }, []);
 
   const handleNavSelectSection = useCallback(
     (sectionId: SectionId) => {
-      if (openPageSection || unknownRoutePath) {
+      if (openPageSection || openLegalPage || unknownRoutePath) {
         handleSwitchSectionFromPage(sectionId);
       } else {
         handleSelectSectionFromRoom(sectionId);
       }
     },
-    [openPageSection, unknownRoutePath, handleSwitchSectionFromPage, handleSelectSectionFromRoom],
+    [
+      openPageSection,
+      openLegalPage,
+      unknownRoutePath,
+      handleSwitchSectionFromPage,
+      handleSelectSectionFromRoom,
+    ],
   );
 
-  // Returns smoothly to the 100dvh 3D museum room with camera zoom-out
+  // Returns smoothly to the 100dvh 3D room with camera zoom-out
   const handleReturnToRoom = useCallback(() => {
     setUnknownRoutePath(null);
+    setOpenLegalPage(null);
     setInSalonWall(false);
     setOpenPageSection(null);
     setActiveSection(null);
     setResetNonce((n) => n + 1);
-    writeSectionHash(null);
+    writeRouteHash(null);
   }, []);
 
   const handleTweenArrived = useCallback((sectionId: SectionId | null) => {
@@ -118,6 +149,7 @@ export default function App() {
     const onLocationChange = () => {
       const next = readRouteFromLocation();
       setUnknownRoutePath(next.unknownPath);
+      setOpenLegalPage(next.legalPage);
       setInSalonWall(false);
       setActiveSection(next.section);
       setOpenPageSection(next.section);
@@ -196,26 +228,28 @@ export default function App() {
     };
   }, []);
 
+  const hasFullPageOverlay = Boolean(openPageSection || openLegalPage || unknownRoutePath);
+
   return (
     <ArtworkInspectProvider>
       <div
         data-route="room"
         className="relative h-[100dvh] w-full overflow-hidden bg-[#EDE9E1] text-[#1C1917]"
       >
-        {/* Full-Width Horizontal Top Navigation Bar (shared across 3D room & all 5 full-page views) */}
+        {/* Full-Width Horizontal Top Navigation Bar */}
         <NavBar
           activeSection={openPageSection ?? activeSection}
-          isInFullPage={Boolean(openPageSection || unknownRoutePath)}
-          onReturnToRoom={handleReturnToRoom}
+          hasActiveOverlay={hasFullPageOverlay}
+          onReturnHome={handleReturnToRoom}
           onSelectSection={handleNavSelectSection}
         />
 
-        {/* Full-Viewport 100dvh 3D Interactive Museum Room */}
+        {/* Full-Viewport 100dvh 3D Interactive Room */}
         <main className="no-print h-full w-full">
           <MuseumRoomCanvas
             activeSection={activeSection}
             resetNonce={resetNonce}
-            isOccluded={Boolean(openPageSection || unknownRoutePath)}
+            isOccluded={hasFullPageOverlay}
             onSelectSection={handleSelectSectionFromRoom}
             onTweenArrived={handleTweenArrived}
             onSkipToIndex={() => handleSwitchSectionFromPage('my-work')}
@@ -223,18 +257,40 @@ export default function App() {
           />
         </main>
 
-        {/* Quiet Editorial Frosted Room Orientation Pill */}
-        {!activeSection && !openPageSection && !unknownRoutePath && !inSalonWall && (
-          <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
-            <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
-              <span className="text-[#1C1917]/35">[</span> DRAG TO ORBIT · SCROLL TO ZOOM · CLICK ANY
-              EXHIBIT TO STEP INSIDE <span className="text-[#1C1917]/35">]</span>
-            </p>
-          </div>
+        {/* Quiet Editorial Frosted Room Orientation Pill + Subtle Legal Links */}
+        {!activeSection && !hasFullPageOverlay && !inSalonWall && (
+          <>
+            <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
+              <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
+                <span className="text-[#1C1917]/35">[</span> DRAG TO ORBIT · SCROLL TO ZOOM · CLICK
+                ANY EXHIBIT TO STEP INSIDE <span className="text-[#1C1917]/35">]</span>
+              </p>
+            </div>
+
+            <div className="no-print fixed right-5 bottom-5 z-20 hidden items-center gap-2 rounded-full border border-[#1C1917]/10 bg-[#FAF8F5]/80 px-3.5 py-1.5 font-mono-index text-[9.5px] tracking-[0.14em] text-[#78716C] uppercase backdrop-blur-md md:flex">
+              <button
+                type="button"
+                onClick={() => handleOpenLegalPage('privacy')}
+                className="cursor-pointer transition-colors hover:text-[#1C1917]"
+              >
+                Privacy
+              </button>
+              <span aria-hidden="true" className="text-[#1C1917]/25">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={() => handleOpenLegalPage('terms')}
+                className="cursor-pointer transition-colors hover:text-[#1C1917]"
+              >
+                Terms
+              </button>
+            </div>
+          </>
         )}
 
         {/* Mobile Frosted 5-Item Quick-Jump Dock (only when in 3D main room) */}
-        {!openPageSection && !unknownRoutePath && !inSalonWall && (
+        {!hasFullPageOverlay && !inSalonWall && (
           <nav
             aria-label="Mobile exhibit quick jump"
             className="no-print museum-glass fixed inset-x-3 bottom-3 z-20 rounded-full border border-[#1C1917]/12 p-1.5 shadow-[0_8px_28px_rgba(28,25,23,0.08)] md:hidden"
@@ -261,14 +317,16 @@ export default function App() {
           </nav>
         )}
 
-        {/* Full-Page Exhibition Route Layer */}
+        {/* Full-Page Route Layer (5 Sections + Privacy / Terms) */}
         <ExhibitFacetHost
           openSection={openPageSection}
+          openLegalPage={openLegalPage}
           onBackToRoom={handleReturnToRoom}
           onSwitchSection={handleSwitchSectionFromPage}
+          onOpenLegal={handleOpenLegalPage}
         />
 
-        {/* Lightweight Zine 404 / Unknown Route Fallback */}
+        {/* 404 / Unknown Route Fallback */}
         {unknownRoutePath && (
           <NotFoundView
             unknownPath={unknownRoutePath}

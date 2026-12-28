@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { SectionId } from '../data/exhibitionData';
+import type { LegalPageId, SectionId } from '../data/exhibitionData';
 import { prefersReducedMotion } from '../three/webglUtils';
 
 const AboutMeView = lazy(() =>
@@ -17,68 +17,79 @@ const SchoolView = lazy(() =>
 const SidequestsView = lazy(() =>
   import('./views/SidequestsView').then((m) => ({ default: m.SidequestsView })),
 );
+const LegalView = lazy(() =>
+  import('./views/LegalView').then((m) => ({ default: m.LegalView })),
+);
+
+type ActiveRouteView = SectionId | LegalPageId;
 
 interface ExhibitFacetHostProps {
   openSection: SectionId | null;
+  openLegalPage: LegalPageId | null;
   onBackToRoom: () => void;
   onSwitchSection: (sectionId: SectionId) => void;
+  onOpenLegal: (page: LegalPageId) => void;
 }
 
 const PageLoadingFallback = (
   <div className="route-page-canvas fixed inset-0 z-30 flex items-center justify-center bg-[#EDE9E1]/95">
     <span className="font-mono-index text-[10.5px] tracking-[0.16em] text-[#78716C] uppercase">
-      Opening room…
+      Loading…
     </span>
   </div>
 );
 
 export function ExhibitFacetHost({
   openSection,
+  openLegalPage,
   onBackToRoom,
   onSwitchSection,
+  onOpenLegal,
 }: ExhibitFacetHostProps) {
-  const [renderedSection, setRenderedSection] = useState<SectionId | null>(openSection);
+  const targetRoute: ActiveRouteView | null = openLegalPage ?? openSection;
+  const [renderedRoute, setRenderedRoute] = useState<ActiveRouteView | null>(targetRoute);
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    if (openSection) {
-      setRenderedSection(openSection);
+    if (targetRoute) {
+      setRenderedRoute(targetRoute);
       setIsExiting(false);
       return;
     }
 
-    if (!renderedSection) {
+    if (!renderedRoute) {
       return;
     }
 
     if (prefersReducedMotion()) {
-      setRenderedSection(null);
+      setRenderedRoute(null);
       setIsExiting(false);
       return;
     }
 
     setIsExiting(true);
     const timer = window.setTimeout(() => {
-      setRenderedSection(null);
+      setRenderedRoute(null);
       setIsExiting(false);
     }, 380);
 
     return () => window.clearTimeout(timer);
-  }, [openSection, renderedSection]);
+  }, [targetRoute, renderedRoute]);
 
-  if (!renderedSection) {
+  if (!renderedRoute) {
     return null;
   }
 
   let view: React.ReactNode = null;
 
-  switch (renderedSection) {
+  switch (renderedRoute) {
     case 'about-me':
       view = (
         <AboutMeView
           key="about-me"
           onBackToRoom={onBackToRoom}
           onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
           isExiting={isExiting}
         />
       );
@@ -89,6 +100,7 @@ export function ExhibitFacetHost({
           key="my-work"
           onBackToRoom={onBackToRoom}
           onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
           isExiting={isExiting}
         />
       );
@@ -99,6 +111,7 @@ export function ExhibitFacetHost({
           key="school"
           onBackToRoom={onBackToRoom}
           onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
           isExiting={isExiting}
         />
       );
@@ -109,6 +122,7 @@ export function ExhibitFacetHost({
           key="sidequests"
           onBackToRoom={onBackToRoom}
           onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
           isExiting={isExiting}
         />
       );
@@ -119,6 +133,20 @@ export function ExhibitFacetHost({
           key="contact"
           onBackToRoom={onBackToRoom}
           onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
+          isExiting={isExiting}
+        />
+      );
+      break;
+    case 'privacy':
+    case 'terms':
+      view = (
+        <LegalView
+          key={renderedRoute}
+          page={renderedRoute}
+          onBackToRoom={onBackToRoom}
+          onSwitchSection={onSwitchSection}
+          onSwitchLegal={onOpenLegal}
           isExiting={isExiting}
         />
       );

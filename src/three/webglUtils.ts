@@ -907,8 +907,10 @@ export function createWarmPlasterTextures(maxAnisotropy: number): PbrTextureSet 
 }
 
 /**
- * Procedural woven cream wool boucle rug texture with tactile yarn pile,
- * crisp warp-weft fabric bump relief, and dead-matte zero-shine roughness.
+ * Procedural hand-tufted & chunky hand-loomed wool boucle rug texture with
+ * tactile braided yarn loops, deep weft shadow channels, organic heathered
+ * melange variation, and strong bump relief calibrated to ExtrudeGeometry
+ * world-unit UVs (1 tile ≈ 1.18m of real floor).
  */
 export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
   const size = 512;
@@ -927,13 +929,14 @@ export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#E6DDD0';
+  // Deep shadow base inside inter-row weft crevices
+  ctx.fillStyle = '#BEB2A0';
   ctx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#FAFAFA'; // ~0.98 zero-shine woven matte wool
+  rCtx.fillStyle = '#F6F6F6'; // ~0.96 dead-matte wool base
   rCtx.fillRect(0, 0, size, size);
 
-  bCtx.fillStyle = '#808080';
+  bCtx.fillStyle = '#262626'; // Deep dark channel between chunky yarn cords
   bCtx.fillRect(0, 0, size, size);
 
   let seed = 5527;
@@ -942,34 +945,132 @@ export function createWovenRugTextures(maxAnisotropy: number): PbrTextureSet {
     return (seed - 1) / 2147483646;
   };
 
-  // Tactile basketweave wool warp & weft threads
-  const step = 4;
-  for (let y = 0; y < size; y += step) {
-    for (let x = 0; x < size; x += step) {
-      const alt = ((x / step) + (y / step)) % 2 === 0;
-      const jitter = (rand() - 0.5) * 14;
-      const v = Math.round((alt ? 232 : 219) + jitter);
-      ctx.fillStyle = `rgb(${v},${Math.round(v * 0.965)},${Math.round(v * 0.915)})`;
-      ctx.fillRect(x, y, step - 0.4, step - 0.4);
+  // Chunky hand-loomed Berber / boucle wool rows (32 rows × 32 knotted loops per tile)
+  const rowH = 16;
+  const knotW = 16;
 
-      const bv = Math.round((alt ? 168 : 92) + (rand() - 0.5) * 26);
-      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-      bCtx.fillRect(x, y, step - 0.4, step - 0.4);
+  for (let row = 0; row < size / rowH; row++) {
+    const y = row * rowH;
+    const isAltRow = row % 2 === 1;
+    const rowToneShift = (rand() - 0.5) * 10;
+
+    // Subtle horizontal warp rib ridge behind loops
+    ctx.fillStyle = `rgba(176, 162, 144, 0.55)`;
+    ctx.fillRect(0, y + 1, size, rowH - 2);
+    bCtx.fillStyle = '#525252';
+    bCtx.fillRect(0, y + 1, size, rowH - 2);
+
+    for (let col = -1; col <= size / knotW; col++) {
+      const offsetX = isAltRow ? knotW * 0.5 : 0;
+      const x = col * knotW + offsetX;
+      const cx = x + knotW * 0.5;
+      const cy = y + rowH * 0.5;
+
+      // Natural heathered oatmeal / raw wool yarn variation per tuft
+      const melange = (rand() - 0.5) * 26 + rowToneShift;
+      const baseR = Math.max(185, Math.min(248, Math.round(230 + melange)));
+      const baseG = Math.max(176, Math.min(242, Math.round(221 + melange * 0.96)));
+      const baseB = Math.max(162, Math.min(230, Math.round(207 + melange * 0.9)));
+
+      // Draw pillowy wool boucle knot with micro-AO shading
+      const knotGrad = ctx.createRadialGradient(
+        cx - 1.5,
+        cy - 2.0,
+        1.2,
+        cx,
+        cy,
+        knotW * 0.56,
+      );
+      knotGrad.addColorStop(
+        0,
+        `rgb(${Math.min(252, baseR + 14)},${Math.min(247, baseG + 13)},${Math.min(238, baseB + 11)})`,
+      );
+      knotGrad.addColorStop(0.62, `rgb(${baseR},${baseG},${baseB})`);
+      knotGrad.addColorStop(
+        1,
+        `rgb(${Math.max(142, baseR - 42)},${Math.max(132, baseG - 40)},${Math.max(118, baseB - 38)})`,
+      );
+
+      ctx.fillStyle = knotGrad;
+      ctx.beginPath();
+      ctx.ellipse(
+        cx,
+        cy,
+        knotW * 0.48,
+        rowH * 0.43,
+        isAltRow ? 0.14 : -0.14,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+
+      // Twisted ply yarn striation lines across each boucle knot
+      ctx.strokeStyle =
+        rand() > 0.5 ? 'rgba(255, 251, 244, 0.26)' : 'rgba(138, 124, 106, 0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - knotW * 0.28, cy + (isAltRow ? -3 : 3));
+      ctx.lineTo(cx + knotW * 0.28, cy + (isAltRow ? 3 : -3));
+      ctx.stroke();
+
+      // High-contrast radial bump mound so grazing light carves every wool loop
+      const crownHeight = Math.round(212 + (rand() - 0.5) * 38);
+      const bGrad = bCtx.createRadialGradient(cx, cy - 0.8, 0.8, cx, cy, knotW * 0.52);
+      bGrad.addColorStop(0, `rgb(${crownHeight},${crownHeight},${crownHeight})`);
+      bGrad.addColorStop(0.58, `rgb(${Math.round(crownHeight * 0.78)},${Math.round(crownHeight * 0.78)},${Math.round(crownHeight * 0.78)})`);
+      bGrad.addColorStop(1, 'rgb(34,34,34)');
+      bCtx.fillStyle = bGrad;
+      bCtx.beginPath();
+      bCtx.ellipse(
+        cx,
+        cy,
+        knotW * 0.47,
+        rowH * 0.42,
+        isAltRow ? 0.14 : -0.14,
+        0,
+        Math.PI * 2,
+      );
+      bCtx.fill();
+
+      // Subtle yarn fiber roughness variance
+      const rv = Math.round(234 + (rand() - 0.5) * 20);
+      rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      rCtx.fillRect(x + 1, y + 1, knotW - 2, rowH - 2);
     }
   }
 
-  // Subtle organic wool slub fibers
-  for (let i = 0; i < 820; i++) {
+  // Fine organic wool slubs & stray micro-tuft fibers across the pile
+  for (let i = 0; i < 2400; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const len = 6 + rand() * 14;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 252, 246, 0.14)' : 'rgba(154, 140, 122, 0.11)';
-    ctx.fillRect(x, y, len, 1.8);
-    bCtx.fillStyle = i % 2 === 0 ? 'rgba(182, 182, 182, 0.35)' : 'rgba(84, 84, 84, 0.32)';
-    bCtx.fillRect(x, y, len, 1.8);
+    const len = 3 + rand() * 8;
+    const angle = (rand() - 0.5) * 1.4;
+    const dx = Math.cos(angle) * len;
+    const dy = Math.sin(angle) * len;
+
+    ctx.strokeStyle =
+      i % 3 === 0
+        ? 'rgba(255, 252, 246, 0.22)'
+        : i % 3 === 1
+          ? 'rgba(136, 121, 102, 0.18)'
+          : 'rgba(182, 168, 149, 0.16)';
+    ctx.lineWidth = 0.9 + rand() * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.stroke();
+
+    const bv = i % 2 === 0 ? 225 : 68;
+    bCtx.strokeStyle = `rgba(${bv},${bv},${bv},0.34)`;
+    bCtx.lineWidth = 1.0;
+    bCtx.beginPath();
+    bCtx.moveTo(x, y);
+    bCtx.lineTo(x + dx, y + dy);
+    bCtx.stroke();
   }
 
-  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 12, 7.5);
+  // Calibrated for ExtrudeGeometry world-unit UVs (1 tile ≈ 1.18m → ~3cm chunky wool knots!)
+  return finalizePbrSet(colorCanvas, roughCanvas, bumpCanvas, maxAnisotropy, 0.85, 0.85);
 }
 
 /**

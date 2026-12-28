@@ -1,8 +1,8 @@
 import { type ReactNode, type RefObject } from 'react';
-import { ROOM_EXHIBITS, type SectionId } from '../data/exhibitionData';
+import { ROOM_EXHIBITS, type LegalPageId, type SectionId } from '../data/exhibitionData';
 
 interface FullPageShellProps {
-  sectionId: SectionId;
+  sectionId: SectionId | LegalPageId;
   isExiting: boolean;
   onBackToRoom: () => void;
   onSwitchSection: (sectionId: SectionId) => void;
@@ -18,13 +18,18 @@ export function FullPageShell({
   disableScroll = false,
   children,
 }: FullPageShellProps) {
-  const currentMeta = ROOM_EXHIBITS.find((e) => e.id === sectionId) ?? ROOM_EXHIBITS[0];
+  const currentMeta = ROOM_EXHIBITS.find((e) => e.id === sectionId);
+  const regionLabel = currentMeta
+    ? `${currentMeta.label} — FAYE BAUTISTA`
+    : sectionId === 'privacy'
+      ? 'Privacy Policy — FAYE BAUTISTA'
+      : 'Terms of Use — FAYE BAUTISTA';
 
   return (
     <div
       data-route={sectionId}
       role="region"
-      aria-label={`${currentMeta.label} — Full Page Exhibition`}
+      aria-label={regionLabel}
       className={`print-fullpage-shell route-page-canvas fixed inset-0 z-40 flex flex-col ${
         isExiting ? 'animate-fullpage-exit pointer-events-none' : 'animate-fullpage-enter'
       }`}

@@ -9,7 +9,12 @@ import {
   Layers,
   Users,
 } from 'lucide-react';
-import { SCHOOL_MMDC_DATA, type MmdcModule, type SectionId } from '../../data/exhibitionData';
+import {
+  SCHOOL_MMDC_DATA,
+  type LegalPageId,
+  type MmdcModule,
+  type SectionId,
+} from '../../data/exhibitionData';
 import { ExhibitImage } from '../ExhibitImage';
 import { FullPageShell } from '../FullPageShell';
 import { NextRoomFooter } from '../NextRoomFooter';
@@ -17,10 +22,16 @@ import { NextRoomFooter } from '../NextRoomFooter';
 interface SchoolViewProps {
   onBackToRoom: () => void;
   onSwitchSection: (sectionId: SectionId) => void;
+  onOpenLegal: (page: LegalPageId) => void;
   isExiting: boolean;
 }
 
-export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolViewProps) {
+export function SchoolView({
+  onBackToRoom,
+  onSwitchSection,
+  onOpenLegal,
+  isExiting,
+}: SchoolViewProps) {
   const stops = SCHOOL_MMDC_DATA.modules;
   const [selectedCode, setSelectedCode] = useState<string>(stops[0].code);
   const [isNoteOpenMobile, setIsNoteOpenMobile] = useState(false);
@@ -406,8 +417,12 @@ export function SchoolView({ onBackToRoom, onSwitchSection, isExiting }: SchoolV
           </div>
         </aside>
 
-        {/* Booklet Footer: Next Room → Sidequests */}
-        <NextRoomFooter currentSection="school" onSwitchSection={onSwitchSection} />
+        {/* Footer: Next → Sidequests */}
+        <NextRoomFooter
+          currentSection="school"
+          onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
+        />
       </div>
     </FullPageShell>
   );

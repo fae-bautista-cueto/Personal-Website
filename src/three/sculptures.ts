@@ -41,7 +41,7 @@ export interface GalleryMaterials {
   moldingTrim: THREE.MeshStandardMaterial;
   wainscotRecess: THREE.MeshStandardMaterial;
   parquetFloor: THREE.MeshPhysicalMaterial;
-  wovenRug: THREE.MeshStandardMaterial;
+  wovenRug: THREE.MeshPhysicalMaterial;
   archAo: THREE.MeshBasicMaterial;
   gildedFrame: THREE.MeshPhysicalMaterial;
   walnutFrame: THREE.MeshPhysicalMaterial;
@@ -136,15 +136,18 @@ export function createGalleryMaterials(
       clearcoatRoughness: 0.42,
       envMapIntensity: 0.85,
     }),
-    wovenRug: new THREE.MeshStandardMaterial({
-      color: 0xede4d7,
+    wovenRug: new THREE.MeshPhysicalMaterial({
+      color: 0xf4ece0,
       map: textures.wovenRug.map,
       roughnessMap: textures.wovenRug.roughnessMap,
       bumpMap: textures.wovenRug.bumpMap,
-      bumpScale: 0.024,
-      roughness: 0.98,
+      bumpScale: 0.088,
+      roughness: 0.96,
       metalness: 0.0,
-      envMapIntensity: 0.05,
+      sheen: 0.78,
+      sheenRoughness: 0.76,
+      sheenColor: new THREE.Color(0xfcf7ee),
+      envMapIntensity: 0.16,
     }),
     archAo: new THREE.MeshBasicMaterial({
       map: textures.archAoMap,
@@ -1409,12 +1412,32 @@ export function createGalleryRoom(
   floor.receiveShadow = true;
   room.add(floor);
 
-  // 2. Soft cream woven rounded rug centered under the 5-exhibit crescent with star cutouts
+  // 2. Plush hand-tufted wool boucle rounded rug centered under the 5-exhibit crescent with sculpted star inlays
   const rugGroup = new THREE.Group();
   rugGroup.position.set(0, 0, -0.45);
 
   const rugW = 10.5;
   const rugD = 6.2;
+
+  // Soft under-rug perimeter floor contact shadow so the plush wool lifts cleanly off the oak parquet
+  const rugShadowOuter = buildRoundedRectShape(rugW + 0.22, rugD + 0.22, 2.02);
+  const rugShadowGeo = new THREE.ShapeGeometry(rugShadowOuter, 32);
+  rugShadowGeo.rotateX(-Math.PI / 2);
+  const rugUnderShadow = new THREE.Mesh(
+    rugShadowGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0x2c2218,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  );
+  rugUnderShadow.position.y = 0.002;
+  rugGroup.add(rugUnderShadow);
+
   const rugShape = buildRoundedRectShape(rugW, rugD, 1.9);
 
   // Crisp centered sky-blue star cutout + subtle companion pastel star inlays (zero plinth overlap)
@@ -1437,63 +1460,70 @@ export function createGalleryRoom(
     rugShape.holes.push(buildStarPath(star.x, star.y, star.outerR, star.innerR, star.rot, true));
   });
 
+  // Thick pillowed wool pile extrusion (3.8cm total depth with 4-segment softly rounded wool edge bevel)
   const rugGeo = new THREE.ExtrudeGeometry(rugShape, {
-    depth: 0.014,
+    depth: 0.022,
     bevelEnabled: true,
-    bevelThickness: 0.004,
-    bevelSize: 0.014,
-    bevelSegments: 2,
-    curveSegments: 24,
+    bevelThickness: 0.008,
+    bevelSize: 0.026,
+    bevelSegments: 4,
+    curveSegments: 32,
   });
   rugGeo.rotateX(-Math.PI / 2);
   rugGeo.computeVertexNormals();
 
   const rugMesh = new THREE.Mesh(rugGeo, mats.wovenRug);
-  // Bottom sits cleanly above parquet floor (y=0.016), top sits at y=0.034; never self-casts shadow acne
-  rugMesh.position.y = 0.02;
+  // Bottom rests flush on oak floor (y=0.002), tufted pile top sits at y=0.040
+  rugMesh.position.y = 0.01;
   rugMesh.receiveShadow = true;
   rugGroup.add(rugMesh);
 
-  // Delicate woven cream border line tracing the rounded rug perimeter (cleanly 6mm above rug top)
-  const borderOuter = buildRoundedRectShape(rugW - 0.26, rugD - 0.26, 1.78);
-  const borderInner = buildRoundedRectShape(rugW - 0.33, rugD - 0.33, 1.74);
+  // Raised 3D braided wool perimeter welt framing the rug edge
+  const borderOuter = buildRoundedRectShape(rugW - 0.2, rugD - 0.2, 1.82);
+  const borderInner = buildRoundedRectShape(rugW - 0.34, rugD - 0.34, 1.74);
   borderOuter.holes.push(borderInner);
-  const rugBorderGeo = new THREE.ShapeGeometry(borderOuter, 24);
+  const rugBorderGeo = new THREE.ExtrudeGeometry(borderOuter, {
+    depth: 0.01,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.008,
+    bevelSegments: 3,
+    curveSegments: 32,
+  });
   rugBorderGeo.rotateX(-Math.PI / 2);
-  const rugBorder = new THREE.Mesh(
-    rugBorderGeo,
-    new THREE.MeshStandardMaterial({
-      color: 0xd8ccb9,
-      roughness: 0.98,
-      metalness: 0.0,
-      envMapIntensity: 0.05,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    }),
-  );
-  rugBorder.position.y = 0.04;
+  rugBorderGeo.computeVertexNormals();
+
+  const rugBorderMat = mats.wovenRug.clone();
+  rugBorderMat.color = new THREE.Color(0xd9ccb8);
+  rugBorderMat.bumpScale = 0.095;
+  const rugBorder = new THREE.Mesh(rugBorderGeo, rugBorderMat);
+  rugBorder.position.y = 0.032;
   rugBorder.receiveShadow = true;
   rugGroup.add(rugBorder);
 
-  // Recessed pastel star inlays peeking cleanly through the rug cutouts (y=0.014, well above parquet y=0)
+  // Sculpted, hand-tufted 3D wool star inlays slightly recessed inside each carved pile cutout
   rugStarCutouts.forEach((star) => {
-    const inlayShape = buildStarShape(star.outerR * 1.06, star.innerR * 1.06);
-    const inlayGeo = new THREE.ShapeGeometry(inlayShape);
+    const inlayShape = buildStarShape(star.outerR * 1.05, star.innerR * 1.05);
+    const inlayGeo = new THREE.ExtrudeGeometry(inlayShape, {
+      depth: 0.016,
+      bevelEnabled: true,
+      bevelThickness: 0.005,
+      bevelSize: 0.009,
+      bevelSegments: 3,
+      curveSegments: 8,
+    });
     inlayGeo.rotateX(-Math.PI / 2);
-    const inlayMesh = new THREE.Mesh(
-      inlayGeo,
-      new THREE.MeshStandardMaterial({
-        color: star.color,
-        roughness: 0.98,
-        metalness: 0.0,
-        envMapIntensity: 0.05,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
-      }),
-    );
-    inlayMesh.position.set(star.x, 0.014, -star.y);
+    inlayGeo.computeVertexNormals();
+
+    const starMat = mats.wovenRug.clone();
+    starMat.color = new THREE.Color(star.color);
+    starMat.bumpScale = 0.078;
+    starMat.sheen = 0.72;
+    starMat.sheenColor = new THREE.Color(star.color).lerp(new THREE.Color(0xffffff), 0.55);
+
+    const inlayMesh = new THREE.Mesh(inlayGeo, starMat);
+    // Seated 7mm recessed beneath the surrounding cream wool pile (top at y=0.033 vs cream y=0.040)
+    inlayMesh.position.set(star.x, 0.012, -star.y);
     inlayMesh.rotation.y = star.rot;
     inlayMesh.receiveShadow = true;
     rugGroup.add(inlayMesh);
@@ -1928,13 +1958,13 @@ function buildPlinthBase(
 } {
   const baseGroup = new THREE.Group();
 
-  // Crisp grounded floor shadow sitting cleanly above the rug top surface (y = 0.034)
+  // Crisp grounded floor shadow sitting cleanly above the plush rug top surface (y = 0.040)
   const floorShadow = new THREE.Mesh(
     new THREE.PlaneGeometry(width * 2.05, depth * 2.05),
     mats.floorShadow,
   );
   floorShadow.rotation.x = -Math.PI / 2;
-  floorShadow.position.y = 0.044;
+  floorShadow.position.y = 0.047;
   floorShadow.renderOrder = 1;
   baseGroup.add(floorShadow);
 
@@ -1943,7 +1973,7 @@ function buildPlinthBase(
     createRoundedPlinthGeometry(width * 0.84, 0.075, depth * 0.84, 0.1, 0.01),
     mats.charcoalBronze,
   );
-  reveal.position.y = 0.072;
+  reveal.position.y = 0.075;
   reveal.castShadow = true;
   baseGroup.add(reveal);
 

@@ -1,91 +1,166 @@
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { ROOM_EXHIBITS, type SectionId } from '../data/exhibitionData';
 
-export interface NavBarProps {
-  /** Currently active section (either zoomed in the 3D room or open as a full-page view) */
+interface NavBarProps {
   activeSection: SectionId | null;
-  /** Whether a full-page exhibition view is currently open */
-  isInFullPage: boolean;
-  /** Returns to wide establishing 3D room view */
-  onReturnToRoom: () => void;
-  /** Navigates to one of the 5 sections */
+  hasActiveOverlay?: boolean;
   onSelectSection: (sectionId: SectionId) => void;
-  /** Optional external override retained for API compatibility */
-  forceExpanded?: boolean;
+  onReturnHome: () => void;
 }
 
 export function NavBar({
   activeSection,
-  isInFullPage,
-  onReturnToRoom,
+  hasActiveOverlay = false,
   onSelectSection,
+  onReturnHome,
 }: NavBarProps) {
-  return (
-    <header
-      data-route={activeSection ?? 'room'}
-      className="no-print museum-glass fixed inset-x-0 top-0 z-[70] border-b border-[#1C1917]/12 shadow-[0_1px_18px_rgba(28,25,23,0.04)]"
-    >
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-4 py-3 sm:px-7">
-        {/* Left side: ROOM toggle pill + Faye Bautista wordmark */}
-        <div className="flex shrink-0 items-center gap-3.5 sm:gap-5">
-          <button
-            type="button"
-            onClick={onReturnToRoom}
-            title={
-              isInFullPage
-                ? 'Zoom back out to 3D Museum Room (Esc)'
-                : 'Reset camera to wide gallery view (Esc)'
-            }
-            className={`font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[10px] font-medium tracking-[0.14em] uppercase transition-all duration-200 whitespace-nowrap shrink-0 ${
-              isInFullPage
-                ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5] hover:bg-[#1C1917]/88'
-                : 'border-[#1C1917]/15 bg-[#EDE9E1]/80 text-[#1C1917] hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]'
-            }`}
-          >
-            {isInFullPage ? (
-              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-            ) : (
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            )}
-            <span>ROOM</span>
-          </button>
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const handleSelect = (id: SectionId) => {
+    setMobileMenuOpen(false);
+    onSelectSection(id);
+  };
+
+  const handleHome = () => {
+    setMobileMenuOpen(false);
+    onReturnHome();
+  };
+
+  const showRoomButton = Boolean(activeSection) || hasActiveOverlay;
+
+  return (
+    <>
+      <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-6 sm:pt-4">
+        <nav
+          aria-label="Primary navigation"
+          className="museum-glass pointer-events-auto flex w-full max-w-[1140px] items-center justify-between rounded-full border border-[#1C1917]/12 px-4 py-2 shadow-[0_8px_32px_rgba(28,25,23,0.06)] sm:px-6 sm:py-2.5"
+        >
+          {/* Editorial Wordmark — Strictly FAYE BAUTISTA */}
           <button
             type="button"
-            onClick={onReturnToRoom}
-            className="group inline-flex cursor-pointer items-center text-left whitespace-nowrap shrink-0"
+            onClick={handleHome}
+            className="group flex shrink-0 cursor-pointer items-baseline gap-2.5 text-left whitespace-nowrap focus:outline-none"
+            aria-label="FAYE BAUTISTA — Return to Room"
           >
-            <span className="font-serif text-[23px] leading-none font-medium tracking-[-0.015em] text-[#1C1917] transition-opacity duration-200 group-hover:opacity-70 sm:text-[26px]">
-              Faye Bautista
+            <span className="font-serif text-[1.15rem] leading-none font-medium tracking-[0.12em] text-[#1C1917] uppercase transition-opacity duration-200 group-hover:opacity-65 sm:text-[1.28rem]">
+              FAYE BAUTISTA
             </span>
           </button>
-        </div>
 
-        {/* Right side: ABOUT ME, MY WORK, SCHOOL, SIDEQUESTS, CONTACT */}
-        <nav
-          aria-label="Exhibition sections"
-          className="page-scroll flex items-center gap-5 overflow-x-auto py-0.5 sm:gap-7"
-        >
-          {ROOM_EXHIBITS.map((exhibit) => {
-            const isCurrent = activeSection === exhibit.id;
-            return (
+          {/* Desktop 5-Section Hairline Navigation */}
+          <div className="hidden items-center gap-0.5 md:flex lg:gap-1">
+            {ROOM_EXHIBITS.map((exhibit) => {
+              const isActive = activeSection === exhibit.id;
+              return (
+                <button
+                  key={exhibit.id}
+                  type="button"
+                  onClick={() => handleSelect(exhibit.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`font-mono-index relative shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[10.5px] tracking-[0.12em] uppercase transition-all duration-200 whitespace-nowrap lg:px-3.5 ${
+                    isActive
+                      ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
+                      : 'text-[#57534E] hover:bg-[#1C1917]/6 hover:text-[#1C1917]'
+                  }`}
+                >
+                  {exhibit.label}
+                </button>
+              );
+            })}
+
+            {showRoomButton && (
               <button
-                key={exhibit.id}
                 type="button"
-                onClick={() => onSelectSection(exhibit.id)}
-                aria-current={isCurrent ? 'page' : undefined}
-                className={`font-mono-index relative cursor-pointer py-1 text-[10.5px] tracking-[0.14em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 sm:text-[11px] ${
-                  isCurrent
-                    ? 'font-medium text-[#1C1917] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1px] after:bg-[#1C1917]'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
+                onClick={handleHome}
+                className="font-mono-index ml-1.5 shrink-0 cursor-pointer rounded-full border border-[#1C1917]/18 bg-[#FAF8F5] px-3 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors duration-200 hover:border-[#1C1917]/40 hover:bg-[#EDE9E1] whitespace-nowrap"
+                title="Return to 3D Room (Esc)"
               >
-                {exhibit.label}
+                ← Room
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <div className="flex shrink-0 items-center gap-2 md:hidden">
+            {showRoomButton && (
+              <button
+                type="button"
+                onClick={handleHome}
+                className="font-mono-index cursor-pointer rounded-full border border-[#1C1917]/16 bg-[#FAF8F5] px-2.5 py-1 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase whitespace-nowrap"
+              >
+                Room
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 bg-[#FAF8F5] text-[#1C1917] transition-colors hover:border-[#1C1917]/30"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </nav>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="no-print fixed inset-0 z-40 bg-[#1C1917]/20 backdrop-blur-[2px] md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-modal-rise mx-3 mt-[68px] overflow-hidden rounded-[12px] border border-[#1C1917]/14 bg-[#FAF8F5] p-3 shadow-[0_18px_48px_rgba(28,25,23,0.16)]"
+          >
+            <div className="mb-2 flex items-center justify-between border-b border-[#1C1917]/10 px-3 pb-2 font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">
+              <span>FAYE BAUTISTA</span>
+              <span>05 Sections</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              {ROOM_EXHIBITS.map((exhibit) => {
+                const isActive = activeSection === exhibit.id;
+                return (
+                  <button
+                    key={exhibit.id}
+                    type="button"
+                    onClick={() => handleSelect(exhibit.id)}
+                    className={`flex cursor-pointer items-center justify-between rounded-[8px] px-3 py-2.5 text-left transition-colors ${
+                      isActive
+                        ? 'bg-[#1C1917] text-[#FAF8F5]'
+                        : 'text-[#1C1917] hover:bg-[#EDE9E1]/80'
+                    }`}
+                  >
+                    <span className="font-mono-index text-[11px] tracking-[0.12em] uppercase">
+                      <span
+                        className={`mr-2.5 tabular-nums ${
+                          isActive ? 'text-[#E8D6D1]' : 'text-[#78716C]'
+                        }`}
+                      >
+                        {exhibit.accession}
+                      </span>
+                      {exhibit.label}
+                    </span>
+                    <span
+                      className={`text-[11px] ${
+                        isActive ? 'text-[#FAF8F5]/70' : 'text-[#78716C]'
+                      }`}
+                    >
+                      {exhibit.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

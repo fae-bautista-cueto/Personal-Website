@@ -20,9 +20,8 @@ import {
   PROSE_POETRY_COLLECTIONS,
   SELAH_DECK_DATA,
   SIDEQUEST_DECK_CARDS,
-  TINY_INTERNET_GIFTS_ENTRY,
-  TINY_INTERNET_GIFTS_HANDLE,
   WRITINGS_ARCHIVE_URL,
+  type LegalPageId,
   type ProsePoetryCollection,
   type SectionId,
   type SidequestDeckCardMeta,
@@ -32,11 +31,11 @@ import {
 import { prefersReducedMotion } from '../../three/webglUtils';
 import { FullPageShell } from '../FullPageShell';
 import { NextRoomFooter } from '../NextRoomFooter';
-import { TinyInternetGiftsArtifact } from '../TinyInternetGiftsArtifact';
 
 interface SidequestsViewProps {
   onBackToRoom: () => void;
   onSwitchSection: (sectionId: SectionId) => void;
+  onOpenLegal: (page: LegalPageId) => void;
   isExiting: boolean;
 }
 
@@ -55,17 +54,12 @@ const BOOKLET_SWATCHES: Record<
   SidequestDeckId,
   { swatch: string; ink: string; label: string }
 > = {
-  selah: { swatch: '#D9E2D5', ink: '#3F5240', label: 'Folio 01 · Product' },
-  'tiny-internet-gifts': {
-    swatch: '#E8D6D1',
-    ink: '#7C4A42',
-    label: 'Folio 02 · Studio',
-  },
-  ldr: { swatch: '#D7E2E8', ink: '#395261', label: 'Folio 03 · Archive' },
+  selah: { swatch: '#D9E2D5', ink: '#3F5240', label: '01 · Product' },
+  ldr: { swatch: '#D7E2E8', ink: '#395261', label: '02 · Personal Builds' },
   'prose-and-poetry': {
     swatch: '#E8D6D1',
     ink: '#E8D6D1',
-    label: 'Folio 04 · Chapbook',
+    label: '03 · Chapbooks',
   },
 };
 
@@ -81,7 +75,7 @@ function parseSidequestsHash(): { route: SidequestRouteState; deckIndex: number 
 
   const seg1 = parts[1];
 
-  if (seg1 === 'selah' || seg1 === 'tiny-internet-gifts' || seg1 === 'ldr') {
+  if (seg1 === 'selah' || seg1 === 'ldr') {
     const idx = SIDEQUEST_DECK_CARDS.findIndex((c) => c.id === seg1);
     return {
       route: { view: 'card', cardId: seg1 },
@@ -148,6 +142,7 @@ function writeSidequestsHash(route: SidequestRouteState) {
 export function SidequestsView({
   onBackToRoom,
   onSwitchSection,
+  onOpenLegal,
   isExiting,
 }: SidequestsViewProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -347,29 +342,6 @@ export function SidequestsView({
   };
 
   const renderDeckCardFace = (card: SidequestDeckCardMeta, isFront: boolean) => {
-    if (card.id === 'tiny-internet-gifts') {
-      return (
-        <div
-          onClick={() => {
-            if (didDragRef.current) return;
-            if (isFront) {
-              openDeckCard('tiny-internet-gifts');
-            } else {
-              const idx = SIDEQUEST_DECK_CARDS.findIndex((c) => c.id === card.id);
-              if (idx >= 0) setActiveIndex(idx);
-            }
-          }}
-          className="cursor-pointer select-none"
-        >
-          <TinyInternetGiftsArtifact
-            entry={TINY_INTERNET_GIFTS_ENTRY}
-            variant="compact"
-            onOpenShowcase={() => openDeckCard('tiny-internet-gifts')}
-          />
-        </div>
-      );
-    }
-
     const swatch = BOOKLET_SWATCHES[card.id];
     const isPoetryBooklet = card.id === 'prose-and-poetry';
 
@@ -670,56 +642,7 @@ export function SidequestsView({
         )}
 
         {/* ================================================================ */}
-        {/* EXPANDED CARD 02: TINY INTERNET GIFTS (EMBEDDED ARTIFACT)        */}
-        {/* ================================================================ */}
-        {route.view === 'card' && route.cardId === 'tiny-internet-gifts' && (
-          <div key="expanded-tig" className="animate-card-settle mx-auto max-w-5xl space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => navigateRoute({ view: 'stack' }, 'tiny-internet-gifts')}
-                className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-2 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to Card Stack</span>
-              </button>
-              <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#7C4A42] uppercase">
-                Sidequests / 02 Tiny Internet Gifts · {TINY_INTERNET_GIFTS_HANDLE}
-              </span>
-            </div>
-
-            <TinyInternetGiftsArtifact entry={TINY_INTERNET_GIFTS_ENTRY} variant="showcase" />
-
-            <section className="museum-card p-7 sm:p-10">
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#1C1917]/10 pb-4">
-                <div>
-                  <p className="font-mono-index text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
-                    Boutique Digital Keepsake Studio · PH ↔ FI
-                  </p>
-                  <h2 className="font-serif mt-1.5 text-3xl font-normal tracking-[-0.015em] text-[#1C1917] sm:text-4xl">
-                    Seasonal Skins &amp; Custom Editions
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openDeckCard('ldr')}
-                  className="font-mono-index cursor-pointer text-[10.5px] tracking-[0.1em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
-                >
-                  See early PH ↔ FI prototypes in 03 LDR →
-                </button>
-              </div>
-
-              <div className="mt-5 max-w-[56ch] space-y-3.5 text-sm leading-[1.82] text-[#57534E]">
-                {TINY_INTERNET_GIFTS_ENTRY.body.map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* ================================================================ */}
-        {/* EXPANDED CARD 03: LONG-DISTANCE RELATIONSHIP (CONSOLIDATED LDR)  */}
+        {/* EXPANDED CARD 02: LONG-DISTANCE RELATIONSHIP (CONSOLIDATED LDR)  */}
         {/* ================================================================ */}
         {route.view === 'card' && route.cardId === 'ldr' && (
           <div key="expanded-ldr" className="animate-card-settle mx-auto max-w-4xl space-y-6">
@@ -733,13 +656,13 @@ export function SidequestsView({
                 <span>Back to Card Stack</span>
               </button>
               <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
-                Sidequests / 03 LDR · {LDR_DECK_DATA.corridorLabel}
+                Sidequests / 02 LDR · {LDR_DECK_DATA.corridorLabel}
               </span>
             </div>
 
             <article className="museum-card overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/10 bg-[#D7E2E8]/42 px-7 py-3.5 font-mono-index text-[10px] tracking-[0.14em] text-[#395261] uppercase sm:px-11">
-                <span>Folio 03 · {LDR_DECK_DATA.kicker}</span>
+                <span>02 · {LDR_DECK_DATA.kicker}</span>
                 <span>{LDR_DECK_DATA.items.length} Personal Builds</span>
               </div>
 
@@ -790,20 +713,6 @@ export function SidequestsView({
                     </div>
                   ))}
                 </div>
-
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E]">
-                  <span>
-                    These personal keepsakes grew into{' '}
-                    <strong className="font-medium text-[#1C1917]">Tiny Internet Gifts</strong>.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => openDeckCard('tiny-internet-gifts')}
-                    className="font-mono-index cursor-pointer text-[10.5px] tracking-[0.1em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/45 underline-offset-4 transition-colors hover:text-[#7C4A42]"
-                  >
-                    Open 02 Tiny Internet Gifts →
-                  </button>
-                </div>
               </div>
             </article>
           </div>
@@ -848,7 +757,7 @@ export function SidequestsView({
               <div className="flex flex-wrap items-end justify-between gap-5">
                 <div>
                   <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#E8D6D1] uppercase">
-                    Folio 04 · Poetry &amp; Prose Chapbooks
+                    03 · Poetry &amp; Prose Chapbooks
                   </p>
                   <h1 className="font-serif mt-3 text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#FAF8F5] sm:text-5xl lg:text-[3.5rem]">
                     Four Collections
@@ -1229,8 +1138,8 @@ export function SidequestsView({
               </h1>
 
               <p className="mx-auto mt-3 max-w-[48ch] text-sm leading-relaxed text-[#57534E]">
-                Four folded folios — drag, click, or step through the deck to open each booklet
-                inside.
+                Three personal builds &amp; chapbooks — drag, click, or step through the deck to
+                open each one.
               </p>
             </header>
 
@@ -1346,8 +1255,12 @@ export function SidequestsView({
           </div>
         )}
 
-        {/* Booklet Footer: Next Room → Contact */}
-        <NextRoomFooter currentSection="sidequests" onSwitchSection={onSwitchSection} />
+        {/* Footer: Next → Contact */}
+        <NextRoomFooter
+          currentSection="sidequests"
+          onSwitchSection={onSwitchSection}
+          onOpenLegal={onOpenLegal}
+        />
       </div>
     </FullPageShell>
   );
