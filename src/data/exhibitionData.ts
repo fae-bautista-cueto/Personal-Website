@@ -1160,8 +1160,8 @@ export const PERSONAL_STORY_DATA = {
       index: '05',
       kicker: 'ph ↔ fi',
       title: 'keeping two clocks in my head',
-      body: 'a philippines–finland long-distance relationship turns everyday affection into timezone math—checking helsinki’s clock before saying good morning and sending handmade web keepsakes across continents.',
-      marginNote: 'manila ↔ helsinki (gmt+8 / gmt+2)',
+      body: 'a philippines–finland long-distance relationship turns everyday affection into timezone math—checking kokkola’s clock before saying good morning and sending handmade web keepsakes across continents.',
+      marginNote: 'manila ↔ kokkola (gmt+8 / gmt+2)',
     },
   ] as PersonalStoryChapter[],
   currently: [
@@ -1173,7 +1173,7 @@ export const PERSONAL_STORY_DATA = {
     {
       label: 'time zone',
       value: 'gmt+8',
-      detail: 'mentally converting to helsinki 24/7',
+      detail: 'mentally converting to kokkola 24/7',
     },
     {
       label: 'fuel',
@@ -2233,9 +2233,9 @@ export const SELAH_DECK_DATA: SelahDeckDetail = {
 export const LDR_DECK_DATA: LdrDeckDetail = {
   title: 'Long-Distance Relationship',
   kicker: 'PH ↔ FI Personal Keepsake Archive',
-  corridorLabel: 'Manila ↔ Helsinki',
+  corridorLabel: 'Manila ↔ Kokkola',
   overview:
-    'A personal archive of small interactive web gifts, holiday cards, and birthday keepsakes built across Manila and Helsinki—each crafted as a one-off link meant to feel like opening mail from afar.',
+    'A personal archive of small interactive web gifts, holiday cards, and birthday keepsakes built across Manila and Kokkola—each crafted as a one-off link meant to feel like opening mail from afar.',
   items: [
     {
       id: 'holiday-keepsake-microsite',
@@ -2283,7 +2283,7 @@ export const SIDEQUEST_DECK_CARDS: SidequestDeckCardMeta[] = [
     title: 'Long-Distance Relationship',
     subtitle: 'Personal Microsites & Web Keepsakes · PH ↔ FI',
     overview:
-      'Personal holiday and birthday keepsake microsites crafted across distance between Manila and Helsinki—one-off links made to feel like opening mail from afar.',
+      'Personal holiday and birthday keepsake microsites crafted across distance between Manila and Kokkola—one-off links made to feel like opening mail from afar.',
     actionLabel: 'Browse LDR Builds',
     accentBg: '#F7DDD0',
     accentInk: '#8C3820',

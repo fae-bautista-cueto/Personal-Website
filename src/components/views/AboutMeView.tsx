@@ -36,7 +36,7 @@ export function AboutMeView({
         {/* Top Running Strip */}
         <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
           <span>01 / About Me</span>
-          <span className="text-[#7C4A42]">Sto. Tomas, PH ↔ Helsinki, FI</span>
+          <span className="text-[#7C4A42]">Sto. Tomas, PH ↔ Kokkola, FI</span>
         </div>
 
         {/* ================================================================ */}
