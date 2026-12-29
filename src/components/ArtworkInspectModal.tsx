@@ -98,6 +98,7 @@ export function ArtworkInspectSurface({
     midX: number;
     midY: number;
   } | null>(null);
+  const hadPinchRef = useRef(false);
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
 
   const computeBaseBox = useCallback(() => {
@@ -360,6 +361,7 @@ export function ArtworkInspectSurface({
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pointersRef.current.size === 2) {
+      hadPinchRef.current = true;
       const pts = Array.from(pointersRef.current.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       pinchStartRef.current = {
@@ -432,20 +434,40 @@ export function ArtworkInspectSurface({
     const wasTracked = pointersRef.current.has(e.pointerId);
     pointersRef.current.delete(e.pointerId);
 
+    const wasPinch = hadPinchRef.current;
     if (pointersRef.current.size < 2) {
       pinchStartRef.current = null;
     }
     if (pointersRef.current.size === 0) {
       setIsDragging(false);
+      hadPinchRef.current = false;
     }
 
-    if (!wasTracked || e.type === 'pointercancel') return;
+    if (!wasTracked || e.type === 'pointercancel' || wasPinch || pointersRef.current.size > 0) {
+      return;
+    }
+
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+
+    // Single-finger horizontal swipe switches gallery plates cleanly when unzoomed
+    if (
+      zoomRef.current <= 1.02 &&
+      items.length > 1 &&
+      onChangeIndex &&
+      Math.abs(dx) > 52 &&
+      Math.abs(dx) > Math.abs(dy) * 1.35
+    ) {
+      stepPlate(dx < 0 ? 1 : -1);
+      lastTapRef.current = null;
+      return;
+    }
 
     // Touch double-tap detection
-    if (e.pointerType === 'touch' && dragStartRef.current.moved < 10) {
+    if (e.pointerType === 'touch' && dragStartRef.current.moved < 12) {
       const now = performance.now();
       const prev = lastTapRef.current;
-      if (prev && now - prev.time < 300 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 34) {
+      if (prev && now - prev.time < 300 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 36) {
         lastTapRef.current = null;
         handleToggleDoubleZoom(e.clientX, e.clientY);
         return;
@@ -453,8 +475,9 @@ export function ArtworkInspectSurface({
       lastTapRef.current = { time: now, x: e.clientX, y: e.clientY };
     }
 
-    // Clicking outside the artwork closes cleanly
-    if (dragStartRef.current.moved < 6) {
+    // Clicking or tapping outside the artwork closes cleanly
+    const tapLimit = e.pointerType === 'touch' ? 12 : 6;
+    if (dragStartRef.current.moved < tapLimit) {
       const target = e.target as HTMLElement | null;
       if (target && !target.closest('[data-artwork-stage="true"]') && !target.closest('button')) {
         triggerClose();
@@ -495,7 +518,7 @@ export function ArtworkInspectSurface({
           triggerClose();
         }}
         aria-label="Close inspection view"
-        className={`fixed top-5 right-5 z-30 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/65 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] ${
+        className={`fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-30 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/65 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] sm:top-5 sm:right-5 sm:h-10 sm:w-10 ${
           backdropVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -512,7 +535,7 @@ export function ArtworkInspectSurface({
               stepPlate(-1);
             }}
             aria-label="Previous artwork"
-            className={`fixed top-1/2 left-4 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/60 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] sm:left-6 ${
+            className={`fixed top-1/2 left-[max(0.75rem,env(safe-area-inset-left))] z-30 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/60 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] sm:left-6 sm:h-10 sm:w-10 ${
               backdropVisible ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -525,7 +548,7 @@ export function ArtworkInspectSurface({
               stepPlate(1);
             }}
             aria-label="Next artwork"
-            className={`fixed top-1/2 right-4 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/60 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] sm:right-6 ${
+            className={`fixed top-1/2 right-[max(0.75rem,env(safe-area-inset-right))] z-30 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF8F5]/16 bg-[#1C1917]/60 text-[#FAF8F5]/85 transition-all duration-200 hover:border-[#FAF8F5]/38 hover:bg-[#1C1917]/90 hover:text-[#FAF8F5] sm:right-6 sm:h-10 sm:w-10 ${
               backdropVisible ? 'opacity-100' : 'opacity-0'
             }`}
           >

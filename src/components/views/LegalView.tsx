@@ -30,7 +30,7 @@ export function LegalView({
       onBackToRoom={onBackToRoom}
       onSwitchSection={onSwitchSection}
     >
-      <div className="mx-auto max-w-[820px] px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[820px] px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:px-8 sm:pt-28 sm:pb-24">
         {/* Top Running Strip */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
           <span>FAYE BAUTISTA · {isPrivacy ? 'Privacy Policy' : 'Terms of Use'}</span>
@@ -77,8 +77,8 @@ export function LegalView({
         </div>
 
         {isPrivacy ? (
-          <article className="museum-card p-7 sm:p-11">
-            <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
+          <article className="museum-card p-5 sm:p-11">
+            <h1 className="font-serif text-[2.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
               Privacy Policy
             </h1>
             <p className="mt-4 max-w-[58ch] text-sm leading-[1.82] text-[#57534E]">
@@ -157,8 +157,8 @@ export function LegalView({
             </div>
           </article>
         ) : (
-          <article className="museum-card p-7 sm:p-11">
-            <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
+          <article className="museum-card p-5 sm:p-11">
+            <h1 className="font-serif text-[2.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
               Terms of Use
             </h1>
             <p className="mt-4 max-w-[58ch] text-sm leading-[1.82] text-[#57534E]">

@@ -154,6 +154,18 @@ export function SidequestsView({
   const didDragRef = useRef<boolean>(false);
   const [dragX, setDragX] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isCompactMobile, setIsCompactMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsCompactMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const activeDeckCard: SidequestDeckCardMeta =
     SIDEQUEST_DECK_CARDS[activeIndex] ?? SIDEQUEST_DECK_CARDS[0];
@@ -518,7 +530,7 @@ export function SidequestsView({
       onSwitchSection={onSwitchSection}
       scrollContainerRef={scrollRef}
     >
-      <div className="mx-auto max-w-[1140px] overflow-x-clip px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[1140px] overflow-x-clip px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:px-8 sm:pt-28 sm:pb-24">
         {/* Top Running Archive Strip */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
           <span>04 / Sidequests</span>
@@ -1181,7 +1193,7 @@ export function SidequestsView({
               onPointerMove={handleDeckPointerMove}
               onPointerUp={finishDrag}
               onPointerCancel={finishDrag}
-              className="relative mx-auto mt-7 flex min-h-[475px] w-full max-w-[920px] touch-pan-y items-center justify-center sm:min-h-[510px]"
+              className="relative mx-auto mt-6 flex min-h-[420px] w-full max-w-[920px] touch-pan-y items-center justify-center sm:mt-7 sm:min-h-[510px]"
             >
               {SIDEQUEST_DECK_CARDS.map((card, idx) => {
                 const len = SIDEQUEST_DECK_CARDS.length;
@@ -1193,25 +1205,42 @@ export function SidequestsView({
                 const absOffset = Math.abs(offset);
                 const isFront = offset === 0;
 
+                const sideOffsetX = isCompactMobile ? 24 : 122;
+                const farOffsetX = isCompactMobile ? 42 : 206;
                 const baseShiftX =
-                  offset === 0 ? 0 : offset === 1 ? 122 : offset === -1 ? -122 : 206;
+                  offset === 0
+                    ? 0
+                    : offset === 1
+                      ? sideOffsetX
+                      : offset === -1
+                        ? -sideOffsetX
+                        : farOffsetX;
                 const shiftX = isFront ? dragX : baseShiftX + dragX * 0.14;
-                const shiftY = absOffset * 14;
+                const shiftY = absOffset * (isCompactMobile ? 16 : 14);
+                const sideRot = isCompactMobile ? 2.2 : 3.5;
                 const rotZ = isFront
                   ? dragX * 0.035
                   : offset === 1
-                    ? 3.5
+                    ? sideRot
                     : offset === -1
-                      ? -3.5
-                      : 6;
-                const scale = isFront ? 1 : absOffset === 1 ? 0.92 : 0.84;
+                      ? -sideRot
+                      : isCompactMobile
+                        ? 3.8
+                        : 6;
+                const scale = isFront
+                  ? 1
+                  : absOffset === 1
+                    ? isCompactMobile
+                      ? 0.94
+                      : 0.92
+                    : 0.86;
                 const opacity = isFront ? 1 : absOffset === 1 ? 0.85 : 0.45;
                 const zIndex = isFront ? 30 : absOffset === 1 ? 20 : 10;
 
                 return (
                   <div
                     key={card.id}
-                    className={`absolute w-[min(90vw,395px)] sm:w-[440px] ${
+                    className={`absolute w-[min(86vw,360px)] sm:w-[440px] ${
                       isDragging
                         ? 'transition-none'
                         : 'transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'

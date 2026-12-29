@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-script: "Caveat", cursive;
+  --font-script: "Newsreader Variable", Georgia, "Times New Roman", serif;
 
   --color-alabaster: #FAF8F5;
   --color-linen: #EDE9E1;
@@ -147,9 +147,17 @@
     background-color: var(--museum-linen);
     color: var(--museum-ink);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -201,8 +209,10 @@
 }
 
 /* Typography helpers */
-.font-display {
-  font-family: var(--font-display);
+.font-display,
+.font-serif {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
 }
 
 .museum-caption {
@@ -218,7 +228,9 @@
 }
 
 .font-script {
-  font-family: var(--font-script);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-optical-sizing: auto;
 }
 
 /* Quiet Editorial Poetry Thread Divider */
@@ -267,6 +279,8 @@
 .page-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(28, 25, 23, 0.22) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 .page-scroll::-webkit-scrollbar {

@@ -88,6 +88,13 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+function getResponsiveFov(aspect: number): number {
+  if (aspect < 0.68) return 54;
+  if (aspect < 0.92) return 48;
+  if (aspect < 1.15) return 44;
+  return 40;
+}
+
 function projectArtMeshToScreenRect(
   mesh: THREE.Mesh,
   camera: THREE.PerspectiveCamera,
@@ -236,8 +243,14 @@ export function MuseumRoomCanvas({
 
     const initW = container.clientWidth || window.innerWidth;
     const initH = container.clientHeight || window.innerHeight;
+    const isCompactViewport = initW < 768;
 
-    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.35, 58);
+    const camera = new THREE.PerspectiveCamera(
+      getResponsiveFov(initW / Math.max(1, initH)),
+      initW / Math.max(1, initH),
+      0.35,
+      58,
+    );
     camera.position.set(...ROOM_ESTABLISHING_CAMERA.position);
 
     let renderer: THREE.WebGLRenderer;
@@ -251,7 +264,9 @@ export function MuseumRoomCanvas({
       return;
     }
     renderer.setSize(initW, initH);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isCompactViewport ? 1.5 : 2),
+    );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -275,7 +290,7 @@ export function MuseumRoomCanvas({
     const keyLight = new THREE.DirectionalLight(0xfff3e0, 1.8);
     keyLight.position.set(-7.8, 5.8, 4.6);
     keyLight.castShadow = !isSoftwareGl;
-    const shadowRes = isSoftwareGl ? 1024 : 2048;
+    const shadowRes = isSoftwareGl || isCompactViewport ? 1024 : 2048;
     keyLight.shadow.mapSize.set(shadowRes, shadowRes);
     keyLight.shadow.camera.left = -8.5;
     keyLight.shadow.camera.right = 8.5;
@@ -400,11 +415,12 @@ export function MuseumRoomCanvas({
 
     const controls = new OrbitControls(camera, renderer.domElement);
     const applyMainRoomControlBounds = () => {
+      const compact = (container.clientWidth || window.innerWidth) < 768;
       controls.enablePan = false;
-      controls.rotateSpeed = 0.72;
+      controls.rotateSpeed = compact ? 0.62 : 0.72;
       controls.zoomSpeed = 0.85;
       controls.minDistance = 2.6;
-      controls.maxDistance = 13.4;
+      controls.maxDistance = compact ? 15.0 : 13.4;
       controls.minPolarAngle = 0.24;
       controls.maxPolarAngle = Math.PI / 2 - 0.07;
       controls.minAzimuthAngle = -Math.PI * 0.42;
@@ -412,13 +428,14 @@ export function MuseumRoomCanvas({
     };
 
     const applySalonWallControlBounds = () => {
+      const compact = (container.clientWidth || window.innerWidth) < 768;
       controls.enablePan = true;
       controls.screenSpacePanning = true;
       controls.panSpeed = 0.65;
       controls.rotateSpeed = 0.46;
       controls.zoomSpeed = 0.85;
       controls.minDistance = 1.6;
-      controls.maxDistance = 5.45;
+      controls.maxDistance = compact ? 6.2 : 5.45;
       controls.minPolarAngle = Math.PI * 0.34;
       controls.maxPolarAngle = Math.PI * 0.66;
       controls.minAzimuthAngle = -Math.PI * 0.24;
@@ -459,15 +476,15 @@ export function MuseumRoomCanvas({
         tween.toPos.set(...ROOM_ESTABLISHING_CAMERA.position);
         tween.toTarget.set(...ROOM_ESTABLISHING_CAMERA.target);
         if (!isDesktop) {
-          tween.toPos.set(0, 4.5, 11.4);
-          tween.toTarget.set(0, 0.95, -0.35);
+          tween.toPos.set(0, 4.35, 11.8);
+          tween.toTarget.set(0, 1.05, -0.45);
         }
       } else if (destination === 'salon-wall') {
         applySalonWallControlBounds();
         tween.toPos.set(...SALON_WALL_CAMERA.position);
         tween.toTarget.set(...SALON_WALL_CAMERA.target);
         if (!isDesktop) {
-          tween.toPos.set(1.65, 2.55, -5.05);
+          tween.toPos.set(1.65, 2.55, -4.95);
           tween.toTarget.set(1.65, 2.55, -10.85);
         }
       } else {
@@ -512,8 +529,8 @@ export function MuseumRoomCanvas({
 
     // Initial narrow-screen framing adjustment on mount
     if (initW < 768 && !activeSectionRef.current) {
-      camera.position.set(0, 4.5, 11.4);
-      controls.target.set(0, 0.95, -0.35);
+      camera.position.set(0, 4.35, 11.8);
+      controls.target.set(0, 1.05, -0.45);
       controls.update();
     }
 
@@ -525,6 +542,8 @@ export function MuseumRoomCanvas({
     let pointerDownX = 0;
     let pointerDownY = 0;
     let isPointerDown = false;
+    const activePointerIds = new Set<number>();
+    let hadMultiTouch = false;
     let contextLost = false;
 
     const setPointerRay = (clientX: number, clientY: number): boolean => {
@@ -624,12 +643,26 @@ export function MuseumRoomCanvas({
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      activePointerIds.add(e.pointerId);
+      if (activePointerIds.size > 1) {
+        hadMultiTouch = true;
+      }
       isPointerDown = true;
       pointerDownX = e.clientX;
       pointerDownY = e.clientY;
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      // Skip hover placards & raycasting during touch drags so mobile stays silky and placard-free
+      if (e.pointerType === 'touch') {
+        if (hoveredId || hoveredSalonPortal) {
+          hoveredId = null;
+          hoveredSalonPortal = false;
+          projectLabel(null);
+        }
+        return;
+      }
+
       const now = performance.now();
       if (now - lastRaycastMs < 36) return;
       lastRaycastMs = now;
@@ -692,11 +725,21 @@ export function MuseumRoomCanvas({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      activePointerIds.delete(e.pointerId);
+      const isPinchRelease = hadMultiTouch;
+      if (activePointerIds.size === 0) {
+        hadMultiTouch = false;
+      }
       if (!isPointerDown) return;
-      isPointerDown = false;
-      const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+      if (activePointerIds.size === 0) {
+        isPointerDown = false;
+      }
+      if (isPinchRelease || activePointerIds.size > 0) return;
 
-      if (dist < 6 && !tween.active && !activeSectionRef.current) {
+      const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+      const tapThreshold = e.pointerType === 'touch' ? 14 : 6;
+
+      if (dist < tapThreshold && !tween.active && !activeSectionRef.current) {
         if (inSalonWallRef.current) {
           const clickedFrame = pickFrameMesh(e.clientX, e.clientY, salonFrameHitMeshes);
           if (clickedFrame) {
@@ -731,8 +774,18 @@ export function MuseumRoomCanvas({
         hoveredId || hoveredSalonPortal ? 'pointer' : hoveredFrameMesh ? 'zoom-in' : 'grab';
     };
 
+    const onPointerCancel = (e: PointerEvent) => {
+      activePointerIds.delete(e.pointerId);
+      if (activePointerIds.size === 0) {
+        isPointerDown = false;
+        hadMultiTouch = false;
+      }
+    };
+
     const onPointerLeave = () => {
       isPointerDown = false;
+      activePointerIds.clear();
+      hadMultiTouch = false;
       hoveredId = null;
       hoveredSalonPortal = false;
       hoveredFrameMesh = null;
@@ -754,6 +807,7 @@ export function MuseumRoomCanvas({
     canvasEl.addEventListener('pointerdown', onPointerDown);
     canvasEl.addEventListener('pointermove', onPointerMove);
     canvasEl.addEventListener('pointerup', onPointerUp);
+    canvasEl.addEventListener('pointercancel', onPointerCancel);
     canvasEl.addEventListener('pointerleave', onPointerLeave);
     canvasEl.addEventListener('webglcontextlost', onContextLost);
     canvasEl.addEventListener('webglcontextrestored', onContextRestored);
@@ -763,8 +817,13 @@ export function MuseumRoomCanvas({
       if (!entry) return;
       const w = Math.max(1, entry.contentRect.width);
       const h = Math.max(1, entry.contentRect.height);
-      camera.aspect = w / h;
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = getResponsiveFov(aspect);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2),
+      );
       renderer.setSize(w, h);
     });
     resizeObserver.observe(container);
@@ -928,6 +987,7 @@ export function MuseumRoomCanvas({
       canvasEl.removeEventListener('pointerdown', onPointerDown);
       canvasEl.removeEventListener('pointermove', onPointerMove);
       canvasEl.removeEventListener('pointerup', onPointerUp);
+      canvasEl.removeEventListener('pointercancel', onPointerCancel);
       canvasEl.removeEventListener('pointerleave', onPointerLeave);
       canvasEl.removeEventListener('webglcontextlost', onContextLost);
       canvasEl.removeEventListener('webglcontextrestored', onContextRestored);
@@ -978,13 +1038,13 @@ export function MuseumRoomCanvas({
     return (
       <div
         data-route="room"
-        className="route-page-canvas flex h-full w-full flex-col items-center justify-center px-6 py-24"
+        className="route-page-canvas page-scroll flex h-full w-full flex-col items-center justify-start overflow-y-auto px-4 pt-24 pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] sm:justify-center sm:px-6 sm:py-24"
       >
         <p className="font-mono-index text-[10.5px] tracking-[0.16em] text-[#78716C] uppercase">
-          Exhibition Directory · Five Rooms
+          FAYE BAUTISTA · Five Sections
         </p>
-        <h1 className="font-serif mt-3 text-4xl font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
-          Choose a room to step inside
+        <h1 className="font-serif mt-3 text-center text-3xl font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
+          Choose a section to explore
         </h1>
         <div className="mt-10 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROOM_EXHIBITS.map((ex, idx) => {
@@ -1054,16 +1114,22 @@ export function MuseumRoomCanvas({
       {/* Salon Wall Subtle Step-Back Control & Quiet Hint (Only while inside the Salon Wall) */}
       {inSalonWall && !activeSection && (
         <>
-          <div className="no-print absolute top-20 left-4 z-20 sm:left-7">
+          <div className="no-print absolute top-[max(4.75rem,calc(env(safe-area-inset-top)+3.75rem))] left-3 z-20 sm:top-20 sm:left-7">
             <button
               type="button"
               onClick={handleStepBackFromSalon}
-              className="museum-glass font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/14 px-4 py-2 text-[10.5px] font-normal tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.08)] transition-all duration-200 hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]/95"
+              className="museum-glass font-mono-index inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/14 px-4 py-2 text-[10.5px] font-normal tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.08)] transition-all duration-200 hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]/95"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Step Back</span>
               <span className="hidden text-[#78716C] sm:inline">· Esc</span>
             </button>
+          </div>
+
+          <div className="no-print pointer-events-none absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
+            <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-4 py-1.5 text-center text-[9.5px] font-normal tracking-[0.12em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
+              DRAG TO EXPLORE · TAP ANY FRAME TO INSPECT
+            </p>
           </div>
 
           <div className="no-print pointer-events-none absolute inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
@@ -1091,11 +1157,11 @@ export function MuseumRoomCanvas({
 
       {/* Minimal Frosted Skip-to-Index Pill (Bottom-Right, Main Room) */}
       {!activeSection && !inSalonWall && (
-        <div className="no-print absolute right-3 bottom-[74px] z-20 md:right-7 md:bottom-5">
+        <div className="no-print absolute right-3 bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-20 md:right-7 md:bottom-5">
           <button
             type="button"
             onClick={() => (onSkipToIndex ? onSkipToIndex() : onSelectSection('my-work'))}
-            className="museum-glass font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/12 px-4 py-2 text-[10.5px] font-normal tracking-[0.1em] text-[#57534E] lowercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/28 hover:bg-[#FAF8F5]/95 hover:text-[#1C1917]"
+            className="museum-glass font-mono-index inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/12 px-3.5 py-1.5 text-[10px] font-normal tracking-[0.1em] text-[#57534E] lowercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/28 hover:bg-[#FAF8F5]/95 hover:text-[#1C1917] md:px-4 md:py-2 md:text-[10.5px]"
           >
             <span>skip to index →</span>
           </button>

@@ -32,9 +32,9 @@ export function AboutMeView({
       onBackToRoom={onBackToRoom}
       onSwitchSection={onSwitchSection}
     >
-      <div className="mx-auto max-w-[1060px] px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[1060px] px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:px-8 sm:pt-28 sm:pb-24">
         {/* Top Running Strip */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase sm:mb-10">
           <span>01 / About Me</span>
           <span className="text-[#7C4A42]">Sto. Tomas, PH ↔ Kokkola, FI</span>
         </div>
@@ -44,10 +44,10 @@ export function AboutMeView({
         {/* ================================================================ */}
         <section
           aria-label="Personal introduction"
-          className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12"
+          className="grid grid-cols-1 items-start gap-9 lg:grid-cols-12 lg:gap-12"
         >
           <div className="lg:col-span-7">
-            <h1 className="font-serif text-5xl leading-[1.03] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="font-serif text-[2.45rem] leading-[1.04] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-6xl lg:text-[4.25rem]">
               {PERSONAL_STORY_DATA.headlineMain}{' '}
               <em className="block font-normal italic text-[#7C4A42]">
                 {PERSONAL_STORY_DATA.headlineAside}

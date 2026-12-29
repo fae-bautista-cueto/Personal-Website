@@ -242,6 +242,7 @@ export default function App() {
           hasActiveOverlay={hasFullPageOverlay}
           onReturnHome={handleReturnToRoom}
           onSelectSection={handleNavSelectSection}
+          onOpenLegal={handleOpenLegalPage}
         />
 
         {/* Full-Viewport 100dvh 3D Interactive Room */}
@@ -293,7 +294,7 @@ export default function App() {
         {!hasFullPageOverlay && !inSalonWall && (
           <nav
             aria-label="Mobile exhibit quick jump"
-            className="no-print museum-glass fixed inset-x-3 bottom-3 z-20 rounded-full border border-[#1C1917]/12 p-1.5 shadow-[0_8px_28px_rgba(28,25,23,0.08)] md:hidden"
+            className="no-print museum-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-full border border-[#1C1917]/12 p-1.5 shadow-[0_8px_28px_rgba(28,25,23,0.08)] md:hidden"
           >
             <div className="page-scroll flex items-center justify-between gap-1 overflow-x-auto">
               {ROOM_EXHIBITS.map((exhibit) => {
@@ -303,7 +304,7 @@ export default function App() {
                     key={exhibit.id}
                     type="button"
                     onClick={() => handleSelectSectionFromRoom(exhibit.id)}
-                    className={`font-mono-index flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 ${
+                    className={`font-mono-index min-h-[36px] flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-[10px] tracking-[0.09em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                         : 'text-[#57534E] hover:bg-[#EDE9E1]/80 hover:text-[#1C1917]'

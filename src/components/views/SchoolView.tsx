@@ -55,7 +55,7 @@ export function SchoolView({
       onBackToRoom={onBackToRoom}
       onSwitchSection={onSwitchSection}
     >
-      <div className="mx-auto max-w-[1240px] px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[1240px] px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:px-8 sm:pt-28 sm:pb-24">
         {/* Quiet Running Academic Index Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
           <span>03 / MMDC Study Index · Term 1 Live Builds</span>
@@ -66,12 +66,12 @@ export function SchoolView({
         <section className="museum-card overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left 8 cols: Refined Serif Title + Comfortable Reading Overview */}
-            <div className="p-7 sm:p-11 lg:col-span-8 lg:border-r lg:border-[#1C1917]/10">
+            <div className="p-5 sm:p-11 lg:col-span-8 lg:border-r lg:border-[#1C1917]/10">
               <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#395261] uppercase">
                 Academic Coursework Archive
               </p>
 
-              <h1 className="font-serif mt-3 text-4xl leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="font-serif mt-3 text-[2.15rem] leading-[1.06] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
                 {SCHOOL_MMDC_DATA.institution}
               </h1>
 
@@ -84,7 +84,7 @@ export function SchoolView({
             </div>
 
             {/* Right 4 cols: Soft Pale Sky Gallery Panel */}
-            <aside className="flex flex-col justify-between border-t border-[#1C1917]/10 bg-[#D7E2E8]/32 p-7 sm:p-9 lg:col-span-4 lg:border-t-0">
+            <aside className="flex flex-col justify-between border-t border-[#1C1917]/10 bg-[#D7E2E8]/32 p-5 sm:p-9 lg:col-span-4 lg:border-t-0">
               <div>
                 <div className="flex items-center justify-between border-b border-[#1C1917]/10 pb-2.5 font-mono-index text-[10px] tracking-[0.14em] text-[#395261] uppercase">
                   <span>In This Issue</span>
@@ -195,21 +195,21 @@ export function SchoolView({
           >
             {/* Quiet Metadata Strip */}
             <div className="grid grid-cols-2 border-b border-[#1C1917]/10 bg-[#EDE9E1]/45 font-mono-index text-[10px] tracking-[0.12em] uppercase sm:grid-cols-3">
-              <div className="border-r border-[#1C1917]/10 px-5 py-3 text-[#395261]">
+              <div className="border-r border-[#1C1917]/10 px-3.5 py-2.5 text-[#395261] sm:px-5 sm:py-3">
                 {activeStop.code} · {activeStop.courseLabel}
               </div>
-              <div className="px-5 py-3 text-[#78716C] sm:border-r sm:border-[#1C1917]/10">
+              <div className="px-3.5 py-2.5 text-[#78716C] sm:border-r sm:border-[#1C1917]/10 sm:px-5 sm:py-3">
                 {activeStop.term}
               </div>
-              <div className="col-span-2 border-t border-[#1C1917]/10 bg-[#D9E2D5]/38 px-5 py-3 text-[#3F5240] sm:col-span-1 sm:border-t-0">
+              <div className="col-span-2 border-t border-[#1C1917]/10 bg-[#D9E2D5]/38 px-3.5 py-2.5 text-[#3F5240] sm:col-span-1 sm:border-t-0 sm:px-5 sm:py-3">
                 {activeStop.statusBadge}
               </div>
             </div>
 
-            <div className="p-7 sm:p-10">
+            <div className="p-5 sm:p-10">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="font-serif text-3xl leading-[1.08] font-normal tracking-[-0.015em] text-[#1C1917] sm:text-[2.6rem]">
+                  <h2 className="font-serif text-[1.85rem] leading-[1.08] font-normal tracking-[-0.015em] text-[#1C1917] sm:text-[2.6rem]">
                     {activeStop.title}
                   </h2>
                   <p className="font-mono-index mt-2 text-[11px] tracking-[0.06em] text-[#78716C]">
@@ -333,7 +333,7 @@ export function SchoolView({
             </div>
 
             {/* Quiet Entry Stepping Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1C1917]/10 bg-[#EDE9E1]/45 px-7 py-4 sm:px-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1C1917]/10 bg-[#EDE9E1]/45 px-5 py-3.5 sm:px-10 sm:py-4">
               <span className="font-mono-index text-[10.5px] tracking-[0.14em] tabular-nums text-[#78716C]">
                 Entry 0{activeIdx + 1} / 0{stops.length}
               </span>

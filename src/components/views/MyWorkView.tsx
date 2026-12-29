@@ -137,7 +137,7 @@ export function MyWorkView({
       {/* ================================================================== */}
       {/* SCREEN EDITORIAL VIEW (hidden when printing CV)                    */}
       {/* ================================================================== */}
-      <div className="no-print mx-auto max-w-[1140px] px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
+      <div className="no-print mx-auto max-w-[1140px] px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(5rem,calc(env(safe-area-inset-bottom)+4rem))] sm:px-8 sm:pt-28 sm:pb-24">
         {/* Top Running Strip */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/12 pb-3.5 font-mono-index text-[10.5px] tracking-[0.14em] text-[#78716C] uppercase">
           <span>02 / My Work</span>
@@ -148,7 +148,7 @@ export function MyWorkView({
         {/* STREAMLINED MASTHEAD                                             */}
         {/* ================================================================ */}
         <header className="museum-card overflow-hidden">
-          <div className="grid grid-cols-1 items-center gap-8 p-7 sm:p-10 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 items-center gap-7 p-5 sm:p-10 lg:grid-cols-12 lg:gap-10">
             <div className="min-w-0 lg:col-span-9">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-index text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
                 <span className="inline-flex items-center gap-1.5 text-[#7C4A42]">
@@ -159,10 +159,10 @@ export function MyWorkView({
                 <span>{ABOUT_ME_DATA.availabilitySummary}</span>
               </div>
 
-              <h1 className="font-serif mt-3 text-4xl leading-[1.04] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="font-serif mt-3 text-[2.25rem] leading-[1.04] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
                 {ABOUT_ME_DATA.fullName}
               </h1>
-              <p className="mt-2 font-serif text-lg italic text-[#57534E] sm:text-xl">
+              <p className="mt-2 font-serif text-base italic text-[#57534E] sm:text-xl">
                 {ABOUT_ME_DATA.positioning}
               </p>
 
@@ -214,18 +214,18 @@ export function MyWorkView({
           className="mt-8 overflow-hidden rounded-[12px] border border-[#1C1917]/20 bg-[#1C1917] text-[#FAF8F5] shadow-[0_18px_48px_rgba(28,25,23,0.14)]"
         >
           {/* Top Accent Rule */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF8F5]/12 px-7 py-3.5 font-mono-index text-[10px] tracking-[0.16em] uppercase sm:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF8F5]/12 px-5 py-3 font-mono-index text-[10px] tracking-[0.16em] uppercase sm:px-10 sm:py-3.5">
             <span className="text-[#E8D6D1]">Current Experience</span>
             <span className="tabular-nums text-[#FAF8F5]/65">{currentRole.period}</span>
           </div>
 
-          <div className="p-7 sm:p-10">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#FAF8F5]/12 pb-6 lg:flex-row lg:items-end">
+          <div className="p-5 sm:p-10">
+            <div className="flex flex-col justify-between gap-3.5 border-b border-[#FAF8F5]/12 pb-5 sm:gap-4 sm:pb-6 lg:flex-row lg:items-end">
               <div>
-                <h2 className="font-serif text-4xl leading-[1.04] font-normal tracking-[-0.02em] text-[#FAF8F5] sm:text-5xl">
+                <h2 className="font-serif text-[2.05rem] leading-[1.06] font-normal tracking-[-0.02em] text-[#FAF8F5] sm:text-5xl">
                   {currentRole.organization}
                 </h2>
-                <p className="mt-2 font-serif text-xl italic text-[#E8D6D1] sm:text-[1.4rem]">
+                <p className="mt-1.5 font-serif text-lg italic text-[#E8D6D1] sm:mt-2 sm:text-[1.4rem]">
                   {currentRole.role}
                 </p>
               </div>
@@ -315,7 +315,7 @@ export function MyWorkView({
           <div
             role="group"
             aria-label="Filter case studies"
-            className="mt-4 flex flex-wrap items-center gap-2"
+            className="page-scroll mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
             {WORK_TAGS.map((tag) => {
               const isActive = activeTag === tag;
@@ -325,7 +325,7 @@ export function MyWorkView({
                   type="button"
                   onClick={() => setActiveTag(tag)}
                   aria-pressed={isActive}
-                  className={`font-mono-index cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
+                  className={`font-mono-index shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
                     isActive
                       ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                       : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32 hover:text-[#1C1917]'
@@ -439,7 +439,7 @@ export function MyWorkView({
             <div
               role="tablist"
               aria-label="CV sections"
-              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border border-[#1C1917]/12 bg-[#FAF8F5] p-1"
+              className="page-scroll flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[#1C1917]/12 bg-[#FAF8F5] p-1 sm:inline-flex sm:flex-wrap sm:overflow-visible"
             >
               {CV_TABS.map((tab) => {
                 const isActive = activeCvTab === tab.id;
@@ -595,7 +595,7 @@ export function MyWorkView({
             {/* TAB 03: CERTIFICATIONS */}
             {activeCvTab === 'certifications' && (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="page-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   {CERT_ISSUER_GROUPS.map((group) => {
                     const isActive = certIssuerFilter === group;
                     return (
@@ -603,7 +603,7 @@ export function MyWorkView({
                         key={group}
                         type="button"
                         onClick={() => setCertIssuerFilter(group)}
-                        className={`font-mono-index cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors ${
+                        className={`font-mono-index shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
                           isActive
                             ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                             : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32'
@@ -745,7 +745,7 @@ export function MyWorkView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-rise museum-card w-full max-w-lg overflow-hidden p-7 sm:p-9"
+            className="animate-modal-rise museum-card page-scroll max-h-[86dvh] w-full max-w-lg overflow-y-auto p-5 sm:p-9"
           >
             <div className="flex items-start justify-between gap-4">
               <span className="font-mono-index inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
@@ -756,12 +756,12 @@ export function MyWorkView({
                 type="button"
                 onClick={() => setSelectedCert(null)}
                 aria-label="Close credential dialog"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1]"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <h3 className="font-serif mt-4 text-3xl leading-snug font-normal text-[#1C1917]">
+            <h3 className="font-serif mt-4 text-2xl leading-snug font-normal text-[#1C1917] sm:text-3xl">
               {selectedCert.title}
             </h3>
             <p className="font-mono-index mt-3 text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
