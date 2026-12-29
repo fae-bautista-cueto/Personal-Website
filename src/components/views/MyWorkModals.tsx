@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -151,18 +152,18 @@ export function CaseStudySpreadModal({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [lightboxOpen, onLightboxOpenChange, onClose, plates.length, total, onStepProject]);
 
-  return (
+  const modalBody = (
     <>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`Case Study — ${study.client}`}
         onClick={onClose}
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1C1917]/45 p-2 pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.75rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[6px] sm:p-5 sm:pt-[84px]"
+        className="fixed inset-0 z-[80] flex items-center justify-center bg-[#1C1917]/50 p-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[6px] sm:p-6"
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="animate-modal-rise museum-paper-surface flex h-full max-h-[calc(100dvh-5.25rem-env(safe-area-inset-top))] w-full max-w-[1220px] flex-col overflow-hidden rounded-[12px] border border-[#1C1917]/14 shadow-[0_24px_64px_rgba(28,25,23,0.16)] sm:max-h-[calc(100dvh-6rem)]"
+          className="animate-modal-rise museum-paper-surface flex h-full max-h-[92dvh] w-full max-w-[1220px] flex-col overflow-hidden rounded-[12px] border border-[#1C1917]/14 shadow-[0_24px_64px_rgba(28,25,23,0.18)]"
         >
           {/* Compact Top Archival Header Strip */}
           <div className="flex shrink-0 items-center justify-between gap-2.5 border-b border-[#1C1917]/10 bg-[#EDE9E1]/60 px-4 py-2.5 sm:px-7 sm:py-3">
@@ -540,6 +541,9 @@ export function CaseStudySpreadModal({
       )}
     </>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalBody, document.body);
 }
 
 interface ArtifactLightboxProps {

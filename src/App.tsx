@@ -258,36 +258,55 @@ export default function App() {
           />
         </main>
 
-        {/* Quiet Editorial Frosted Room Orientation Pill + Subtle Legal Links */}
+        {/* Unified Non-Overlapping Desktop/Tablet Bottom HUD Bar (Main 3D Room only) */}
         {!activeSection && !hasFullPageOverlay && !inSalonWall && (
-          <>
-            <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
-              <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
-                <span className="text-[#1C1917]/35">[</span> DRAG TO ORBIT · SCROLL TO ZOOM · CLICK
-                ANY EXHIBIT TO STEP INSIDE <span className="text-[#1C1917]/35">]</span>
-              </p>
+          <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden items-center justify-between gap-3 px-5 md:flex lg:px-7">
+            {/* Left: Quiet Handwritten Signature */}
+            <div aria-hidden="true" className="shrink-0 select-none">
+              <div className="museum-glass rounded-full border border-[#1C1917]/10 px-4 py-1.5 shadow-[0_6px_22px_rgba(28,25,23,0.05)]">
+                <p className="font-script text-[19px] leading-none font-medium text-[#1C1917]/80 lg:text-[21px]">
+                  welcome to my brain · fae
+                </p>
+              </div>
             </div>
 
-            <div className="no-print fixed right-5 bottom-5 z-20 hidden items-center gap-2 rounded-full border border-[#1C1917]/10 bg-[#FAF8F5]/80 px-3.5 py-1.5 font-mono-index text-[9.5px] tracking-[0.14em] text-[#78716C] uppercase backdrop-blur-md md:flex">
+            {/* Center: Room Hint (only on wide xl+ viewports where there is true breathing room) */}
+            <p className="museum-glass font-mono-index hidden min-w-0 truncate rounded-full border border-[#1C1917]/12 px-4 py-2 text-[10px] font-normal tracking-[0.14em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] xl:inline-block">
+              <span className="text-[#1C1917]/35">[</span> DRAG TO ORBIT · SCROLL TO ZOOM · CLICK
+              ANY EXHIBIT <span className="text-[#1C1917]/35">]</span>
+            </p>
+
+            {/* Right: Legal Links + Skip-to-Index side by side in a clean flex row */}
+            <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+              <div className="museum-glass flex items-center gap-2 rounded-full border border-[#1C1917]/12 px-3.5 py-2 font-mono-index text-[10px] tracking-[0.13em] text-[#78716C] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
+                <button
+                  type="button"
+                  onClick={() => handleOpenLegalPage('privacy')}
+                  className="cursor-pointer transition-colors hover:text-[#1C1917]"
+                >
+                  Privacy
+                </button>
+                <span aria-hidden="true" className="text-[#1C1917]/25">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleOpenLegalPage('terms')}
+                  className="cursor-pointer transition-colors hover:text-[#1C1917]"
+                >
+                  Terms
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => handleOpenLegalPage('privacy')}
-                className="cursor-pointer transition-colors hover:text-[#1C1917]"
+                onClick={() => handleSwitchSectionFromPage('my-work')}
+                className="museum-glass font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/12 px-4 py-2 text-[10px] font-normal tracking-[0.1em] text-[#57534E] lowercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/28 hover:bg-[#FAF8F5]/95 hover:text-[#1C1917] whitespace-nowrap"
               >
-                Privacy
-              </button>
-              <span aria-hidden="true" className="text-[#1C1917]/25">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={() => handleOpenLegalPage('terms')}
-                className="cursor-pointer transition-colors hover:text-[#1C1917]"
-              >
-                Terms
+                <span>skip to index →</span>
               </button>
             </div>
-          </>
+          </div>
         )}
 
         {/* Mobile Frosted 5-Item Quick-Jump Dock (only when in 3D main room) */}

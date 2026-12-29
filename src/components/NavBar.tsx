@@ -38,10 +38,10 @@ export function NavBar({
 
   return (
     <>
-      <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
+      <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
         <nav
           aria-label="Primary navigation"
-          className="museum-glass pointer-events-auto flex w-full max-w-[1140px] items-center justify-between rounded-full border border-[#1C1917]/12 px-4 py-2 shadow-[0_8px_32px_rgba(28,25,23,0.06)] sm:px-6 sm:py-2.5"
+          className="museum-glass pointer-events-auto flex w-full max-w-[1140px] items-center justify-between gap-2 rounded-full border border-[#1C1917]/12 px-3.5 py-2 shadow-[0_8px_32px_rgba(28,25,23,0.06)] sm:px-5 sm:py-2.5 lg:px-6"
         >
           {/* Editorial Wordmark — Strictly FAYE BAUTISTA */}
           <button
@@ -50,7 +50,7 @@ export function NavBar({
             className="group flex shrink-0 cursor-pointer items-baseline gap-2.5 text-left whitespace-nowrap focus:outline-none"
             aria-label="FAYE BAUTISTA — Return to Room"
           >
-            <span className="font-serif text-[1.1rem] leading-none font-medium tracking-[0.12em] text-[#1C1917] uppercase transition-opacity duration-200 group-hover:opacity-65 sm:text-[1.28rem]">
+            <span className="font-serif text-[1.05rem] leading-none font-medium tracking-[0.12em] text-[#1C1917] uppercase transition-opacity duration-200 group-hover:opacity-65 sm:text-[1.16rem] lg:text-[1.28rem]">
               FAYE BAUTISTA
             </span>
           </button>
@@ -65,7 +65,7 @@ export function NavBar({
                   type="button"
                   onClick={() => handleSelect(exhibit.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`font-mono-index relative shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[10.5px] tracking-[0.12em] uppercase transition-all duration-200 whitespace-nowrap lg:px-3.5 ${
+                  className={`font-mono-index relative shrink-0 cursor-pointer rounded-full px-2.5 py-1.5 text-[10px] tracking-[0.11em] uppercase transition-all duration-200 whitespace-nowrap lg:px-3.5 lg:text-[10.5px] lg:tracking-[0.12em] ${
                     isActive
                       ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                       : 'text-[#57534E] hover:bg-[#1C1917]/6 hover:text-[#1C1917]'
@@ -80,7 +80,7 @@ export function NavBar({
               <button
                 type="button"
                 onClick={handleHome}
-                className="font-mono-index ml-1.5 shrink-0 cursor-pointer rounded-full border border-[#1C1917]/18 bg-[#FAF8F5] px-3 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors duration-200 hover:border-[#1C1917]/40 hover:bg-[#EDE9E1] whitespace-nowrap"
+                className="font-mono-index ml-1 shrink-0 cursor-pointer rounded-full border border-[#1C1917]/18 bg-[#FAF8F5] px-2.5 py-1.5 text-[10px] tracking-[0.11em] text-[#1C1917] uppercase transition-colors duration-200 hover:border-[#1C1917]/40 hover:bg-[#EDE9E1] whitespace-nowrap lg:ml-1.5 lg:px-3"
                 title="Return to 3D Room (Esc)"
               >
                 ← Room
@@ -89,12 +89,12 @@ export function NavBar({
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:hidden">
             {showRoomButton && (
               <button
                 type="button"
                 onClick={handleHome}
-                className="font-mono-index inline-flex min-h-[34px] cursor-pointer items-center rounded-full border border-[#1C1917]/16 bg-[#FAF8F5] px-3 py-1 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase whitespace-nowrap"
+                className="font-mono-index inline-flex min-h-[34px] cursor-pointer items-center rounded-full border border-[#1C1917]/16 bg-[#FAF8F5] px-2.5 py-1 text-[10px] tracking-[0.09em] text-[#1C1917] uppercase whitespace-nowrap sm:px-3"
               >
                 ← Room
               </button>
@@ -116,15 +116,15 @@ export function NavBar({
         </nav>
       </header>
 
-      {/* Mobile Dropdown Drawer */}
+      {/* Mobile Dropdown Drawer — Always layered above full-page routes (z-40) and below NavBar pill (z-[60]) */}
       {mobileMenuOpen && (
         <div
-          className="no-print fixed inset-0 z-40 bg-[#1C1917]/22 backdrop-blur-[2px] md:hidden"
+          className="no-print fixed inset-0 z-[55] bg-[#1C1917]/26 backdrop-blur-[2px] md:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-rise page-scroll mx-3 mt-[calc(4.35rem+env(safe-area-inset-top))] max-h-[calc(100dvh-5.5rem-env(safe-area-inset-top))] overflow-y-auto rounded-[12px] border border-[#1C1917]/14 bg-[#FAF8F5] p-3 shadow-[0_18px_48px_rgba(28,25,23,0.16)]"
+            className="animate-modal-rise page-scroll mx-3 mt-[calc(4.75rem+env(safe-area-inset-top))] max-h-[calc(100dvh-6rem-env(safe-area-inset-top))] overflow-y-auto rounded-[12px] border border-[#1C1917]/14 bg-[#FAF8F5] p-3 shadow-[0_18px_48px_rgba(28,25,23,0.16)]"
           >
             <div className="mb-2 flex items-center justify-between border-b border-[#1C1917]/10 px-3 pb-2 font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">
               <span>FAYE BAUTISTA</span>

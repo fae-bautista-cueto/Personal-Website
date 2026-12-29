@@ -16,7 +16,7 @@ export function NotFoundView({
     <div
       role="region"
       aria-label="Page not found"
-      className="route-page-canvas fixed inset-0 z-50 flex items-center justify-center p-4 pt-24 sm:p-8"
+      className="route-page-canvas page-scroll fixed inset-0 z-40 flex items-center justify-center overflow-y-auto p-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-8 sm:pt-28"
     >
       <article className="animate-modal-rise museum-card w-full max-w-xl overflow-hidden shadow-[0_16px_48px_rgba(28,25,23,0.08)]">
         <div className="flex items-center justify-between gap-2 border-b border-[#1C1917]/10 bg-[#EDE9E1]/55 px-6 py-3 font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
   Award,
@@ -734,54 +735,57 @@ export function MyWorkView({
         </section>
       </div>
 
-      {/* Certificate Detail Modal */}
-      {selectedCert && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedCert.title}
-          onClick={() => setSelectedCert(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/45 p-4 backdrop-blur-[3px]"
-        >
+      {/* Certificate Detail Modal (portaled above NavBar so it never overlaps navigation) */}
+      {selectedCert &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-modal-rise museum-card page-scroll max-h-[86dvh] w-full max-w-lg overflow-y-auto p-5 sm:p-9"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedCert.title}
+            onClick={() => setSelectedCert(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#1C1917]/50 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-[4px]"
           >
-            <div className="flex items-start justify-between gap-4">
-              <span className="font-mono-index inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{selectedCert.issuer}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedCert(null)}
-                aria-label="Close credential dialog"
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <h3 className="font-serif mt-4 text-2xl leading-snug font-normal text-[#1C1917] sm:text-3xl">
-              {selectedCert.title}
-            </h3>
-            <p className="font-mono-index mt-3 text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
-              {selectedCert.issuerGroup}
-              {selectedCert.dateLabel ? ` · ${selectedCert.dateLabel}` : ''}
-            </p>
-            {selectedCert.image && (
-              <div className="mt-6 aspect-[16/10] overflow-hidden rounded-[8px] border border-[#1C1917]/10">
-                <ExhibitImage
-                  src={selectedCert.image}
-                  alt={selectedCert.imageAlt}
-                  title={selectedCert.title}
-                  variant="certificate"
-                  fit="contain"
-                />
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-modal-rise museum-card page-scroll max-h-[88dvh] w-full max-w-lg overflow-y-auto p-5 sm:p-9"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <span className="font-mono-index inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
+                  <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{selectedCert.issuer}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCert(null)}
+                  aria-label="Close credential dialog"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+              <h3 className="font-serif mt-4 text-2xl leading-snug font-normal text-[#1C1917] sm:text-3xl">
+                {selectedCert.title}
+              </h3>
+              <p className="font-mono-index mt-3 text-[10.5px] tracking-[0.12em] text-[#78716C] uppercase">
+                {selectedCert.issuerGroup}
+                {selectedCert.dateLabel ? ` · ${selectedCert.dateLabel}` : ''}
+              </p>
+              {selectedCert.image && (
+                <div className="mt-6 aspect-[16/10] overflow-hidden rounded-[8px] border border-[#1C1917]/10">
+                  <ExhibitImage
+                    src={selectedCert.image}
+                    alt={selectedCert.imageAlt}
+                    title={selectedCert.title}
+                    variant="certificate"
+                    fit="contain"
+                  />
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* Case Study Spread Modal */}
       {selectedCaseStudy && selectedCaseIndex >= 0 && (

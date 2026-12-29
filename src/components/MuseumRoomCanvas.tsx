@@ -144,7 +144,6 @@ export function MuseumRoomCanvas({
   isOccluded = false,
   onSelectSection,
   onTweenArrived,
-  onSkipToIndex,
   onSalonModeChange,
 }: MuseumRoomCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -601,8 +600,8 @@ export function MuseumRoomCanvas({
           accession: 'WALL',
           label: 'Salon Wall',
           subtitle: 'Step inside archive',
-          x: THREE.MathUtils.clamp(x, 120, Math.max(120, rect.width - 120)),
-          y: THREE.MathUtils.clamp(y, 92, Math.max(92, rect.height - 90)),
+          x: THREE.MathUtils.clamp(x, 128, Math.max(128, rect.width - 128)),
+          y: THREE.MathUtils.clamp(y, 158, Math.max(158, rect.height - 96)),
         });
         return;
       }
@@ -617,8 +616,8 @@ export function MuseumRoomCanvas({
       const x = ((_projVec.x + 1) / 2) * rect.width;
       const y = ((-_projVec.y + 1) / 2) * rect.height;
 
-      const clampedX = THREE.MathUtils.clamp(x, 110, Math.max(110, rect.width - 110));
-      const clampedY = THREE.MathUtils.clamp(y, 82, Math.max(82, rect.height - 80));
+      const clampedX = THREE.MathUtils.clamp(x, 128, Math.max(128, rect.width - 128));
+      const clampedY = THREE.MathUtils.clamp(y, 158, Math.max(158, rect.height - 96));
 
       setHoveredPlacard({
         id: meta.id,
@@ -1114,7 +1113,7 @@ export function MuseumRoomCanvas({
       {/* Salon Wall Subtle Step-Back Control & Quiet Hint (Only while inside the Salon Wall) */}
       {inSalonWall && !activeSection && (
         <>
-          <div className="no-print absolute top-[max(4.75rem,calc(env(safe-area-inset-top)+3.75rem))] left-3 z-20 sm:top-20 sm:left-7">
+          <div className="no-print absolute top-[max(5.25rem,calc(env(safe-area-inset-top)+4.65rem))] left-3 z-20 sm:top-[5.5rem] sm:left-7">
             <button
               type="button"
               onClick={handleStepBackFromSalon}
@@ -1139,33 +1138,6 @@ export function MuseumRoomCanvas({
             </p>
           </div>
         </>
-      )}
-
-      {/* Quiet Personal Handwritten Signature (Bottom-Left, Main Room) */}
-      {!activeSection && !inSalonWall && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-5 left-5 z-20 hidden select-none sm:bottom-5 sm:left-7 md:block"
-        >
-          <div className="museum-glass rounded-full border border-[#1C1917]/10 px-4 py-1.5 shadow-[0_6px_22px_rgba(28,25,23,0.05)]">
-            <p className="font-script text-[21px] leading-none font-medium text-[#1C1917]/80">
-              welcome to my brain · fae
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Minimal Frosted Skip-to-Index Pill (Bottom-Right, Main Room) */}
-      {!activeSection && !inSalonWall && (
-        <div className="no-print absolute right-3 bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-20 md:right-7 md:bottom-5">
-          <button
-            type="button"
-            onClick={() => (onSkipToIndex ? onSkipToIndex() : onSelectSection('my-work'))}
-            className="museum-glass font-mono-index inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/12 px-3.5 py-1.5 text-[10px] font-normal tracking-[0.1em] text-[#57534E] lowercase shadow-[0_8px_28px_rgba(28,25,23,0.06)] transition-all duration-200 hover:border-[#1C1917]/28 hover:bg-[#FAF8F5]/95 hover:text-[#1C1917] md:px-4 md:py-2 md:text-[10.5px]"
-          >
-            <span>skip to index →</span>
-          </button>
-        </div>
       )}
 
       {/* Refined Museum Wall-Label Hover Placard */}

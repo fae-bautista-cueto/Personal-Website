@@ -50,6 +50,21 @@ const VALID_DECK_IDS = new Set<SidequestDeckId>(SIDEQUEST_DECK_CARDS.map((c) => 
 const TOTAL_PIECES = PROSE_POETRY_COLLECTIONS.reduce((sum, c) => sum + c.pieces.length, 0);
 const DRAG_THRESHOLD_PX = 58;
 
+function renderPoemLine(line: string) {
+  if (!line.includes('*')) return line;
+  const segments = line.split(/(\*[^*]+\*)/g);
+  return segments.map((seg, idx) => {
+    if (seg.length > 2 && seg.startsWith('*') && seg.endsWith('*')) {
+      return (
+        <em key={idx} className="italic">
+          {seg.slice(1, -1)}
+        </em>
+      );
+    }
+    return seg;
+  });
+}
+
 const BOOKLET_SWATCHES: Record<
   SidequestDeckId,
   { swatch: string; ink: string; label: string }
@@ -1067,7 +1082,7 @@ export function SidequestsView({
                       <p key={sIdx} className="m-0">
                         {stanza.map((line, lIdx) => (
                           <span key={lIdx} className="block">
-                            {line}
+                            {renderPoemLine(line)}
                           </span>
                         ))}
                       </p>
@@ -1193,7 +1208,7 @@ export function SidequestsView({
               onPointerMove={handleDeckPointerMove}
               onPointerUp={finishDrag}
               onPointerCancel={finishDrag}
-              className="relative mx-auto mt-6 flex min-h-[420px] w-full max-w-[920px] touch-pan-y items-center justify-center sm:mt-7 sm:min-h-[510px]"
+              className="relative mx-auto mt-6 flex min-h-[495px] w-full max-w-[920px] touch-pan-y items-center justify-center pb-8 sm:mt-7 sm:min-h-[545px]"
             >
               {SIDEQUEST_DECK_CARDS.map((card, idx) => {
                 const len = SIDEQUEST_DECK_CARDS.length;
@@ -1258,7 +1273,7 @@ export function SidequestsView({
             </section>
 
             {/* Quiet Prev / Counter / Next Controls */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="relative z-30 mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
               <button
                 type="button"
                 onClick={() => stepDeck(-1)}
