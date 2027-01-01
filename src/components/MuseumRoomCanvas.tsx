@@ -73,11 +73,15 @@ interface CameraTween {
 }
 
 const _raycaster = new THREE.Raycaster();
+const _occlusionRaycaster = new THREE.Raycaster();
 const _pointerNdc = new THREE.Vector2();
 const _projVec = new THREE.Vector3();
 const _cornerVec = new THREE.Vector3();
 const _forwardVec = new THREE.Vector3();
 const _rightVec = new THREE.Vector3();
+const _camDirVec = new THREE.Vector3();
+const _toTargetVec = new THREE.Vector3();
+const _exhibitBodyVec = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
 const _brassBaseColor = new THREE.Color(0xb58d46);
 const _brassHighlightColor = new THREE.Color(0xd8b16a);
@@ -385,6 +389,7 @@ export function MuseumRoomCanvas({
       salonPortalHitProxy,
       salonPortalAnchor,
       frameHitMeshes,
+      wallOccluderMeshes,
       prioritizeSalonWall,
       cancelPendingLoads,
     } = createGalleryRoom(mats, getActivePortraitImage(), maxAniso, () => disposed);
@@ -421,9 +426,15 @@ export function MuseumRoomCanvas({
     let isCompactMode = isCompactViewport;
 
     const applyMainRoomControlBounds = () => {
-      const compact = (container.clientWidth || window.innerWidth) < 768;
+      const vw = container.clientWidth || window.innerWidth;
+      const vh = Math.max(1, container.clientHeight || window.innerHeight);
+      const compact = vw < 768;
+      const aspect = vw / vh;
+      const halfHFov = Math.atan(aspect * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)));
       isCompactMode = compact;
+
       if (compact) {
+        const safeMobileAzimuth = THREE.MathUtils.clamp(0.46 - halfHFov * 0.55, 0.16, 0.28);
         controls.enablePan = true;
         controls.screenSpacePanning = true;
         controls.panSpeed = 1.05;
@@ -431,28 +442,30 @@ export function MuseumRoomCanvas({
           ONE: THREE.TOUCH.PAN,
           TWO: THREE.TOUCH.DOLLY_ROTATE,
         };
-        controls.rotateSpeed = 0.56;
+        controls.rotateSpeed = 0.52;
         controls.zoomSpeed = 0.85;
-        controls.minDistance = 3.2;
-        controls.maxDistance = 11.2;
-        controls.minPolarAngle = 0.28;
-        controls.maxPolarAngle = Math.PI / 2 - 0.08;
-        controls.minAzimuthAngle = -Math.PI * 0.36;
-        controls.maxAzimuthAngle = Math.PI * 0.36;
+        controls.minDistance = 4.2;
+        controls.maxDistance = 10.0;
+        controls.minPolarAngle = 1.16;
+        controls.maxPolarAngle = 1.44;
+        controls.minAzimuthAngle = -safeMobileAzimuth;
+        controls.maxAzimuthAngle = safeMobileAzimuth;
       } else {
+        // Keep left/right camera frustum edges cleanly inside the splayed wing-wall front edges
+        const safeDesktopAzimuth = THREE.MathUtils.clamp(0.88 - halfHFov, 0.16, 0.36);
         controls.enablePan = false;
         controls.touches = {
           ONE: THREE.TOUCH.ROTATE,
           TWO: THREE.TOUCH.DOLLY_PAN,
         };
-        controls.rotateSpeed = 0.72;
+        controls.rotateSpeed = 0.68;
         controls.zoomSpeed = 0.85;
-        controls.minDistance = 2.6;
-        controls.maxDistance = 13.4;
-        controls.minPolarAngle = 0.24;
-        controls.maxPolarAngle = Math.PI / 2 - 0.07;
-        controls.minAzimuthAngle = -Math.PI * 0.42;
-        controls.maxAzimuthAngle = Math.PI * 0.42;
+        controls.minDistance = 3.8;
+        controls.maxDistance = 10.8;
+        controls.minPolarAngle = 1.18;
+        controls.maxPolarAngle = 1.42;
+        controls.minAzimuthAngle = -safeDesktopAzimuth;
+        controls.maxAzimuthAngle = safeDesktopAzimuth;
       }
     };
 
@@ -471,14 +484,14 @@ export function MuseumRoomCanvas({
             ONE: THREE.TOUCH.ROTATE,
             TWO: THREE.TOUCH.DOLLY_PAN,
           };
-      controls.rotateSpeed = 0.46;
+      controls.rotateSpeed = 0.44;
       controls.zoomSpeed = 0.85;
-      controls.minDistance = 1.6;
-      controls.maxDistance = compact ? 6.2 : 5.45;
-      controls.minPolarAngle = Math.PI * 0.34;
-      controls.maxPolarAngle = Math.PI * 0.66;
-      controls.minAzimuthAngle = -Math.PI * 0.24;
-      controls.maxAzimuthAngle = Math.PI * 0.24;
+      controls.minDistance = 1.75;
+      controls.maxDistance = compact ? 5.6 : 5.0;
+      controls.minPolarAngle = Math.PI * 0.38;
+      controls.maxPolarAngle = Math.PI * 0.62;
+      controls.minAzimuthAngle = -0.26;
+      controls.maxAzimuthAngle = 0.26;
     };
 
     controls.target.set(...ROOM_ESTABLISHING_CAMERA.target);
@@ -523,11 +536,15 @@ export function MuseumRoomCanvas({
         tween.toPos.set(...SALON_WALL_CAMERA.position);
         tween.toTarget.set(...SALON_WALL_CAMERA.target);
         if (!isDesktop) {
-          tween.toPos.set(1.65, 2.55, -4.95);
+          tween.toPos.set(1.65, 2.55, -5.85);
           tween.toTarget.set(1.65, 2.55, -10.85);
         }
       } else {
         applyMainRoomControlBounds();
+        // Temporarily allow close-up section preset angle while the full-page view opens
+        controls.minDistance = 2.4;
+        controls.minAzimuthAngle = -Math.PI * 0.45;
+        controls.maxAzimuthAngle = Math.PI * 0.45;
         const meta = ROOM_EXHIBITS.find((e) => e.id === destination);
         if (!meta) return;
         tween.toPos.set(...meta.cameraPreset.position);
@@ -580,10 +597,20 @@ export function MuseumRoomCanvas({
     let lastRaycastMs = 0;
     let pointerDownX = 0;
     let pointerDownY = 0;
+    let lastDesktopClientX = 0;
+    let lastDesktopClientY = 0;
+    let hasDesktopPointer = false;
     let isPointerDown = false;
+    let isUserInteractingControls = false;
     const activePointerIds = new Set<number>();
     let hadMultiTouch = false;
     let contextLost = false;
+
+    const clearHoverPlacard = () => {
+      hoveredId = null;
+      hoveredSalonPortal = false;
+      setHoveredPlacard((prev) => (prev ? null : prev));
+    };
 
     const setPointerRay = (clientX: number, clientY: number): boolean => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -594,10 +621,66 @@ export function MuseumRoomCanvas({
       return true;
     };
 
+    const isRayBlockedByWall = (hitDistance: number, margin = 0.05): boolean => {
+      const wallHits = _raycaster.intersectObjects(wallOccluderMeshes, false);
+      return wallHits.length > 0 && wallHits[0].distance < hitDistance - margin;
+    };
+
+    const isWorldPointOccludedByWall = (worldPoint: THREE.Vector3): boolean => {
+      _toTargetVec.subVectors(worldPoint, camera.position);
+      const dist = _toTargetVec.length();
+      if (dist <= 0.2) return false;
+      _toTargetVec.divideScalar(dist);
+      _occlusionRaycaster.set(camera.position, _toTargetVec);
+      _occlusionRaycaster.near = 0.05;
+      _occlusionRaycaster.far = Math.max(0.1, dist - 0.16);
+      const wallHits = _occlusionRaycaster.intersectObjects(wallOccluderMeshes, false);
+      return wallHits.length > 0;
+    };
+
+    const isPointDirectlyFacingAndVisible = (
+      anchorPoint: THREE.Vector3,
+      bodyPoint?: THREE.Vector3,
+    ): { visible: boolean; ndcX: number; ndcY: number } => {
+      camera.getWorldDirection(_camDirVec);
+      const checkPoint = bodyPoint ?? anchorPoint;
+      _toTargetVec.subVectors(checkPoint, camera.position).normalize();
+
+      // Require camera gaze to be directly facing toward the pedestal/portal
+      if (_camDirVec.dot(_toTargetVec) < 0.58) {
+        return { visible: false, ndcX: 0, ndcY: 0 };
+      }
+
+      _projVec.copy(anchorPoint).project(camera);
+      // Must be in front of camera and cleanly inside the viewport (never clamped onto a blank wall)
+      if (
+        _projVec.z < -1 ||
+        _projVec.z > 1 ||
+        Math.abs(_projVec.x) > 0.92 ||
+        Math.abs(_projVec.y) > 0.88
+      ) {
+        return { visible: false, ndcX: 0, ndcY: 0 };
+      }
+
+      // Occlude if any gallery wall sits between the camera and the pedestal/portal
+      if (isWorldPointOccludedByWall(anchorPoint)) {
+        return { visible: false, ndcX: 0, ndcY: 0 };
+      }
+      if (bodyPoint && isWorldPointOccludedByWall(bodyPoint)) {
+        return { visible: false, ndcX: 0, ndcY: 0 };
+      }
+
+      return { visible: true, ndcX: _projVec.x, ndcY: _projVec.y };
+    };
+
     const pickSection = (clientX: number, clientY: number): SectionId | null => {
       if (!setPointerRay(clientX, clientY)) return null;
       const hits = _raycaster.intersectObjects(hitProxies, false);
-      if (hits.length > 0 && typeof hits[0].object.userData.sectionId === 'string') {
+      if (
+        hits.length > 0 &&
+        typeof hits[0].object.userData.sectionId === 'string' &&
+        !isRayBlockedByWall(hits[0].distance, 0.04)
+      ) {
         return hits[0].object.userData.sectionId as SectionId;
       }
       return null;
@@ -606,7 +689,8 @@ export function MuseumRoomCanvas({
     const pickSalonPortal = (clientX: number, clientY: number): boolean => {
       if (!setPointerRay(clientX, clientY)) return false;
       const hits = _raycaster.intersectObjects(salonEntryProxies, false);
-      return hits.length > 0;
+      if (hits.length === 0) return false;
+      return !isRayBlockedByWall(hits[0].distance, 0.06);
     };
 
     const pickFrameMesh = (
@@ -616,25 +700,40 @@ export function MuseumRoomCanvas({
     ): THREE.Mesh | null => {
       if (!setPointerRay(clientX, clientY)) return null;
       const hits = _raycaster.intersectObjects(pool, false);
-      if (hits.length > 0) {
+      if (hits.length > 0 && !isRayBlockedByWall(hits[0].distance, 0.08)) {
         return hits[0].object as THREE.Mesh;
       }
       return null;
     };
 
     const projectLabel = (id: HoverPlacardKind | null) => {
-      if (!id) {
+      if (
+        !id ||
+        isUserInteractingControls ||
+        isPointerDown ||
+        tween.active ||
+        activeSectionRef.current ||
+        inSalonWallRef.current ||
+        isArtworkInspectOpenRef.current
+      ) {
         setHoveredPlacard((prev) => (prev ? null : prev));
         return;
       }
 
       const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        setHoveredPlacard((prev) => (prev ? null : prev));
+        return;
+      }
 
       if (id === 'salon-wall') {
-        _projVec.copy(salonPortalAnchor);
-        _projVec.project(camera);
-        const x = ((_projVec.x + 1) / 2) * rect.width;
-        const y = ((-_projVec.y + 1) / 2) * rect.height;
+        const vis = isPointDirectlyFacingAndVisible(salonPortalAnchor);
+        if (!vis.visible) {
+          clearHoverPlacard();
+          return;
+        }
+        const x = ((vis.ndcX + 1) / 2) * rect.width;
+        const y = ((-vis.ndcY + 1) / 2) * rect.height;
         setHoveredPlacard({
           id: 'salon-wall',
           accession: 'WALL',
@@ -648,13 +747,20 @@ export function MuseumRoomCanvas({
 
       const ex = exhibits.find((item) => item.sectionId === id);
       const meta = ROOM_EXHIBITS.find((item) => item.id === id);
-      if (!ex || !meta) return;
+      if (!ex || !meta) {
+        clearHoverPlacard();
+        return;
+      }
 
-      _projVec.copy(ex.labelAnchor);
-      _projVec.project(camera);
+      _exhibitBodyVec.set(ex.root.position.x, 1.05, ex.root.position.z);
+      const vis = isPointDirectlyFacingAndVisible(ex.labelAnchor, _exhibitBodyVec);
+      if (!vis.visible) {
+        clearHoverPlacard();
+        return;
+      }
 
-      const x = ((_projVec.x + 1) / 2) * rect.width;
-      const y = ((-_projVec.y + 1) / 2) * rect.height;
+      const x = ((vis.ndcX + 1) / 2) * rect.width;
+      const y = ((-vis.ndcY + 1) / 2) * rect.height;
 
       const clampedX = THREE.MathUtils.clamp(x, 128, Math.max(128, rect.width - 128));
       const clampedY = THREE.MathUtils.clamp(y, 158, Math.max(158, rect.height - 96));
@@ -668,6 +774,76 @@ export function MuseumRoomCanvas({
         y: clampedY,
       });
     };
+
+    const verifyHoverUnderPointer = () => {
+      if (
+        !hasDesktopPointer ||
+        isUserInteractingControls ||
+        isPointerDown ||
+        tween.active ||
+        activeSectionRef.current ||
+        inSalonWallRef.current ||
+        isArtworkInspectOpenRef.current
+      ) {
+        if (hoveredId || hoveredSalonPortal) {
+          clearHoverPlacard();
+        }
+        return;
+      }
+
+      const foundSection = pickSection(lastDesktopClientX, lastDesktopClientY);
+      if (foundSection) {
+        hoveredId = foundSection;
+        hoveredSalonPortal = false;
+        hoveredFrameMesh = null;
+        renderer.domElement.style.cursor = 'pointer';
+        projectLabel(foundSection);
+        return;
+      }
+
+      if (pickSalonPortal(lastDesktopClientX, lastDesktopClientY)) {
+        hoveredId = null;
+        hoveredSalonPortal = true;
+        hoveredFrameMesh = null;
+        renderer.domElement.style.cursor = 'pointer';
+        projectLabel('salon-wall');
+        return;
+      }
+
+      clearHoverPlacard();
+      const outerFrame = pickFrameMesh(lastDesktopClientX, lastDesktopClientY, outerFrameHitMeshes);
+      hoveredFrameMesh = outerFrame;
+      renderer.domElement.style.cursor = outerFrame ? 'zoom-in' : 'grab';
+    };
+
+    const onControlsStart = () => {
+      isUserInteractingControls = true;
+      clearHoverPlacard();
+    };
+
+    const onControlsEnd = () => {
+      isUserInteractingControls = false;
+      if (hasDesktopPointer && !isPointerDown) {
+        verifyHoverUnderPointer();
+      }
+    };
+
+    let lastControlsHoverCheckMs = 0;
+    const onControlsChange = () => {
+      if (!hoveredId && !hoveredSalonPortal) return;
+      if (isUserInteractingControls || isPointerDown) {
+        clearHoverPlacard();
+        return;
+      }
+      const now = performance.now();
+      if (now - lastControlsHoverCheckMs < 48) return;
+      lastControlsHoverCheckMs = now;
+      verifyHoverUnderPointer();
+    };
+
+    controls.addEventListener('start', onControlsStart);
+    controls.addEventListener('end', onControlsEnd);
+    controls.addEventListener('change', onControlsChange);
 
     const open3DFrameInspect = (mesh: THREE.Mesh) => {
       const url = typeof mesh.userData.imageUrl === 'string' ? mesh.userData.imageUrl : '';
@@ -694,6 +870,7 @@ export function MuseumRoomCanvas({
     const onPointerMove = (e: PointerEvent) => {
       // Skip hover placards & raycasting during touch drags so mobile stays silky and placard-free
       if (e.pointerType === 'touch') {
+        hasDesktopPointer = false;
         if (isPointerDown && !hasPannedMobileRef.current) {
           const moved = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
           if (moved > 22) {
@@ -702,9 +879,23 @@ export function MuseumRoomCanvas({
           }
         }
         if (hoveredId || hoveredSalonPortal) {
-          hoveredId = null;
-          hoveredSalonPortal = false;
-          projectLabel(null);
+          clearHoverPlacard();
+        }
+        return;
+      }
+
+      hasDesktopPointer = true;
+      lastDesktopClientX = e.clientX;
+      lastDesktopClientY = e.clientY;
+
+      // Hide hover tooltips immediately while dragging/orbiting the camera
+      if (isPointerDown) {
+        if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 4) {
+          if (hoveredId || hoveredSalonPortal) {
+            clearHoverPlacard();
+          }
+          hoveredFrameMesh = null;
+          renderer.domElement.style.cursor = 'grabbing';
         }
         return;
       }
@@ -713,27 +904,19 @@ export function MuseumRoomCanvas({
       if (now - lastRaycastMs < 36) return;
       lastRaycastMs = now;
 
-      if (tween.active || activeSectionRef.current) {
-        hoveredId = null;
-        hoveredSalonPortal = false;
+      if (tween.active || activeSectionRef.current || isArtworkInspectOpenRef.current) {
         hoveredFrameMesh = null;
         renderer.domElement.style.cursor = 'default';
-        projectLabel(null);
+        clearHoverPlacard();
         return;
       }
 
       // Inside Salon Wall mode: prioritize individual salon wall frames for artwork inspection
       if (inSalonWallRef.current) {
-        hoveredId = null;
-        hoveredSalonPortal = false;
-        projectLabel(null);
+        clearHoverPlacard();
         const hitFrame = pickFrameMesh(e.clientX, e.clientY, salonFrameHitMeshes);
         hoveredFrameMesh = hitFrame;
-        renderer.domElement.style.cursor = hitFrame
-          ? 'zoom-in'
-          : isPointerDown
-            ? 'grabbing'
-            : 'grab';
+        renderer.domElement.style.cursor = hitFrame ? 'zoom-in' : 'grab';
         return;
       }
 
@@ -763,11 +946,7 @@ export function MuseumRoomCanvas({
 
       const outerFrame = pickFrameMesh(e.clientX, e.clientY, outerFrameHitMeshes);
       hoveredFrameMesh = outerFrame;
-      renderer.domElement.style.cursor = outerFrame
-        ? 'zoom-in'
-        : isPointerDown
-          ? 'grabbing'
-          : 'grab';
+      renderer.domElement.style.cursor = outerFrame ? 'zoom-in' : 'grab';
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -794,16 +973,12 @@ export function MuseumRoomCanvas({
         } else {
           const clickedId = pickSection(e.clientX, e.clientY);
           if (clickedId) {
-            hoveredId = null;
-            hoveredSalonPortal = false;
             hoveredFrameMesh = null;
-            projectLabel(null);
+            clearHoverPlacard();
             onSelectRef.current(clickedId);
           } else if (pickSalonPortal(e.clientX, e.clientY)) {
-            hoveredId = null;
-            hoveredSalonPortal = false;
             hoveredFrameMesh = null;
-            projectLabel(null);
+            clearHoverPlacard();
             prioritizeSalonWall();
             setSalonState(true);
             startCameraTween('salon-wall');
@@ -814,6 +989,8 @@ export function MuseumRoomCanvas({
             }
           }
         }
+      } else if (e.pointerType !== 'touch' && hasDesktopPointer) {
+        verifyHoverUnderPointer();
       }
 
       renderer.domElement.style.cursor =
@@ -826,17 +1003,23 @@ export function MuseumRoomCanvas({
         isPointerDown = false;
         hadMultiTouch = false;
       }
+      clearHoverPlacard();
     };
 
     const onPointerLeave = () => {
       isPointerDown = false;
+      hasDesktopPointer = false;
       activePointerIds.clear();
       hadMultiTouch = false;
-      hoveredId = null;
-      hoveredSalonPortal = false;
       hoveredFrameMesh = null;
       renderer.domElement.style.cursor = 'default';
-      projectLabel(null);
+      clearHoverPlacard();
+    };
+
+    const onCanvasWheel = () => {
+      if (hoveredId || hoveredSalonPortal) {
+        clearHoverPlacard();
+      }
     };
 
     const onContextLost = (e: Event) => {
@@ -855,8 +1038,10 @@ export function MuseumRoomCanvas({
     canvasEl.addEventListener('pointerup', onPointerUp);
     canvasEl.addEventListener('pointercancel', onPointerCancel);
     canvasEl.addEventListener('pointerleave', onPointerLeave);
+    canvasEl.addEventListener('wheel', onCanvasWheel, { passive: true });
     canvasEl.addEventListener('webglcontextlost', onContextLost);
     canvasEl.addEventListener('webglcontextrestored', onContextRestored);
+    window.addEventListener('blur', onPointerLeave);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -871,13 +1056,10 @@ export function MuseumRoomCanvas({
         isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2),
       );
       renderer.setSize(w, h);
-      const nextCompact = w < 768;
-      if (nextCompact !== isCompactMode) {
-        if (inSalonWallRef.current) {
-          applySalonWallControlBounds();
-        } else {
-          applyMainRoomControlBounds();
-        }
+      if (inSalonWallRef.current) {
+        applySalonWallControlBounds();
+      } else if (!activeSectionRef.current) {
+        applyMainRoomControlBounds();
       }
     });
     resizeObserver.observe(container);
@@ -960,17 +1142,11 @@ export function MuseumRoomCanvas({
           }
         } else {
           controls.update();
-          // Keep panning inside the Salon Wall chamber softly bounded so walls never clip out
+          // Keep panning & orbiting cleanly bounded inside the architectural walls
           if (inSalonWallRef.current) {
-            controls.target.x = THREE.MathUtils.clamp(controls.target.x, -1.9, 5.2);
-            controls.target.y = THREE.MathUtils.clamp(controls.target.y, 1.2, 4.05);
-            controls.target.z = THREE.MathUtils.clamp(controls.target.z, -10.9, -10.1);
-            camera.position.z = THREE.MathUtils.clamp(camera.position.z, -9.2, -5.0);
-          } else if (isCompactMode && !activeSectionRef.current) {
-            // Soft horizontal/vertical gallery rail bounds for smooth 1-finger touch panning on mobile
-            const clampedX = THREE.MathUtils.clamp(controls.target.x, -3.95, 3.95);
-            const clampedY = THREE.MathUtils.clamp(controls.target.y, 0.9, 2.25);
-            const clampedZ = THREE.MathUtils.clamp(controls.target.z, -2.2, 1.35);
+            const clampedX = THREE.MathUtils.clamp(controls.target.x, -1.55, 4.85);
+            const clampedY = THREE.MathUtils.clamp(controls.target.y, 1.35, 3.85);
+            const clampedZ = THREE.MathUtils.clamp(controls.target.z, -10.9, -10.2);
             const dx = clampedX - controls.target.x;
             const dy = clampedY - controls.target.y;
             const dz = clampedZ - controls.target.z;
@@ -980,9 +1156,36 @@ export function MuseumRoomCanvas({
               camera.position.y += dy;
               camera.position.z += dz;
             }
-            camera.position.x = THREE.MathUtils.clamp(camera.position.x, -4.6, 4.6);
-            camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 4.5);
-            camera.position.z = THREE.MathUtils.clamp(camera.position.z, 2.2, 11.4);
+            camera.position.x = THREE.MathUtils.clamp(camera.position.x, -2.25, 5.55);
+            camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.15, 4.45);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z, -9.2, -5.85);
+          } else if (isCompactMode && !activeSectionRef.current) {
+            // Soft horizontal/vertical gallery rail bounds for smooth 1-finger touch panning on mobile
+            const clampedX = THREE.MathUtils.clamp(controls.target.x, -3.65, 3.65);
+            const clampedY = THREE.MathUtils.clamp(controls.target.y, 0.95, 1.65);
+            const clampedZ = THREE.MathUtils.clamp(controls.target.z, -1.65, 0.45);
+            const dx = clampedX - controls.target.x;
+            const dy = clampedY - controls.target.y;
+            const dz = clampedZ - controls.target.z;
+            if (dx !== 0 || dy !== 0 || dz !== 0) {
+              controls.target.set(clampedX, clampedY, clampedZ);
+              camera.position.x += dx;
+              camera.position.y += dy;
+              camera.position.z += dz;
+            }
+            // Keep mobile camera strictly inside the front-facing gallery corridor
+            const camClampedX = THREE.MathUtils.clamp(camera.position.x, -4.45, 4.45);
+            const camDx = camClampedX - camera.position.x;
+            if (camDx !== 0) {
+              camera.position.x = camClampedX;
+              controls.target.x = THREE.MathUtils.clamp(controls.target.x + camDx, -3.65, 3.65);
+            }
+            camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.45, 4.75);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z, 3.2, 10.6);
+          } else if (!activeSectionRef.current) {
+            // Safety guard keeping desktop camera strictly inside front-facing interior walls
+            camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.45, 5.2);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z, 2.4, 11.0);
           }
         }
 
@@ -1028,13 +1231,22 @@ export function MuseumRoomCanvas({
           }
         }
 
-        // Keep floating placard locked above hovered exhibit or salon doorway even while orbiting
-        if (!tween.active) {
-          if (hoveredId) {
-            projectLabel(hoveredId);
-          } else if (hoveredSalonPortal) {
-            projectLabel('salon-wall');
+        // Keep floating placard locked above hovered exhibit only while directly visible and unoccluded
+        if (
+          tween.active ||
+          isUserInteractingControls ||
+          isPointerDown ||
+          activeSectionRef.current ||
+          inSalonWallRef.current ||
+          isArtworkInspectOpenRef.current
+        ) {
+          if (hoveredId || hoveredSalonPortal) {
+            clearHoverPlacard();
           }
+        } else if (hoveredId) {
+          projectLabel(hoveredId);
+        } else if (hoveredSalonPortal) {
+          projectLabel('salon-wall');
         }
 
         renderer.render(scene, camera);
@@ -1055,13 +1267,18 @@ export function MuseumRoomCanvas({
       cancelAnimationFrame(frameId);
       window.clearTimeout(timerId);
       resizeObserver.disconnect();
+      controls.removeEventListener('start', onControlsStart);
+      controls.removeEventListener('end', onControlsEnd);
+      controls.removeEventListener('change', onControlsChange);
       canvasEl.removeEventListener('pointerdown', onPointerDown);
       canvasEl.removeEventListener('pointermove', onPointerMove);
       canvasEl.removeEventListener('pointerup', onPointerUp);
       canvasEl.removeEventListener('pointercancel', onPointerCancel);
       canvasEl.removeEventListener('pointerleave', onPointerLeave);
+      canvasEl.removeEventListener('wheel', onCanvasWheel);
       canvasEl.removeEventListener('webglcontextlost', onContextLost);
       canvasEl.removeEventListener('webglcontextrestored', onContextRestored);
+      window.removeEventListener('blur', onPointerLeave);
       controls.dispose();
       contactShadowsHandle?.dispose();
       disposeObject3D(scene);

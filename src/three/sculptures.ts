@@ -1405,6 +1405,7 @@ export interface GalleryRoomBuildResult {
   salonPortalHitProxy: THREE.Mesh;
   salonPortalAnchor: THREE.Vector3;
   frameHitMeshes: THREE.Mesh[];
+  wallOccluderMeshes: THREE.Mesh[];
   prioritizeSalonWall: () => void;
   cancelPendingLoads: () => void;
 }
@@ -1777,11 +1778,13 @@ export function createGalleryRoom(
   });
 
   // Side return walls enclosing the inner Salon Gallery chamber
+  const alcoveSideMeshes: THREE.Mesh[] = [];
   [-alcoveW / 2, alcoveW / 2].forEach((sx) => {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.24, wallH, alcoveD), alcoveWallMat);
     side.position.set(sx, wallH / 2, -alcoveD / 2);
     side.receiveShadow = true;
     alcoveGroup.add(side);
+    alcoveSideMeshes.push(side);
   });
 
   // Inner carved gallery viewing bench positioned cleanly forward for museum depth without occluding bottom frames
@@ -1946,11 +1949,22 @@ export function createGalleryRoom(
     alcoveGroup.add(frameObj);
   });
 
+  const wallOccluderMeshes: THREE.Mesh[] = [
+    backLeftBay,
+    backRightBay,
+    portalLintel,
+    leftWallSlab,
+    rightWallSlab,
+    alcoveBack,
+    ...alcoveSideMeshes,
+  ];
+
   return {
     room,
     salonPortalHitProxy,
     salonPortalAnchor,
     frameHitMeshes,
+    wallOccluderMeshes,
     prioritizeSalonWall: () => textureQueue.prioritizeDeferred(),
     cancelPendingLoads: () => textureQueue.cancelAll(),
   };
