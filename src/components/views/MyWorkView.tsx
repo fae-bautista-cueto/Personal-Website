@@ -167,7 +167,7 @@ export function MyWorkView({
                 {ABOUT_ME_DATA.positioning}
               </p>
 
-              <p className="mt-4 max-w-[60ch] text-[14.5px] leading-[1.78] text-[#57534E]">
+              <p className="mt-4 max-w-[60ch] text-base leading-[1.78] text-[#57534E] sm:text-[14.5px]">
                 {ABOUT_ME_DATA.bio}
               </p>
 
@@ -175,7 +175,7 @@ export function MyWorkView({
                 <button
                   type="button"
                   onClick={handleDownloadCv}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
+                  className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 sm:min-h-0"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Download CV</span>
@@ -184,7 +184,7 @@ export function MyWorkView({
                   href={ABOUT_ME_DATA.calendlyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono-index inline-flex items-center gap-2 rounded-full border border-[#1C1917]/18 bg-[#FAF8F5] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/40"
+                  className="font-mono-index inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1C1917]/18 bg-[#FAF8F5] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/40 sm:min-h-0"
                 >
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Book a Call</span>
@@ -237,7 +237,7 @@ export function MyWorkView({
               )}
             </div>
 
-            <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-3.5 text-[14px] leading-[1.72] text-[#FAF8F5]/86 md:grid-cols-2">
+            <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-3.5 text-base leading-[1.72] text-[#FAF8F5]/86 sm:text-[14px] md:grid-cols-2">
               {currentRole.highlights.map((bullet, idx) => (
                 <li key={idx} className="flex items-start gap-3">
                   <span
@@ -299,7 +299,7 @@ export function MyWorkView({
                     onClick={() => setActiveLens(lens.id)}
                     aria-pressed={isActive}
                     title={lens.hint}
-                    className={`font-mono-index cursor-pointer rounded-full px-3.5 py-1 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
+                    className={`font-mono-index min-h-[40px] cursor-pointer rounded-full px-3.5 py-1 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap sm:min-h-0 ${
                       isActive
                         ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                         : 'text-[#57534E] hover:text-[#1C1917]'
@@ -326,7 +326,7 @@ export function MyWorkView({
                   type="button"
                   onClick={() => setActiveTag(tag)}
                   aria-pressed={isActive}
-                  className={`font-mono-index shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
+                  className={`font-mono-index min-h-[40px] shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap sm:min-h-0 ${
                     isActive
                       ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                       : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32 hover:text-[#1C1917]'
@@ -375,13 +375,13 @@ export function MyWorkView({
                     </p>
 
                     {activeLens === 'Proof' && (
-                      <p className="mt-3 text-sm leading-relaxed text-[#57534E]">
+                      <p className="mt-3 text-base leading-relaxed text-[#57534E] sm:text-sm">
                         {study.impactSummary}
                       </p>
                     )}
 
                     {activeLens === 'Systems' && (
-                      <ul className="mt-3.5 space-y-1.5 text-sm leading-relaxed text-[#57534E]">
+                      <ul className="mt-3.5 space-y-1.5 text-base leading-relaxed text-[#57534E] sm:text-sm">
                         {study.workflows.map((wf) => (
                           <li key={wf} className="flex items-start gap-2">
                             <span className="font-mono-index text-[#7C4A42]" aria-hidden="true">
@@ -394,7 +394,7 @@ export function MyWorkView({
                     )}
 
                     {activeLens === 'Impact' && (
-                      <ul className="mt-3.5 space-y-1.5 text-sm leading-relaxed text-[#57534E]">
+                      <ul className="mt-3.5 space-y-1.5 text-base leading-relaxed text-[#57534E] sm:text-sm">
                         {study.impactHighlights.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="font-mono-index text-[#3F5240]" aria-hidden="true">
@@ -451,7 +451,7 @@ export function MyWorkView({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCvTab(tab.id)}
-                    className={`font-mono-index cursor-pointer rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                    className={`font-mono-index min-h-[40px] cursor-pointer rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 sm:min-h-0 ${
                       isActive
                         ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                         : 'text-[#57534E] hover:text-[#1C1917]'
@@ -491,7 +491,7 @@ export function MyWorkView({
                       </div>
 
                       <div className="flex flex-col justify-between gap-3 md:col-span-8">
-                        <ul className="space-y-1.5 text-sm leading-relaxed text-[#57534E]">
+                        <ul className="space-y-1.5 text-base leading-relaxed text-[#57534E] sm:text-sm">
                           {item.highlights.map((bullet, idx) => (
                             <li key={idx} className="flex items-start gap-2.5">
                               <span
@@ -510,7 +510,7 @@ export function MyWorkView({
                             <button
                               type="button"
                               onClick={() => openCaseStudyById(item.caseStudyId!)}
-                              className="font-mono-index inline-flex cursor-pointer items-center gap-1 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/50 underline-offset-4 transition-colors hover:text-[#7C4A42]"
+                              className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-1 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/50 underline-offset-4 transition-colors hover:text-[#7C4A42] sm:min-h-0"
                             >
                               <span>View Case Study</span>
                               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -540,7 +540,7 @@ export function MyWorkView({
                             </span>
                           )}
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+                        <p className="mt-2 text-base leading-relaxed text-[#57534E] sm:text-sm">
                           {proj.detail}
                         </p>
                       </article>
@@ -566,7 +566,7 @@ export function MyWorkView({
                           </span>
                         )}
                       </div>
-                      <ul className="mt-3 space-y-1.5 text-sm text-[#57534E]">
+                      <ul className="mt-3 space-y-1.5 text-base text-[#57534E] sm:text-sm">
                         {edu.programs.map((prog) => (
                           <li key={prog}>— {prog}</li>
                         ))}
@@ -582,7 +582,7 @@ export function MyWorkView({
                   <ul className="mt-4 divide-y divide-[#1C1917]/10 border-t border-[#1C1917]/10">
                     {ABOUT_ME_DATA.completedUpskilling.map((item) => (
                       <li key={item.id} className="py-3">
-                        <p className="text-sm font-medium text-[#1C1917]">{item.title}</p>
+                        <p className="text-base font-medium text-[#1C1917] sm:text-sm">{item.title}</p>
                         <p className="font-mono-index mt-0.5 text-[10px] text-[#78716C] uppercase">
                           {item.provider}
                         </p>
@@ -604,7 +604,7 @@ export function MyWorkView({
                         key={group}
                         type="button"
                         onClick={() => setCertIssuerFilter(group)}
-                        className={`font-mono-index shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap ${
+                        className={`font-mono-index min-h-[40px] shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors whitespace-nowrap sm:min-h-0 ${
                           isActive
                             ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                             : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32'
@@ -669,7 +669,7 @@ export function MyWorkView({
                       <h3 className="font-mono-index text-[10.5px] tracking-[0.14em] text-[#7C4A42] uppercase">
                         {group.category}
                       </h3>
-                      <p className="mt-3 text-sm leading-[1.85] text-[#57534E]">
+                      <p className="mt-3 text-base leading-[1.82] text-[#57534E] sm:text-sm sm:leading-[1.85]">
                         {group.items.join(' · ')}
                       </p>
                     </article>
@@ -759,7 +759,7 @@ export function MyWorkView({
                   type="button"
                   onClick={() => setSelectedCert(null)}
                   aria-label="Close credential dialog"
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1]"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1C1917]/14 text-[#1C1917] transition-colors hover:bg-[#EDE9E1] sm:h-9 sm:w-9"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

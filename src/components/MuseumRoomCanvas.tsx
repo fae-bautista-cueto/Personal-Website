@@ -88,9 +88,12 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+const MOBILE_ESTABLISHING_POS: [number, number, number] = [0, 2.75, 7.65];
+const MOBILE_ESTABLISHING_TARGET: [number, number, number] = [0, 1.25, -0.95];
+
 function getResponsiveFov(aspect: number): number {
-  if (aspect < 0.68) return 54;
-  if (aspect < 0.92) return 48;
+  if (aspect < 0.68) return 50;
+  if (aspect < 0.92) return 47;
   if (aspect < 1.15) return 44;
   return 40;
 }
@@ -163,6 +166,8 @@ export function MuseumRoomCanvas({
   const inSalonWallRef = useRef(false);
   const [hoveredPlacard, setHoveredPlacard] = useState<HoverPlacardState | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [hasPannedMobile, setHasPannedMobile] = useState(false);
+  const hasPannedMobileRef = useRef(false);
 
   activeSectionRef.current = activeSection;
   onSelectRef.current = onSelectSection;
@@ -413,24 +418,59 @@ export function MuseumRoomCanvas({
     }
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    let isCompactMode = isCompactViewport;
+
     const applyMainRoomControlBounds = () => {
       const compact = (container.clientWidth || window.innerWidth) < 768;
-      controls.enablePan = false;
-      controls.rotateSpeed = compact ? 0.62 : 0.72;
-      controls.zoomSpeed = 0.85;
-      controls.minDistance = 2.6;
-      controls.maxDistance = compact ? 15.0 : 13.4;
-      controls.minPolarAngle = 0.24;
-      controls.maxPolarAngle = Math.PI / 2 - 0.07;
-      controls.minAzimuthAngle = -Math.PI * 0.42;
-      controls.maxAzimuthAngle = Math.PI * 0.42;
+      isCompactMode = compact;
+      if (compact) {
+        controls.enablePan = true;
+        controls.screenSpacePanning = true;
+        controls.panSpeed = 1.05;
+        controls.touches = {
+          ONE: THREE.TOUCH.PAN,
+          TWO: THREE.TOUCH.DOLLY_ROTATE,
+        };
+        controls.rotateSpeed = 0.56;
+        controls.zoomSpeed = 0.85;
+        controls.minDistance = 3.2;
+        controls.maxDistance = 11.2;
+        controls.minPolarAngle = 0.28;
+        controls.maxPolarAngle = Math.PI / 2 - 0.08;
+        controls.minAzimuthAngle = -Math.PI * 0.36;
+        controls.maxAzimuthAngle = Math.PI * 0.36;
+      } else {
+        controls.enablePan = false;
+        controls.touches = {
+          ONE: THREE.TOUCH.ROTATE,
+          TWO: THREE.TOUCH.DOLLY_PAN,
+        };
+        controls.rotateSpeed = 0.72;
+        controls.zoomSpeed = 0.85;
+        controls.minDistance = 2.6;
+        controls.maxDistance = 13.4;
+        controls.minPolarAngle = 0.24;
+        controls.maxPolarAngle = Math.PI / 2 - 0.07;
+        controls.minAzimuthAngle = -Math.PI * 0.42;
+        controls.maxAzimuthAngle = Math.PI * 0.42;
+      }
     };
 
     const applySalonWallControlBounds = () => {
       const compact = (container.clientWidth || window.innerWidth) < 768;
+      isCompactMode = compact;
       controls.enablePan = true;
       controls.screenSpacePanning = true;
-      controls.panSpeed = 0.65;
+      controls.panSpeed = compact ? 0.92 : 0.65;
+      controls.touches = compact
+        ? {
+            ONE: THREE.TOUCH.PAN,
+            TWO: THREE.TOUCH.DOLLY_ROTATE,
+          }
+        : {
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN,
+          };
       controls.rotateSpeed = 0.46;
       controls.zoomSpeed = 0.85;
       controls.minDistance = 1.6;
@@ -475,8 +515,8 @@ export function MuseumRoomCanvas({
         tween.toPos.set(...ROOM_ESTABLISHING_CAMERA.position);
         tween.toTarget.set(...ROOM_ESTABLISHING_CAMERA.target);
         if (!isDesktop) {
-          tween.toPos.set(0, 4.35, 11.8);
-          tween.toTarget.set(0, 1.05, -0.45);
+          tween.toPos.set(...MOBILE_ESTABLISHING_POS);
+          tween.toTarget.set(...MOBILE_ESTABLISHING_TARGET);
         }
       } else if (destination === 'salon-wall') {
         applySalonWallControlBounds();
@@ -526,10 +566,10 @@ export function MuseumRoomCanvas({
 
     triggerTweenRef.current = startCameraTween;
 
-    // Initial narrow-screen framing adjustment on mount
+    // Initial narrow-screen portrait-centered framing on mount (large readable pedestals + pan room)
     if (initW < 768 && !activeSectionRef.current) {
-      camera.position.set(0, 4.35, 11.8);
-      controls.target.set(0, 1.05, -0.45);
+      camera.position.set(...MOBILE_ESTABLISHING_POS);
+      controls.target.set(...MOBILE_ESTABLISHING_TARGET);
       controls.update();
     }
 
@@ -654,6 +694,13 @@ export function MuseumRoomCanvas({
     const onPointerMove = (e: PointerEvent) => {
       // Skip hover placards & raycasting during touch drags so mobile stays silky and placard-free
       if (e.pointerType === 'touch') {
+        if (isPointerDown && !hasPannedMobileRef.current) {
+          const moved = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+          if (moved > 22) {
+            hasPannedMobileRef.current = true;
+            setHasPannedMobile(true);
+          }
+        }
         if (hoveredId || hoveredSalonPortal) {
           hoveredId = null;
           hoveredSalonPortal = false;
@@ -824,6 +871,14 @@ export function MuseumRoomCanvas({
         isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2),
       );
       renderer.setSize(w, h);
+      const nextCompact = w < 768;
+      if (nextCompact !== isCompactMode) {
+        if (inSalonWallRef.current) {
+          applySalonWallControlBounds();
+        } else {
+          applyMainRoomControlBounds();
+        }
+      }
     });
     resizeObserver.observe(container);
 
@@ -911,6 +966,23 @@ export function MuseumRoomCanvas({
             controls.target.y = THREE.MathUtils.clamp(controls.target.y, 1.2, 4.05);
             controls.target.z = THREE.MathUtils.clamp(controls.target.z, -10.9, -10.1);
             camera.position.z = THREE.MathUtils.clamp(camera.position.z, -9.2, -5.0);
+          } else if (isCompactMode && !activeSectionRef.current) {
+            // Soft horizontal/vertical gallery rail bounds for smooth 1-finger touch panning on mobile
+            const clampedX = THREE.MathUtils.clamp(controls.target.x, -3.95, 3.95);
+            const clampedY = THREE.MathUtils.clamp(controls.target.y, 0.9, 2.25);
+            const clampedZ = THREE.MathUtils.clamp(controls.target.z, -2.2, 1.35);
+            const dx = clampedX - controls.target.x;
+            const dy = clampedY - controls.target.y;
+            const dz = clampedZ - controls.target.z;
+            if (dx !== 0 || dy !== 0 || dz !== 0) {
+              controls.target.set(clampedX, clampedY, clampedZ);
+              camera.position.x += dx;
+              camera.position.y += dy;
+              camera.position.z += dz;
+            }
+            camera.position.x = THREE.MathUtils.clamp(camera.position.x, -4.6, 4.6);
+            camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 4.5);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z, 2.2, 11.4);
           }
         }
 
@@ -1110,6 +1182,20 @@ export function MuseumRoomCanvas({
         }}
       />
 
+      {/* Subtle Mobile Swipe-to-Pan Cue (auto-fades once the visitor pans the room) */}
+      {!activeSection && !inSalonWall && (
+        <div
+          aria-hidden="true"
+          className={`no-print pointer-events-none absolute inset-x-3 top-[max(5.15rem,calc(env(safe-area-inset-top)+4.6rem))] z-20 flex justify-center transition-opacity duration-500 md:hidden ${
+            hasPannedMobile ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-3.5 py-1.5 text-center text-[9.5px] font-normal tracking-[0.11em] text-[#57534E] uppercase shadow-[0_6px_22px_rgba(28,25,23,0.06)]">
+            ← SWIPE TO PAN · TAP ANY PEDESTAL OR FRAME →
+          </p>
+        </div>
+      )}
+
       {/* Salon Wall Subtle Step-Back Control & Quiet Hint (Only while inside the Salon Wall) */}
       {inSalonWall && !activeSection && (
         <>
@@ -1117,7 +1203,7 @@ export function MuseumRoomCanvas({
             <button
               type="button"
               onClick={handleStepBackFromSalon}
-              className="museum-glass font-mono-index inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/14 px-4 py-2 text-[10.5px] font-normal tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.08)] transition-all duration-200 hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]/95"
+              className="museum-glass font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#1C1917]/14 px-4 py-2 text-[10.5px] font-normal tracking-[0.12em] text-[#1C1917] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.08)] transition-all duration-200 hover:border-[#1C1917]/32 hover:bg-[#FAF8F5]/95 sm:min-h-[38px]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Step Back</span>
@@ -1127,11 +1213,11 @@ export function MuseumRoomCanvas({
 
           <div className="no-print pointer-events-none absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
             <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-4 py-1.5 text-center text-[9.5px] font-normal tracking-[0.12em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
-              DRAG TO EXPLORE · TAP ANY FRAME TO INSPECT
+              SWIPE TO PAN · TAP ANY FRAME TO INSPECT
             </p>
           </div>
 
-          <div className="no-print pointer-events-none absolute inset-x-0 bottom-5 z-20 hidden justify-center md:flex">
+          <div className="no-print pointer-events-none absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-20 hidden justify-center md:flex">
             <p className="museum-glass font-mono-index rounded-full border border-[#1C1917]/12 px-5 py-2 text-[10px] font-normal tracking-[0.15em] text-[#57534E] uppercase shadow-[0_8px_28px_rgba(28,25,23,0.06)]">
               <span className="text-[#1C1917]/35">[</span> DRAG TO EXPLORE · CLICK ANY FRAME TO
               INSPECT · ESC TO STEP BACK <span className="text-[#1C1917]/35">]</span>

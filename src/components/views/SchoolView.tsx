@@ -78,7 +78,7 @@ export function SchoolView({
               <p className="mt-3 font-mono-index text-[11px] tracking-[0.1em] text-[#7C4A42] uppercase">
                 {SCHOOL_MMDC_DATA.program}
               </p>
-              <p className="mt-5 max-w-[56ch] text-[15px] leading-[1.8] text-[#57534E]">
+              <p className="mt-5 max-w-[56ch] text-base leading-[1.8] text-[#57534E] sm:text-[15px]">
                 {SCHOOL_MMDC_DATA.overview}
               </p>
             </div>
@@ -99,7 +99,7 @@ export function SchoolView({
                       key={stop.code}
                       type="button"
                       onClick={() => setSelectedCode(stop.code)}
-                      className={`font-mono-index cursor-pointer rounded-full border px-3 py-1 text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 ${
+                      className={`font-mono-index min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1 text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 sm:min-h-0 sm:px-3 ${
                         stop.code === activeStop.code
                           ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
                           : 'border-[#1C1917]/14 bg-[#FAF8F5] text-[#57534E] hover:border-[#1C1917]/32 hover:text-[#1C1917]'
@@ -221,7 +221,7 @@ export function SchoolView({
                   href={activeStop.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono-index inline-flex shrink-0 items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2.5 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
+                  className="font-mono-index inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2.5 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 sm:min-h-0"
                 >
                   <span>Visit Live Build</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -267,12 +267,12 @@ export function SchoolView({
               )}
 
               {/* Editorial Summary Column */}
-              <p className="mt-7 max-w-[56ch] text-[15px] leading-[1.82] text-[#57534E]">
+              <p className="mt-7 max-w-[56ch] text-base leading-[1.82] text-[#57534E] sm:text-[15px]">
                 {activeStop.summary}
               </p>
 
               {/* Highlights List */}
-              <ul className="mt-6 max-w-[56ch] space-y-2.5 text-sm leading-relaxed text-[#57534E]">
+              <ul className="mt-6 max-w-[56ch] space-y-2.5 text-base leading-relaxed text-[#57534E] sm:text-sm">
                 {activeStop.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span
@@ -343,7 +343,7 @@ export function SchoolView({
                   type="button"
                   onClick={() => stepStop(-1)}
                   disabled={stops.length <= 1}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 disabled:opacity-35"
+                  className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 disabled:opacity-35 sm:min-h-0"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -352,7 +352,7 @@ export function SchoolView({
                   type="button"
                   onClick={() => stepStop(1)}
                   disabled={stops.length <= 1}
-                  className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:opacity-35"
+                  className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:opacity-35 sm:min-h-0"
                 >
                   <span>Next</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -367,21 +367,21 @@ export function SchoolView({
         {/* ================================================================ */}
         <aside
           aria-label="Academic archive and attribution note"
-          className="museum-card mt-10 px-6 py-5 sm:px-8 sm:py-6"
+          className="museum-card mt-10 px-5 py-4 sm:px-8 sm:py-6"
         >
           {/* Mobile collapsible header */}
           <button
             type="button"
             onClick={() => setIsNoteOpenMobile((prev) => !prev)}
             aria-expanded={isNoteOpenMobile}
-            className="flex w-full cursor-pointer items-center justify-between gap-3 text-left sm:hidden"
+            className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 text-left sm:hidden"
           >
             <span className="font-mono-index text-[10px] tracking-[0.12em] text-[#78716C]">
               [ note · academic archive &amp; attribution ]
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={`h-3.5 w-3.5 shrink-0 text-[#57534E] transition-transform duration-200 ${
+              className={`h-4 w-4 shrink-0 text-[#57534E] transition-transform duration-200 ${
                 isNoteOpenMobile ? 'rotate-180' : ''
               }`}
             />
@@ -394,7 +394,7 @@ export function SchoolView({
 
           {/* Body & footer (collapsible on mobile, always visible on sm+) */}
           <div className={isNoteOpenMobile ? 'mt-3 block' : 'mt-3 hidden sm:block'}>
-            <p className="text-[13.5px] leading-[1.78] text-[#57534E]">
+            <p className="text-base leading-[1.78] text-[#57534E] sm:text-[13.5px]">
               this room archives actual coursework and creative outputs built for Term 1 (A.Y.
               2026–2027) at Mapúa Malayan Digital College (MMDC). this website is a personal
               portfolio and is not officially affiliated with, endorsed by, or maintained by MMDC.

@@ -30,14 +30,14 @@ export function FullPageShell({
       data-route={sectionId}
       role="region"
       aria-label={regionLabel}
-      className={`print-fullpage-shell route-page-canvas fixed inset-0 z-40 flex flex-col ${
+      className={`print-fullpage-shell route-page-canvas fixed inset-0 z-40 flex h-[100dvh] flex-col overflow-x-hidden ${
         isExiting ? 'animate-fullpage-exit pointer-events-none' : 'animate-fullpage-enter'
       }`}
     >
       {/* Full-Bleed Scrollable Page Interior (unified NavBar floats at app shell level) */}
       <div
         ref={scrollContainerRef}
-        className={`relative flex-1 ${
+        className={`relative flex-1 overflow-x-hidden ${
           disableScroll ? 'overflow-hidden' : 'page-scroll overflow-y-auto scroll-smooth'
         }`}
       >

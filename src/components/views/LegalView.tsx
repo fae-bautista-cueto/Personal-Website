@@ -44,7 +44,7 @@ export function LegalView({
               type="button"
               onClick={() => onSwitchLegal('privacy')}
               aria-current={isPrivacy ? 'page' : undefined}
-              className={`font-mono-index cursor-pointer rounded-full px-4 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors ${
+              className={`font-mono-index min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors sm:min-h-0 ${
                 isPrivacy
                   ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                   : 'text-[#57534E] hover:text-[#1C1917]'
@@ -56,7 +56,7 @@ export function LegalView({
               type="button"
               onClick={() => onSwitchLegal('terms')}
               aria-current={!isPrivacy ? 'page' : undefined}
-              className={`font-mono-index cursor-pointer rounded-full px-4 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors ${
+              className={`font-mono-index min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-[10px] tracking-[0.12em] uppercase transition-colors sm:min-h-0 ${
                 !isPrivacy
                   ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
                   : 'text-[#57534E] hover:text-[#1C1917]'
@@ -69,7 +69,7 @@ export function LegalView({
           <button
             type="button"
             onClick={onBackToRoom}
-            className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#57534E] uppercase transition-colors hover:text-[#1C1917]"
+            className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#57534E] uppercase transition-colors hover:text-[#1C1917] sm:min-h-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Room</span>
@@ -81,13 +81,13 @@ export function LegalView({
             <h1 className="font-serif text-[2.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
               Privacy Policy
             </h1>
-            <p className="mt-4 max-w-[58ch] text-sm leading-[1.82] text-[#57534E]">
+            <p className="mt-4 max-w-[58ch] text-base leading-[1.82] text-[#57534E] sm:text-sm">
               FAYE BAUTISTA is a personal website operated by Faye Bautista. Your privacy is
               respected—this site is designed to be browsed freely without invasive tracking or
               account sign-ups.
             </p>
 
-            <div className="mt-8 space-y-7 border-t border-[#1C1917]/10 pt-8 text-sm leading-[1.82] text-[#57534E]">
+            <div className="mt-8 space-y-7 border-t border-[#1C1917]/10 pt-8 text-base leading-[1.82] text-[#57534E] sm:text-sm">
               <section>
                 <h2 className="font-serif text-2xl font-normal text-[#1C1917]">
                   1. Information We Collect
@@ -161,12 +161,12 @@ export function LegalView({
             <h1 className="font-serif text-[2.25rem] leading-[1.08] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
               Terms of Use
             </h1>
-            <p className="mt-4 max-w-[58ch] text-sm leading-[1.82] text-[#57534E]">
+            <p className="mt-4 max-w-[58ch] text-base leading-[1.82] text-[#57534E] sm:text-sm">
               By accessing or browsing FAYE BAUTISTA, you agree to the following straightforward
               terms governing original creative work, portfolio documentation, and site usage.
             </p>
 
-            <div className="mt-8 space-y-7 border-t border-[#1C1917]/10 pt-8 text-sm leading-[1.82] text-[#57534E]">
+            <div className="mt-8 space-y-7 border-t border-[#1C1917]/10 pt-8 text-base leading-[1.82] text-[#57534E] sm:text-sm">
               <section>
                 <h2 className="font-serif text-2xl font-normal text-[#1C1917]">
                   1. Intellectual Property &amp; Copyright
@@ -238,7 +238,7 @@ export function LegalView({
           <button
             type="button"
             onClick={() => onSwitchSection('contact')}
-            className="cursor-pointer text-[#1C1917] underline decoration-[#1C1917]/25 underline-offset-4 transition-colors hover:text-[#7C4A42]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center text-[#1C1917] underline decoration-[#1C1917]/25 underline-offset-4 transition-colors hover:text-[#7C4A42] sm:min-h-0"
           >
             Contact
           </button>

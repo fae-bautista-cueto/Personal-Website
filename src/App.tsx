@@ -260,7 +260,7 @@ export default function App() {
 
         {/* Unified Non-Overlapping Desktop/Tablet Bottom HUD Bar (Main 3D Room only) */}
         {!activeSection && !hasFullPageOverlay && !inSalonWall && (
-          <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 hidden items-center justify-between gap-3 px-5 md:flex lg:px-7">
+          <div className="no-print pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-20 hidden items-center justify-between gap-3 px-5 md:flex lg:px-7">
             {/* Left: Quiet Handwritten Signature */}
             <div aria-hidden="true" className="shrink-0 select-none">
               <div className="museum-glass rounded-full border border-[#1C1917]/10 px-4 py-1.5 shadow-[0_6px_22px_rgba(28,25,23,0.05)]">
@@ -309,32 +309,50 @@ export default function App() {
           </div>
         )}
 
-        {/* Mobile Frosted 5-Item Quick-Jump Dock (only when in 3D main room) */}
-        {!hasFullPageOverlay && !inSalonWall && (
-          <nav
-            aria-label="Mobile exhibit quick jump"
-            className="no-print museum-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-full border border-[#1C1917]/12 p-1.5 shadow-[0_8px_28px_rgba(28,25,23,0.08)] md:hidden"
-          >
-            <div className="page-scroll flex items-center justify-between gap-1 overflow-x-auto">
-              {ROOM_EXHIBITS.map((exhibit) => {
-                const isSelected = activeSection === exhibit.id;
-                return (
+        {/* Mobile Reflowed Bottom Floating Bar — Compact, Non-Overlapping, Safe-Area Pinned */}
+        {!activeSection && !hasFullPageOverlay && !inSalonWall && (
+          <div className="no-print pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
+            <div className="museum-glass pointer-events-auto w-full max-w-[420px] rounded-[18px] border border-[#1C1917]/12 px-3 pt-2 pb-1 shadow-[0_10px_30px_rgba(28,25,23,0.08)]">
+              <div className="flex items-center justify-between gap-2 border-b border-[#1C1917]/10 pb-1.5">
+                <p className="font-script truncate text-[16.5px] leading-none font-medium text-[#1C1917]/82 select-none">
+                  welcome to my brain · fae
+                </p>
+                <span className="font-mono-index shrink-0 text-[9px] tracking-[0.11em] text-[#78716C] uppercase select-none">
+                  ← pan room →
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center font-mono-index text-[10px] tracking-[0.12em] text-[#57534E] uppercase">
                   <button
-                    key={exhibit.id}
                     type="button"
-                    onClick={() => handleSelectSectionFromRoom(exhibit.id)}
-                    className={`font-mono-index min-h-[36px] flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-[10px] tracking-[0.09em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? 'bg-[#1C1917] font-medium text-[#FAF8F5]'
-                        : 'text-[#57534E] hover:bg-[#EDE9E1]/80 hover:text-[#1C1917]'
-                    }`}
+                    onClick={() => handleOpenLegalPage('privacy')}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center px-1.5 transition-colors active:text-[#1C1917]"
                   >
-                    {exhibit.label}
+                    Privacy
                   </button>
-                );
-              })}
+                  <span aria-hidden="true" className="text-[#1C1917]/25">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenLegalPage('terms')}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center px-1.5 transition-colors active:text-[#1C1917]"
+                  >
+                    Terms
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSectionFromPage('my-work')}
+                  className="font-mono-index inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#1C1917]/14 bg-[#FAF8F5]/95 px-3.5 text-[10px] font-medium tracking-[0.09em] text-[#1C1917] lowercase transition-colors active:bg-[#EDE9E1] whitespace-nowrap"
+                >
+                  <span>skip to index →</span>
+                </button>
+              </div>
             </div>
-          </nav>
+          </div>
         )}
 
         {/* Full-Page Route Layer (5 Sections + Privacy / Terms) */}

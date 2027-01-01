@@ -65,7 +65,7 @@ export function AboutMeView({
               <p className="font-mono-index text-[10px] tracking-[0.14em] text-[#7C4A42] uppercase">
                 {PERSONAL_STORY_DATA.marginNoteLabel}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
+              <p className="mt-1.5 text-base leading-relaxed text-[#57534E] sm:text-sm">
                 {PERSONAL_STORY_DATA.marginNoteText}
               </p>
             </aside>
@@ -134,7 +134,7 @@ export function AboutMeView({
                     </h3>
                   </div>
                 </div>
-                <p className="text-[14.5px] leading-[1.78] text-[#57534E] md:col-span-8">
+                <p className="text-base leading-[1.78] text-[#57534E] sm:text-[14.5px] md:col-span-8">
                   {chapter.body}
                 </p>
               </article>
@@ -142,13 +142,13 @@ export function AboutMeView({
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-[#57534E]">
+            <p className="text-base text-[#57534E] sm:text-sm">
               Looking for credentials, systems, and client work?
             </p>
             <button
               type="button"
               onClick={() => onSwitchSection('my-work')}
-              className="font-mono-index inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
+              className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#1C1917] bg-[#1C1917] px-5 py-2 text-[10.5px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 sm:min-h-0"
             >
               <span>Go to My Work</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

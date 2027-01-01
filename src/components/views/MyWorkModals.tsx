@@ -184,10 +184,10 @@ export function CaseStudySpreadModal({
               type="button"
               onClick={onClose}
               aria-label="Close case study modal"
-              className="font-mono-index inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/14 bg-[#FAF8F5] px-3 py-1 text-[10px] tracking-[0.12em] text-[#57534E] uppercase transition-colors hover:border-[#1C1917]/32 hover:text-[#1C1917] sm:px-3.5"
+              className="font-mono-index inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#1C1917]/14 bg-[#FAF8F5] px-3 py-1 text-[10px] tracking-[0.12em] text-[#57534E] uppercase transition-colors hover:border-[#1C1917]/32 hover:text-[#1C1917] sm:min-h-[34px] sm:min-w-0 sm:px-3.5"
             >
               <span className="hidden sm:inline">Close</span>
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -212,7 +212,7 @@ export function CaseStudySpreadModal({
                   {study.role}
                 </p>
 
-                <p className="mt-4 text-[14px] leading-[1.75] text-[#57534E]">
+                <p className="mt-4 text-base leading-[1.75] text-[#57534E] sm:text-[14px]">
                   {study.impactSummary}
                 </p>
 
@@ -221,11 +221,11 @@ export function CaseStudySpreadModal({
                   <p className="font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">
                     Key Deliverables &amp; Outcomes
                   </p>
-                  <ul className="mt-3 space-y-2 text-[13.5px] leading-[1.6] text-[#57534E]">
+                  <ul className="mt-3 space-y-2 text-base leading-[1.6] text-[#57534E] sm:text-[13.5px]">
                     {study.impactHighlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3F5240]"
+                          className="mt-1 h-3.5 w-3.5 shrink-0 text-[#3F5240] sm:mt-0.5"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -240,7 +240,7 @@ export function CaseStudySpreadModal({
                     type="button"
                     onClick={() => setShowFullNotes((prev) => !prev)}
                     aria-expanded={showFullNotes}
-                    className="font-mono-index inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#EDE9E1]/60 px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1]"
+                    className="font-mono-index inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#EDE9E1]/60 px-4 py-1.5 text-[10px] tracking-[0.12em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1] sm:min-h-0"
                   >
                     <span>{showFullNotes ? 'Hide full notes −' : 'Read full notes +'}</span>
                     {showFullNotes ? (
@@ -251,7 +251,7 @@ export function CaseStudySpreadModal({
                   </button>
 
                   {showFullNotes && (
-                    <div className="mt-4 space-y-4 rounded-[8px] border border-[#1C1917]/10 bg-[#EDE9E1]/40 p-4.5 text-[13px] leading-[1.72] text-[#57534E]">
+                    <div className="mt-4 space-y-4 rounded-[8px] border border-[#1C1917]/10 bg-[#EDE9E1]/40 p-4.5 text-[15px] leading-[1.72] text-[#57534E] sm:text-[13px]">
                       <div>
                         <p className="font-mono-index text-[10px] tracking-[0.14em] text-[#1C1917] uppercase">
                           Engagement Scope
@@ -314,7 +314,7 @@ export function CaseStudySpreadModal({
                   href={ABOUT_ME_DATA.calendlyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono-index inline-flex items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-2 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88"
+                  className="font-mono-index inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-4 py-2 text-[10px] tracking-[0.12em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 sm:min-h-0"
                 >
                   <span>Book a 30-min Call</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -388,7 +388,7 @@ export function CaseStudySpreadModal({
                           onClick={() => stepSlide(-1)}
                           disabled={plates.length <= 1}
                           aria-label="Previous image"
-                          className="font-mono-index inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-3 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1]/60 disabled:cursor-not-allowed disabled:opacity-35"
+                          className="font-mono-index inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-3 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 hover:bg-[#EDE9E1]/60 disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:min-w-0"
                         >
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                           <span className="hidden sm:inline">Prev</span>
@@ -403,7 +403,7 @@ export function CaseStudySpreadModal({
                           onClick={() => stepSlide(1)}
                           disabled={plates.length <= 1}
                           aria-label="Next image"
-                          className="font-mono-index inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#1C1917] bg-[#1C1917] px-3 text-[10px] tracking-[0.1em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-35"
+                          className="font-mono-index inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-full border border-[#1C1917] bg-[#1C1917] px-3 text-[10px] tracking-[0.1em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:min-w-0"
                         >
                           <span className="hidden sm:inline">Next</span>
                           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -493,7 +493,7 @@ export function CaseStudySpreadModal({
               type="button"
               onClick={() => onStepProject(-1)}
               disabled={total <= 1}
-              className="font-mono-index inline-flex min-h-[36px] max-w-[46%] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-3.5 py-1.5 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 disabled:opacity-35 sm:max-w-[42%] sm:gap-2 sm:px-4"
+              className="font-mono-index inline-flex min-h-[44px] max-w-[44%] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917]/15 bg-[#FAF8F5] px-3.5 py-1.5 text-[10px] tracking-[0.1em] text-[#1C1917] uppercase transition-colors hover:border-[#1C1917]/32 disabled:opacity-35 sm:min-h-[36px] sm:max-w-[42%] sm:gap-2 sm:px-4"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
@@ -513,7 +513,7 @@ export function CaseStudySpreadModal({
               type="button"
               onClick={() => onStepProject(1)}
               disabled={total <= 1}
-              className="font-mono-index inline-flex min-h-[36px] max-w-[46%] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-3.5 py-1.5 text-[10px] tracking-[0.1em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:opacity-35 sm:max-w-[42%] sm:gap-2 sm:px-4"
+              className="font-mono-index inline-flex min-h-[44px] max-w-[44%] cursor-pointer items-center gap-1.5 rounded-full border border-[#1C1917] bg-[#1C1917] px-3.5 py-1.5 text-[10px] tracking-[0.1em] text-[#FAF8F5] uppercase transition-opacity hover:opacity-88 disabled:opacity-35 sm:min-h-[36px] sm:max-w-[42%] sm:gap-2 sm:px-4"
             >
               <span className="truncate">
                 Next<span className="hidden sm:inline"> Project</span>

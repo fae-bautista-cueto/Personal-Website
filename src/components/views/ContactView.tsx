@@ -68,7 +68,7 @@ export function ContactView({
           <h1 className="font-serif text-[2.75rem] leading-[1.04] font-normal tracking-[-0.02em] text-[#1C1917] sm:text-6xl">
             Say <em className="italic text-[#7C4A42]">hello.</em>
           </h1>
-          <p className="mt-4 text-[15px] leading-[1.78] text-[#57534E]">
+          <p className="mt-4 text-base leading-[1.78] text-[#57534E] sm:text-[15px]">
             {CONTACT_DATA.availability}
           </p>
         </header>
@@ -90,7 +90,7 @@ export function ContactView({
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="font-mono-index mt-3 inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#57534E] uppercase underline decoration-[#1C1917]/25 underline-offset-4 transition-colors hover:text-[#1C1917]"
+                className="font-mono-index mt-1 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#57534E] uppercase underline decoration-[#1C1917]/25 underline-offset-4 transition-colors hover:text-[#1C1917] sm:mt-3 sm:min-h-0"
               >
                 {copiedEmail ? (
                   <>
@@ -110,21 +110,21 @@ export function ContactView({
               <p className="font-mono-index text-[10px] tracking-[0.16em] text-[#78716C] uppercase">
                 Introductory Call
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+              <p className="mt-2 text-base leading-relaxed text-[#57534E] sm:text-sm">
                 Prefer to talk live? Book a 30-minute call directly.
               </p>
               <a
                 href={CONTACT_DATA.calendlyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono-index mt-3 inline-flex items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/55 underline-offset-4 transition-colors hover:text-[#7C4A42]"
+                className="font-mono-index mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#7C4A42]/55 underline-offset-4 transition-colors hover:text-[#7C4A42] sm:mt-3 sm:min-h-0"
               >
                 <span>Schedule on Calendly</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <dl className="space-y-4 border-t border-[#1C1917]/12 pt-7 text-sm">
+            <dl className="space-y-4 border-t border-[#1C1917]/12 pt-7 text-base sm:text-sm">
               <div>
                 <dt className="font-mono-index text-[10px] tracking-[0.14em] text-[#78716C] uppercase">
                   Time Zones
@@ -155,7 +155,7 @@ export function ContactView({
               <h2 className="font-serif text-[1.75rem] font-normal tracking-[-0.015em] text-[#1C1917] sm:text-3xl">
                 Send a note
               </h2>
-              <p className="mt-1.5 text-sm text-[#57534E]">
+              <p className="mt-1.5 text-base text-[#57534E] sm:text-sm">
                 Share what you’re working on and how I can help.
               </p>
 
@@ -164,7 +164,7 @@ export function ContactView({
                   <p className="font-serif text-2xl font-normal text-[#1C1917]">
                     Draft opened in your email client.
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+                  <p className="mt-2 text-base leading-relaxed text-[#57534E] sm:text-sm">
                     If it didn’t open automatically, email{' '}
                     <a
                       href={`mailto:${CONTACT_DATA.email}`}
@@ -182,7 +182,7 @@ export function ContactView({
                       setEmail('');
                       setMessage('');
                     }}
-                    className="font-mono-index mt-5 cursor-pointer text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#1C1917]/35 underline-offset-4 transition-colors hover:text-[#7C4A42]"
+                    className="font-mono-index mt-3 inline-flex min-h-[44px] cursor-pointer items-center text-[10.5px] tracking-[0.12em] text-[#1C1917] uppercase underline decoration-[#1C1917]/35 underline-offset-4 transition-colors hover:text-[#7C4A42] sm:mt-5 sm:min-h-0"
                   >
                     Write another note
                   </button>

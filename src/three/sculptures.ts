@@ -1340,7 +1340,7 @@ function buildSalonPictureFrame(
   const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
   artPlane.position.z = 0.035;
   artPlane.receiveShadow = true;
-  artPlane.userData = {
+  const frameUserData = {
     frameId: frame.id,
     slotLabel: frame.slotLabel,
     imageUrl: resolvedUrl,
@@ -1348,9 +1348,24 @@ function buildSalonPictureFrame(
     artWidth: artW,
     artHeight: artH,
   };
+  artPlane.userData = frameUserData;
   group.add(artPlane);
+
   if (resolvedUrl) {
-    frameHitMeshes.push(artPlane);
+    // Generous full-frame touch/pointer hit plane covering outer molding + mat + artwork
+    const hitPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(outerW + 0.06, outerH + 0.06),
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        colorWrite: false,
+      }),
+    );
+    hitPlane.position.z = frameD + 0.012;
+    hitPlane.userData = frameUserData;
+    group.add(hitPlane);
+    frameHitMeshes.push(hitPlane);
   }
 
   // Subtle museum conservation glazing reflection plane cleanly proud of artwork

@@ -102,8 +102,14 @@ export function ArtworkInspectSurface({
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
 
   const computeBaseBox = useCallback(() => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vw =
+      viewportRef.current?.clientWidth ||
+      window.visualViewport?.width ||
+      window.innerWidth;
+    const vh =
+      viewportRef.current?.clientHeight ||
+      window.visualViewport?.height ||
+      window.innerHeight;
     const padX = vw < 640 ? 20 : 56;
     const padY = vh < 640 ? 28 : 48;
     const maxW = Math.max(120, vw - padX * 2);
